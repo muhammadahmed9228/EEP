@@ -31,7 +31,7 @@ const findTarget = async (
   id,
   actor,
   session,
-  { allowSelfSuperadmin = false } = {}
+  { allowSelfSuperadmin = false, allowAnySuperadmin = false } = {}
 ) => {
   if (!mongoose.isValidObjectId(id)) {
     throw new ApiError(400, "Invalid employee ID");
@@ -48,7 +48,9 @@ const findTarget = async (
   if (user.role === "superadmin") {
     const isSelf =
       allowSelfSuperadmin && user._id.equals(actor._id);
-    if (!isSelf) {
+    const isSuperadminActor =
+      allowAnySuperadmin && actor.role === "superadmin";
+    if (!isSelf && !isSuperadminActor) {
       throw new ApiError(403, "Cannot modify CEO account");
     }
   }
@@ -256,7 +258,7 @@ const generateInviteLink = async (id, actor) => {
     return await mongoose.connection.transaction(
       async (session) => {
         const user = await findTarget(id, actor, session, {
-          allowSelfSuperadmin: true,
+          allowAnySuperadmin: true,
         });
 
         if (user.status !== "active") {

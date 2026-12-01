@@ -61,6 +61,16 @@ const EmployeeProfilePage = () => {
     return false;
   };
 
+  const canInviteTarget = (target) => {
+    if (!target) return false;
+    if (target.role === ROLES.SUPERADMIN) {
+      return user?.role === ROLES.SUPERADMIN;
+    }
+    if (user?.role === ROLES.SUPERADMIN) return true;
+    if (user?.role === ROLES.ADMIN) return target.role === ROLES.EMPLOYEE;
+    return false;
+  };
+
   const handleUpdate = async (payload) => {
     const targetId = selectedEmployee?.id || selectedEmployee?._id || id;
     const result = await dispatch(
@@ -157,7 +167,7 @@ const EmployeeProfilePage = () => {
         employee={selectedEmployee}
         canEdit={canEdit}
         canToggleStatus={canToggleStatus}
-        canInvite={canEdit}
+        canInvite={canInviteTarget(selectedEmployee)}
         inviteLoading={inviteLoading}
         onEdit={() => {
           dispatch(clearEmployeeErrors());

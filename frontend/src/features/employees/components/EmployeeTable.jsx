@@ -38,6 +38,17 @@ const EmployeeTable = ({
     return false;
   };
 
+  const canInviteEmployee = (targetEmployee) => {
+    if (targetEmployee.role === ROLES.SUPERADMIN) {
+      return currentUserRole === ROLES.SUPERADMIN;
+    }
+    if (currentUserRole === ROLES.SUPERADMIN) return true;
+    if (currentUserRole === ROLES.ADMIN) {
+      return targetEmployee.role === ROLES.EMPLOYEE;
+    }
+    return false;
+  };
+
   if (loading) {
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-8">
@@ -97,6 +108,7 @@ const EmployeeTable = ({
             {employees.map((emp) => {
               const empId = emp.id || emp._id;
               const editable = canEditEmployee(emp);
+              const invitable = canInviteEmployee(emp);
               const toggleable = canToggleEmployeeStatus(emp);
               const isActive = emp.status === "active";
               const isAsanaLinked = Boolean(emp.asanaUserGid);
@@ -220,7 +232,7 @@ const EmployeeTable = ({
                         <Eye className="h-4 w-4" />
                       </Link>
 
-                      {editable && isActive && onGenerateInvite && (
+                      {invitable && isActive && onGenerateInvite && (
                         <button
                           type="button"
                           onClick={() => onGenerateInvite(emp)}
