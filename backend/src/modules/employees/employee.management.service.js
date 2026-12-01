@@ -1,0 +1,255 @@
+
+const mongoose = require("mongoose");
+const User = require("../users/user.model");
+const ApiError = require("../../utils/ApiError");
+const auditService = require("../audit/audit.service");
+const handleDatabaseError = require("../../utils/databaseError");
+
+const {
+  cleanEmployee,
+} = require("./employee.management.validation");
+
+const toDTO = (user) => ({
+  id: user._id.toString(),
+  employeeId: user.employeeId || null,
+  name: user.name,
+  email: user.email,
+  picture: user.picture || null,
+  department: user.department || null,
+  designation: user.designation || null,
+  joiningDate: user.joiningDate || null,
+  workSchedule: user.workSchedule || null,
+  role: user.role,
+  status: user.status,
+  asanaUserGid: user.asanaUserGid || null,
+  asanaAccountType: user.asanaAccountType || null,
+  asanaLastSyncedAt: user.asanaLastSyncedAt || null,
+});
+
+const findTarget = async (
+  id,
+  actor,
+  session,
+  { allowSelfSuperadmin = false } = {}
+) => {
+  if (!mongoose.isValidObjectId(id)) {
+    throw new ApiError(400, "Invalid employee ID");
+  }
+
+  const user = await User.findById(id)
+    .select("+sessionVersion")
+    .session(session);
+
+  if (!user) {
+    throw new ApiError(404, "Employee not found");
+  }
+
+  if (user.role === "superadmin") {
+    const isSelf =
+      allowSelfSuperadmin && user._id.equals(actor._id);
+    if (!isSelf) {
+      throw new ApiError(403, "Cannot modify CEO account");
+    }
+  }
+
+  if (
+    actor.role !== "superadmin" &&
+    user.role !== "employee"
+  ) {
+    throw new ApiError(403, "Cannot manage this account");
+  }
+
+  return user;
+};
+
+const checkDuplicates = async (
+  data,
+  session,
+  excludedId = null
+) => {
+  const conditions = [];
+
+  if (data.email) {
+    conditions.push({ email: data.email });
+  }
+
+  if (data.employeeId) {
+    conditions.push({ employeeId: data.employeeId });
+  }
+
+  if (!conditions.length) return;
+
+  const query = { $or: conditions };
+
+  if (excludedId) {
+    query._id = { $ne: excludedId };
+  }
+
+  const existing = await User.exists(query)
+    .session(session);
+
+  if (existing) {
+    throw new ApiError(
+      409,
+      "Employee email or ID already exists"
+    );
+  }
+};
+
+const normalizeValue = (value) => {
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  return value ?? null;
+};
+
+const createEmployee = async (payload, actor) => {
+  const data = cleanEmployee(payload);
+
+  try {
+    const employee = await mongoose.connection.transaction(
+      async (session) => {
+        await checkDuplicates(data, session);
+
+        const [user] = await User.create(
+          [{
+            ...data,
+            role: "employee",
+            status: "active",
+          }],
+          { session }
+        );
+
+        await auditService.createLog({
+          actor,
+          action: "EMPLOYEE_CREATED",
+          targetId: user._id,
+          changes: Object.entries(data).map(
+            ([field, value]) => ({
+              field,
+              oldValue: null,
+              newValue: normalizeValue(value),
+            })
+          ),
+          session,
+        });
+
+        return toDTO(user);
+      }
+    );
+
+    return employee;
+  } catch (error) {
+    throw handleDatabaseError(error);
+  }
+};
+
+const updateEmployee = async (id, payload, actor) => {
+  const data = cleanEmployee(payload, true);
+
+  try {
+    return await mongoose.connection.transaction(
+      async (session) => {
+        const user = await findTarget(id, actor, session, {
+          allowSelfSuperadmin: true,
+        });
+
+        await checkDuplicates(data, session, user._id);
+
+        const changes = [];
+
+        for (const [field, value] of Object.entries(data)) {
+          const oldValue = normalizeValue(user[field]);
+          const newValue = normalizeValue(value);
+
+          if (oldValue !== newValue) {
+            changes.push({
+              field,
+              oldValue,
+              newValue,
+            });
+
+            user[field] = value;
+          }
+        }
+
+        if (!changes.length) {
+          return toDTO(user);
+        }
+
+        await user.save({ session });
+
+        await auditService.createLog({
+          actor,
+          action: "EMPLOYEE_UPDATED",
+          targetId: user._id,
+          changes,
+          session,
+        });
+
+        return toDTO(user);
+      }
+    );
+  } catch (error) {
+    throw handleDatabaseError(error);
+  }
+};
+
+const updateStatus = async (id, status, actor) => {
+  if (!["active", "inactive"].includes(status)) {
+    throw new ApiError(400, "Invalid account status");
+  }
+
+  try {
+    return await mongoose.connection.transaction(
+      async (session) => {
+        const user = await findTarget(id, actor, session, {
+          allowSelfSuperadmin: true,
+        });
+
+        if (user._id.equals(actor._id)) {
+          throw new ApiError(
+            403,
+            "Cannot change your own status"
+          );
+        }
+
+        if (user.status === status) {
+          return toDTO(user);
+        }
+
+        const previousStatus = user.status;
+
+        user.status = status;
+        user.sessionVersion += 1;
+
+        await user.save({ session });
+
+        await auditService.createLog({
+          actor,
+          action: "EMPLOYEE_STATUS_CHANGED",
+          targetId: user._id,
+          changes: [
+            {
+              field: "status",
+              oldValue: previousStatus,
+              newValue: status,
+            },
+          ],
+          session,
+        });
+
+        return toDTO(user);
+      }
+    );
+  } catch (error) {
+    throw handleDatabaseError(error);
+  }
+};
+
+module.exports = {
+  createEmployee,
+  updateEmployee,
+  updateStatus,
+};
