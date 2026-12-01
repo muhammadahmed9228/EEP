@@ -89,6 +89,24 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
+    passwordHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
+    inviteTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
+    inviteTokenExpiresAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+
     lastLoginAt: {
       type: Date,
       default: null,

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Eye, Pencil, UserCheck, UserX } from "lucide-react";
+import { Eye, KeyRound, Pencil, UserCheck, UserX } from "lucide-react";
 import { ROLES } from "../../../shared/constants/roles";
 import Loader from "../../../shared/components/Loader";
 
@@ -10,6 +10,7 @@ const EmployeeTable = ({
   currentUserRole,
   currentUserId,
   onEdit,
+  onGenerateInvite,
   onToggleStatus,
   onRetry,
 }) => {
@@ -218,6 +219,17 @@ const EmployeeTable = ({
                       >
                         <Eye className="h-4 w-4" />
                       </Link>
+
+                      {editable && isActive && onGenerateInvite && (
+                        <button
+                          type="button"
+                          onClick={() => onGenerateInvite(emp)}
+                          title="Generate Invite / Reset Password Link"
+                          className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+                        >
+                          <KeyRound className="h-4 w-4" />
+                        </button>
+                      )}
 
                       {editable && (
                         <button

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "../features/auth/components/ProtectedRoute";
 import PublicRoute from "../features/auth/components/PublicRoute";
 import LoginPage from "../features/auth/pages/LoginPage";
+import SetPasswordPage from "../features/auth/pages/SetPasswordPage";
 import UnauthorizedPage from "../features/auth/pages/UnauthorizedPage";
 import DashboardLayout from "../layouts/DashboardLayout";
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
@@ -25,6 +26,7 @@ const AppRouter = () => {
       <Routes>
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/set-password" element={<SetPasswordPage />} />
         </Route>
 
         <Route element={<ProtectedRoute />}>

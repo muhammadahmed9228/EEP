@@ -28,10 +28,13 @@ const verifyAccessToken = (token) => {
   });
 };
 
+const isProduction = process.env.NODE_ENV === "production";
+
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  secure: isProduction,
+  // Cross-origin (Netlify -> Render) requires SameSite=None + Secure in production.
+  sameSite: isProduction ? "none" : "lax",
   path: "/",
 };
 

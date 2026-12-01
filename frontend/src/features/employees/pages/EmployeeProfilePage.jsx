@@ -9,6 +9,8 @@ import Modal from "../../../shared/components/Modal";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import EmployeeDetails from "../components/EmployeeDetails";
 import EmployeeForm from "../components/EmployeeForm";
+import InviteLinkModal from "../components/InviteLinkModal";
+import { generateEmployeeInviteLink } from "../services/employeeService";
 import {
   getEmployeeByIdThunk,
   updateEmployeeThunk,
@@ -30,6 +32,8 @@ const EmployeeProfilePage = () => {
 
   const [editOpen, setEditOpen] = useState(false);
   const [statusConfirmOpen, setStatusConfirmOpen] = useState(false);
+  const [inviteLoading, setInviteLoading] = useState(false);
+  const [inviteData, setInviteData] = useState(null);
 
   useEffect(() => {
     if (id) {
@@ -92,6 +96,19 @@ const EmployeeProfilePage = () => {
     }
   };
 
+  const handleGenerateInvite = async () => {
+    const targetId = selectedEmployee?.id || selectedEmployee?._id || id;
+    setInviteLoading(true);
+    try {
+      const res = await generateEmployeeInviteLink(targetId);
+      setInviteData(res.data);
+    } catch (err) {
+      toast.error(err?.message || "Failed to generate invite link.");
+    } finally {
+      setInviteLoading(false);
+    }
+  };
+
   if (loading && !selectedEmployee) {
     return <Loader label="Loading employee profile..." />;
   }
@@ -140,11 +157,20 @@ const EmployeeProfilePage = () => {
         employee={selectedEmployee}
         canEdit={canEdit}
         canToggleStatus={canToggleStatus}
+        canInvite={canEdit}
+        inviteLoading={inviteLoading}
         onEdit={() => {
           dispatch(clearEmployeeErrors());
           setEditOpen(true);
         }}
         onToggleStatus={() => setStatusConfirmOpen(true)}
+        onGenerateInvite={handleGenerateInvite}
+      />
+
+      <InviteLinkModal
+        isOpen={Boolean(inviteData)}
+        onClose={() => setInviteData(null)}
+        inviteData={inviteData}
       />
 
       <Modal

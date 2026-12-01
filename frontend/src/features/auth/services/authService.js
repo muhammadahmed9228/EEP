@@ -3,7 +3,24 @@ import api from "../../../shared/services/api";
 export const loginWithGoogle = async (credential) => {
   const response = await api.post("/auth/google", { credential });
   return response.data;
+};
 
+export const loginWithPassword = async (email, password) => {
+  const response = await api.post("/auth/login", { email, password });
+  return response.data;
+};
+
+export const setPasswordWithToken = async (token, password) => {
+  const response = await api.post("/auth/set-password", { token, password });
+  return response.data;
+};
+
+export const changeMyPassword = async (currentPassword, newPassword) => {
+  const response = await api.post("/auth/change-password", {
+    currentPassword,
+    newPassword,
+  });
+  return response.data;
 };
 
 export const loginWithDevEmail = async (email, secret) => {

@@ -1,19 +1,31 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { ShieldCheck, AlertCircle } from "lucide-react";
+import { ShieldCheck, AlertCircle, Lock, Mail } from "lucide-react";
 import GoogleLoginButton from "../components/GoogleLoginButton";
-import { devEmailLoginThunk } from "../authSlice";
+import { passwordLoginThunk, devEmailLoginThunk } from "../authSlice";
 
 const LoginPage = () => {
   const dispatch = useDispatch();
   const { loading, error } = useSelector((state) => state.auth);
-  const [email, setEmail] = useState("");
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [devEmail, setDevEmail] = useState("");
   const [secret, setSecret] = useState("");
   const showDevLogin = import.meta.env.DEV;
 
+  const submitPasswordLogin = (event) => {
+    event.preventDefault();
+    dispatch(
+      passwordLoginThunk({
+        email: loginEmail,
+        password: loginPassword,
+      })
+    );
+  };
+
   const submitDevLogin = (event) => {
     event.preventDefault();
-    dispatch(devEmailLoginThunk({ email, secret }));
+    dispatch(devEmailLoginThunk({ email: devEmail, secret }));
   };
 
   return (
@@ -37,7 +49,7 @@ const LoginPage = () => {
               Sign in to your account
             </h2>
             <p className="text-xs text-slate-500">
-              Use your approved organization Google account
+              Use your 9Xero work email and password, or Google
             </p>
           </div>
 
@@ -51,24 +63,86 @@ const LoginPage = () => {
             </div>
           )}
 
+          {/* Email + Password Login */}
+          <form onSubmit={submitPasswordLogin} className="space-y-3.5">
+            <div>
+              <label
+                htmlFor="login-email"
+                className="block text-xs font-medium text-slate-700 mb-1"
+              >
+                Work Email
+              </label>
+              <div className="relative">
+                <Mail className="h-4 w-4 text-slate-400 left-3 top-1/2 -translate-y-1/2 absolute pointer-events-none" />
+                <input
+                  id="login-email"
+                  type="email"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="name@9xero.com"
+                  required
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="login-password"
+                className="block text-xs font-medium text-slate-700 mb-1"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="h-4 w-4 text-slate-400 left-3 top-1/2 -translate-y-1/2 absolute pointer-events-none" />
+                <input
+                  id="login-password"
+                  type="password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              {loading ? "Signing in..." : "Sign in with Email"}
+            </button>
+          </form>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-200" />
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-white px-2 text-slate-400">
+                or continue with
+              </span>
+            </div>
+          </div>
+
           <div className="space-y-3">
             <GoogleLoginButton />
-            {loading && (
-              <p className="text-center text-xs font-medium text-slate-500">
-                Verifying your credentials...
-              </p>
-            )}
           </div>
 
           {showDevLogin && (
-            <form onSubmit={submitDevLogin} className="space-y-3 border-t border-amber-200 pt-4">
+            <form
+              onSubmit={submitDevLogin}
+              className="space-y-3 border-t border-amber-200 pt-4"
+            >
               <p className="text-xs font-semibold text-amber-700">
                 Local development test login only
               </p>
               <input
                 type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                value={devEmail}
+                onChange={(event) => setDevEmail(event.target.value)}
                 placeholder="Provisioned user email"
                 required
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -94,8 +168,8 @@ const LoginPage = () => {
           <div className="pt-4 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-500">
             <ShieldCheck className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
             <p>
-              Access is restricted to pre-authorized 9Xero team members. Contact
-              HR if your account has not been provisioned.
+              First time signing in with a <code>@9xero.com</code> email? Ask HR
+              or the CEO for your one-time invite link to set your password.
             </p>
           </div>
         </div>

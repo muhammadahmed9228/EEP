@@ -4,6 +4,7 @@ import {
   Building2,
   Clock,
   Hash,
+  KeyRound,
   Link2,
   Mail,
   Pencil,
@@ -18,8 +19,11 @@ const EmployeeDetails = ({
   employee,
   canEdit = false,
   canToggleStatus = false,
+  canInvite = false,
+  inviteLoading = false,
   onEdit,
   onToggleStatus,
+  onGenerateInvite,
 }) => {
   if (!employee) return null;
 
@@ -140,8 +144,20 @@ const EmployeeDetails = ({
           </div>
         </div>
 
-        {(canEdit || canToggleStatus) && (
+        {(canEdit || canToggleStatus || canInvite) && (
           <div className="flex flex-wrap items-center gap-2.5">
+            {canInvite && isActive && (
+              <button
+                type="button"
+                onClick={onGenerateInvite}
+                disabled={inviteLoading}
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                <KeyRound className="h-4 w-4" />
+                {inviteLoading ? "Generating..." : "Invite / Reset Password"}
+              </button>
+            )}
+
             {canEdit && (
               <button
                 type="button"

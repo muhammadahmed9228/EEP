@@ -8,6 +8,7 @@ const handleDatabaseError = require("../../utils/databaseError");
 const {
   cleanEmployee,
 } = require("./employee.management.validation");
+const { generateInviteToken } = require("../../utils/password");
 
 const toDTO = (user) => ({
   id: user._id.toString(),
@@ -248,8 +249,64 @@ const updateStatus = async (id, status, actor) => {
   }
 };
 
+const INVITE_TTL_MS = 48 * 60 * 60 * 1000;
+
+const generateInviteLink = async (id, actor) => {
+  try {
+    return await mongoose.connection.transaction(
+      async (session) => {
+        const user = await findTarget(id, actor, session, {
+          allowSelfSuperadmin: true,
+        });
+
+        if (user.status !== "active") {
+          throw new ApiError(
+            409,
+            "Cannot generate invite link for an inactive employee"
+          );
+        }
+
+        const { rawToken, tokenHash } = generateInviteToken();
+        const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
+
+        user.inviteTokenHash = tokenHash;
+        user.inviteTokenExpiresAt = expiresAt;
+        await user.save({ session });
+
+        await auditService.createLog({
+          actor,
+          action: "EMPLOYEE_UPDATED",
+          targetId: user._id,
+          metadata: {
+            event: "INVITE_LINK_GENERATED",
+            expiresAt: expiresAt.toISOString(),
+          },
+          session,
+        });
+
+        const clientUrl =
+          process.env.CLIENT_URL?.split(",")[0]?.trim() ||
+          "http://localhost:5173";
+
+        return {
+          inviteUrl: `${clientUrl}/set-password?token=${rawToken}`,
+          expiresAt: expiresAt.toISOString(),
+          employee: {
+            id: user._id.toString(),
+            name: user.name,
+            email: user.email,
+          },
+        };
+      }
+    );
+  } catch (error) {
+    throw handleDatabaseError(error);
+  }
+};
+
 module.exports = {
   createEmployee,
   updateEmployee,
   updateStatus,
+  generateInviteLink,
 };

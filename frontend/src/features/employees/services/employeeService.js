@@ -30,6 +30,11 @@ export const updateEmployeeStatus = async (id, status) => {
   return response.data;
 };
 
+export const generateEmployeeInviteLink = async (id) => {
+  const response = await api.post(`/employees/manage/${id}/invite-link`);
+  return response.data;
+};
+
 export const previewEmployeeCsv = async (file) => {
   const formData = new FormData();
   formData.append("file", file);

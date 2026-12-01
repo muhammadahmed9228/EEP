@@ -43,6 +43,9 @@ const errorHandler = require(
 
 const app = express();
 
+// Trust Render / reverse-proxy headers for secure cookies & rate limiting.
+app.set("trust proxy", 1);
+
 const allowedOrigins = (process.env.CLIENT_URL || "")
   .split(",")
   .map((origin) => origin.trim())
@@ -89,6 +92,14 @@ app.use("/api/v1/health", healthRoutes);
 
 app.use(
   "/api/v1/auth/google",
+  loginLimiter
+);
+app.use(
+  "/api/v1/auth/login",
+  loginLimiter
+);
+app.use(
+  "/api/v1/auth/set-password",
   loginLimiter
 );
 

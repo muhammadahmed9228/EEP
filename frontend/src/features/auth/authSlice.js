@@ -1,6 +1,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import {
   loginWithGoogle,
+  loginWithPassword,
+  setPasswordWithToken,
   loginWithDevEmail,
   getCurrentUser,
   logoutUser,
@@ -21,6 +23,32 @@ export const googleLoginThunk = createAsyncThunk(
       return response.data.user;
     } catch (err) {
       return rejectWithValue(err.message || "Google sign-in failed.");
+    }
+  }
+);
+
+export const passwordLoginThunk = createAsyncThunk(
+  "auth/passwordLogin",
+  async ({ email, password }, { rejectWithValue }) => {
+    try {
+      const response = await loginWithPassword(email, password);
+      return response.data.user;
+    } catch (err) {
+      return rejectWithValue(err.message || "Email or password is invalid.");
+    }
+  }
+);
+
+export const setPasswordThunk = createAsyncThunk(
+  "auth/setPassword",
+  async ({ token, password }, { rejectWithValue }) => {
+    try {
+      const response = await setPasswordWithToken(token, password);
+      return response.data.user;
+    } catch (err) {
+      return rejectWithValue(
+        err.message || "Failed to set password. Link may be expired."
+      );
     }
   }
 );
@@ -85,6 +113,36 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(googleLoginThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
+      // Email + Password Login
+      .addCase(passwordLoginThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(passwordLoginThunk.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+        state.error = null;
+      })
+      .addCase(passwordLoginThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
+      // Set Password via Invite Token
+      .addCase(setPasswordThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(setPasswordThunk.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+        state.error = null;
+      })
+      .addCase(setPasswordThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })

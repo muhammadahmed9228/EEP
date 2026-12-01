@@ -43,6 +43,58 @@ const devEmailLogin = async (req, res) => {
   });
 };
 
+const passwordLogin = async (req, res) => {
+  const user = await authService.loginWithPassword(
+    req.body?.email,
+    req.body?.password
+  );
+
+  const token = signAccessToken(user);
+  setSessionCookie(res, token);
+
+  res.status(200).json({
+    success: true,
+    message: "Login successful",
+    data: {
+      user: userService.toPublicUser(user),
+    },
+  });
+};
+
+const setPassword = async (req, res) => {
+  const user = await authService.setPasswordWithToken(
+    req.body?.token,
+    req.body?.password
+  );
+
+  const token = signAccessToken(user);
+  setSessionCookie(res, token);
+
+  res.status(200).json({
+    success: true,
+    message: "Password set successfully",
+    data: {
+      user: userService.toPublicUser(user),
+    },
+  });
+};
+
+const changePassword = async (req, res) => {
+  const user = await authService.changePassword(
+    req.user._id,
+    req.body?.currentPassword,
+    req.body?.newPassword
+  );
+
+  const token = signAccessToken(user);
+  setSessionCookie(res, token);
+
+  res.status(200).json({
+    success: true,
+    message: "Password updated successfully",
+  });
+};
+
 const getCurrentUser = (req, res) => {
   res.status(200).json({
     success: true,
@@ -75,6 +127,9 @@ const checkAdminAccess = (req, res) => {
 module.exports = {
   googleLogin,
   devEmailLogin,
+  passwordLogin,
+  setPassword,
+  changePassword,
   getCurrentUser,
   logout,
   checkAdminAccess,

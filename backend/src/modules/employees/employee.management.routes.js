@@ -27,6 +27,11 @@ router.patch(
 );
 
 router.post(
+  "/:id/invite-link",
+  asyncHandler(controller.generateInviteLink)
+);
+
+router.post(
   "/import/preview",
   uploadCSV,
   asyncHandler(controller.previewCSV)

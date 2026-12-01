@@ -67,10 +67,24 @@ const importCSV = async (req, res) => {
   });
 };
 
+const generateInviteLink = async (req, res) => {
+  const result = await service.generateInviteLink(
+    req.params.id,
+    req.user
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Invite link generated",
+    data: result,
+  });
+};
+
 module.exports = {
   createEmployee,
   updateEmployee,
   updateEmployeeStatus,
+  generateInviteLink,
   previewCSV,
   importCSV,
 };

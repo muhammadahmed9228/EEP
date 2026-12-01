@@ -10,6 +10,8 @@ import EmployeeForm from "../components/EmployeeForm";
 import CSVImportModal from "../components/CSVImportModal";
 import AsanaSyncPanel from "../components/AsanaSyncPanel";
 import AuditHistoryTable from "../components/AuditHistoryTable";
+import InviteLinkModal from "../components/InviteLinkModal";
+import { generateEmployeeInviteLink } from "../services/employeeService";
 import Modal from "../../../shared/components/Modal";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import Pagination from "../../../shared/components/Pagination";
@@ -44,6 +46,17 @@ const EmployeesPage = () => {
   const [csvModalOpen, setCsvModalOpen] = useState(false);
   const [asanaModalOpen, setAsanaModalOpen] = useState(false);
   const [statusTarget, setStatusTarget] = useState(null);
+  const [inviteData, setInviteData] = useState(null);
+
+  const handleGenerateInvite = async (employee) => {
+    const id = employee.id || employee._id;
+    try {
+      const res = await generateEmployeeInviteLink(id);
+      setInviteData(res.data);
+    } catch (err) {
+      toast.error(err?.message || "Failed to generate invite link.");
+    }
+  };
 
   const refreshData = () => {
     loadEmployees();
@@ -202,6 +215,7 @@ const EmployeesPage = () => {
             currentUserRole={user?.role}
             currentUserId={user?.id || user?._id}
             onEdit={handleOpenEdit}
+            onGenerateInvite={handleGenerateInvite}
             onToggleStatus={(emp) => setStatusTarget(emp)}
             onRetry={loadEmployees}
           />
@@ -260,6 +274,13 @@ const EmployeesPage = () => {
         isOpen={asanaModalOpen}
         onClose={() => setAsanaModalOpen(false)}
         onSyncSuccess={refreshData}
+      />
+
+      {/* Invite / Reset Password Modal */}
+      <InviteLinkModal
+        isOpen={Boolean(inviteData)}
+        onClose={() => setInviteData(null)}
+        inviteData={inviteData}
       />
     </div>
   );
