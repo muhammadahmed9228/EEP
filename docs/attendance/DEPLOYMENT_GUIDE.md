@@ -1,0 +1,9 @@
+﻿# Deployment guide
+
+1. Confirm null/incomplete record semantics and multi-page daily behavior with the upstream owner, and reconcile EEP emails with approved attendance accounts. Review Asana synchronization's email/reactivation effects and decide how to handle pending legacy corrections.
+2. Configure the backend secret store with `ATTENDANCE_API_BASE_URL=https://ninexero-attendence.onrender.com/api/v1/integration/attendance`, `ATTENDANCE_API_KEY` (real value supplied securely), and `ATTENDANCE_API_TIMEOUT_MS=90000`. Use `backend/.env.example` as a template; never put the key in a frontend variable, client bundle, logs or documentation. The client accepts only the configured fixed production URL and does not follow redirects.
+3. Run backend regression tests and frontend lint/build in the deployment environment. Preserve existing production EEP authentication, MongoDB and Asana configuration. Verify process and browser timeout settings exceed the bounded upstream deadline.
+4. Deploy backend and frontend together through the existing approved workflow. Do not delete the legacy collections or audit logs. Test with authorized accounts and permitted read-only requests, including cold starts and mismatched identities.
+5. Monitor sanitized error rates, timeouts and resource limits. Confirm no real records are interpreted as absence and no credentials or coordinates are exposed.
+
+Rollback: revert the attendance application changes through the normal release workflow and redeploy the prior application version; do not restore or overwrite database data as part of rollback. The prior version exposes local attendance editing and corrections, so disable access or explicitly approve that behavior before routing users back. Preserve legacy records and audit logs throughout. Reassess any activity that occurred after the deployment; there is no automatic merge between systems.

@@ -15,6 +15,7 @@ import {
   createGoalTemplateThunk,
   updateGoalTemplateThunk,
   updateGoalTemplateStatusThunk,
+  deleteGoalTemplateThunk,
   clearGoalErrors,
 } from "../goalSlice";
 
@@ -50,6 +51,19 @@ const GoalLibraryPage = () => {
   const [editingTemplate, setEditingTemplate] = useState(null);
   const [viewingTemplate, setViewingTemplate] = useState(null);
   const [statusTarget, setStatusTarget] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+
+  const handleDelete = async () => {
+    if (!deleteTarget || actionLoading) return;
+    const result = await dispatch(deleteGoalTemplateThunk(deleteTarget.id || deleteTarget._id));
+    if (deleteGoalTemplateThunk.fulfilled.match(result)) {
+      toast.success("Goal template deleted.");
+      setDeleteTarget(null);
+      loadLibrary();
+    } else {
+      toast.error(result.payload || "Failed to delete template.");
+    }
+  };
 
   const handleOpenCreate = () => {
     dispatch(clearGoalErrors());
@@ -132,8 +146,8 @@ const GoalLibraryPage = () => {
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             {canManage
-              ? "Create, update, and manage monthly and quarterly goal templates."
-              : "Browse active monthly and quarterly goal templates available for your plans."}
+              ? "Create reusable goals for employees to choose from."
+              : "Choose goals from this library to build your plan."}
           </p>
         </div>
 
@@ -162,6 +176,15 @@ const GoalLibraryPage = () => {
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+        <p>{canManage
+          ? "Start here: publish at least 3 monthly goals or 1 quarterly goal. Employees choose goals; you review their plans."
+          : "Monthly: choose 3 goals. Quarterly: choose 1. Submit your plan, then update progress after approval."}</p>
+        <button type="button" onClick={() => navigate(canManage ? "/goals/approvals" : "/goals/my")} className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-900">
+          {canManage ? "Review employee plans" : "View my plans"}
+        </button>
+      </div>
+
       <GoalFilters
         filters={filters}
         onFilterChange={updateFilters}
@@ -176,6 +199,7 @@ const GoalLibraryPage = () => {
         canManage={canManage}
         onView={(tpl) => setViewingTemplate(tpl)}
         onEdit={handleOpenEdit}
+        onDelete={setDeleteTarget}
         onToggleStatus={(tpl) => setStatusTarget(tpl)}
         onRetry={loadLibrary}
       />
@@ -259,6 +283,17 @@ const GoalLibraryPage = () => {
       </Modal>
 
       {/* Archive / Reactivate Confirmation */}
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => !actionLoading && setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        title="Delete Goal Template"
+        message={`Permanently delete "${deleteTarget?.title}" from the library? Existing employee goal plans and scores will be preserved. This cannot be undone.`}
+        confirmLabel="Delete"
+        variant="danger"
+        loading={actionLoading}
+      />
+
       <ConfirmDialog
         isOpen={Boolean(statusTarget)}
         onClose={() => !actionLoading && setStatusTarget(null)}

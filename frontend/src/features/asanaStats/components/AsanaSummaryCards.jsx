@@ -26,11 +26,11 @@ const AsanaSummaryCards = ({ summary }) => {
 
   const cards = [
     {
-      label: "Total Tasks (Due in Month)",
+      label: "Due this month",
       value: total,
       pctText:
         withoutDeadline > 0
-          ? `${withoutDeadline} without deadline excluded`
+          ? `${withoutDeadline} undated across all months`
           : "Monthly deadline total",
       icon: ListTodo,
       accent: "text-slate-900 bg-slate-100",
@@ -66,11 +66,11 @@ const AsanaSummaryCards = ({ summary }) => {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
       {cards.map(({ label, value, pctText, icon: Icon, accent }) => (
         <div
           key={label}
-          className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between gap-3"
+          className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-slate-500">{label}</span>

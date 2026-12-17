@@ -1,66 +1,9 @@
-
-const service = require("./attendance.service");
-
-const respond = (res, data, status = 200) =>
-  res.status(status).json({
-    success: true,
-    data,
-  });
-
-const getMine = async (req, res) =>
-  respond(res, await service.getMyAttendance(
-    req.user, req.query.month
-  ));
-
-const getEmployee = async (req, res) =>
-  respond(res, await service.listRecords(
-    req.params.employeeId, req.query.month
-  ));
-
-const createRecord = async (req, res) =>
-  respond(
-    res,
-    { record: await service.createAttendance(req.body, req.user) },
-    201
-  );
-
-const updateRecord = async (req, res) =>
-  respond(res, {
-    record: await service.updateAttendance(
-      req.params.id, req.body, req.user
-    ),
-  });
-
-const requestCorrection = async (req, res) =>
-  respond(
-    res,
-    {
-      correction: await service.requestCorrection(
-        req.params.id, req.body, req.user
-      ),
-    },
-    201
-  );
-
-const getCorrections = async (req, res) =>
-  respond(
-    res,
-    await service.getCorrections(req.query, req.user)
-  );
-
-const reviewCorrection = async (req, res) =>
-  respond(res, {
-    correction: await service.reviewCorrection(
-      req.params.id, req.body, req.user
-    ),
-  });
-
-module.exports = {
-  getMine,
-  getEmployee,
-  createRecord,
-  updateRecord,
-  requestCorrection,
-  getCorrections,
-  reviewCorrection,
-};
+﻿const service = require('./attendance.service');
+const ApiError = require('../../utils/ApiError');
+const individualQuery = req => { if (Object.keys(req.query).some(key => key !== 'month') || typeof req.query.month !== 'string') throw new ApiError(400, 'Invalid attendance query'); return req.query.month; };
+const respond = (res,data) => res.json({success:true,data});
+exports.mine = async (req,res) => respond(res,await service.getMine(req.user,individualQuery(req)));
+exports.employee = async (req,res) => respond(res,await service.getEmployee(req.params.employeeId,individualQuery(req)));
+exports.daily = async (req,res) => respond(res,await service.daily(req.query));
+exports.report = async (req,res) => respond(res,await service.report(req.query));
+exports.export = async (req,res) => { const result=await service.report(req.query,true); res.set('Content-Type','text/csv; charset=utf-8'); res.set('Content-Disposition','attachment; filename="attendance-report.csv"'); res.send(service.csv(result.records)); };

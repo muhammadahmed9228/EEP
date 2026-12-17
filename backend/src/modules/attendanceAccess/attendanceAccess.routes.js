@@ -1,0 +1,9 @@
+﻿const express=require('express');const verifyAuth=require('../../middlewares/auth.middleware');const authorize=require('../../middlewares/authorize.middleware');const asyncHandler=require('../../utils/asyncHandler');const service=require('./attendanceAccess.service');
+const router=express.Router();router.use(verifyAuth,authorize('admin','superadmin'));router.use((req,res,next)=>{res.set('Cache-Control','no-store');next();});
+router.get('/',asyncHandler(async(req,res)=>res.json({success:true,data:await service.roster()})));
+router.get('/history',asyncHandler(async(req,res)=>res.json({success:true,data:await service.history(req.query)})));
+router.get('/external-audit',asyncHandler(async(req,res)=>{const query={page:req.query.page||'1',limit:req.query.limit||'20'};if(req.query.employeeId){const User=require('../users/user.model');const validation=require('./attendanceAccess.validation');validation.id(req.query.employeeId);const user=await User.findById(req.query.employeeId).select('email attendanceIdentityEmail').lean();if(!user)throw new (require('../../utils/ApiError'))(404,'Employee not found');query.email=user.attendanceIdentityEmail||user.email;}const result=await require('../../integrations/attendance/attendance-management.client').request('GET','/audit',undefined,query);res.json({success:true,data:{records:result.data,pagination:result.pagination}});}));
+router.post('/operations',asyncHandler(async(req,res)=>res.json({success:true,data:await service.createManual(req.body,req.user)})));
+router.post('/bulk',asyncHandler(async(req,res)=>res.json({success:true,data:await service.bulk(req.body,req.user)})));
+router.post('/operations/:id/retry',asyncHandler(async(req,res)=>res.json({success:true,data:await service.execute(req.params.id,req.user)})));
+module.exports=router;

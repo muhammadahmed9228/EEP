@@ -14,14 +14,6 @@ const {
 const TIMEZONE =
   process.env.ASANA_REPORT_TIMEZONE || "Asia/Karachi";
 
-const localDate = (date) => {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: TIMEZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(date));
-};
 
 const dateFromParts = (date) => {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -42,7 +34,7 @@ const getDueDate = (task) =>
     ? dateFromParts(task.due_at)
     : task.due_on || null;
 
-const getTaskStatus = (task, today) => {
+const getTaskStatus = (task, today, now) => {
   const dueDate = getDueDate(task);
 
   if (!dueDate) return "no_deadline";
@@ -62,7 +54,7 @@ const getTaskStatus = (task, today) => {
     return late ? "completed_late" : "on_time";
   }
 
-  return dueDate < today ? "overdue" : "pending";
+  return (task.due_at ? new Date(task.due_at).getTime() < now.getTime() : dueDate < today) ? "overdue" : "pending";
 };
 
 const pct = (value, total) =>
@@ -70,8 +62,8 @@ const pct = (value, total) =>
     ? 0
     : Math.round((value / total) * 10000) / 100;
 
-const calculateStats = (tasks, month) => {
-  const today = dateFromParts(new Date());
+const calculateStats = (tasks, month, { now = new Date() } = {}) => {
+  const today = dateFromParts(now);
 
   const summary = {
     total: 0,
@@ -86,18 +78,20 @@ const calculateStats = (tasks, month) => {
   };
 
   const selected = [];
+  const noDeadlineTasks = [];
 
   for (const task of tasks) {
     const dueDate = getDueDate(task);
 
     if (!dueDate) {
       summary.withoutDeadline++;
+      noDeadlineTasks.push({ gid: task.gid, name: task.name, completed: Boolean(task.completed), completedAt: task.completed_at || null, status: "no_deadline", url: task.permalink_url || null });
       continue;
     }
 
     if (!dueDate.startsWith(month)) continue;
 
-    const status = getTaskStatus(task, today);
+    const status = getTaskStatus(task, today, now);
 
     summary.total++;
 
@@ -123,6 +117,7 @@ const calculateStats = (tasks, month) => {
       name: task.name,
       completed: Boolean(task.completed),
       completedAt: task.completed_at || null,
+      completedDate: task.completed_at ? dateFromParts(task.completed_at) : null,
       dueOn: task.due_on || null,
       dueAt: task.due_at || null,
       dueDate,
@@ -146,6 +141,8 @@ const calculateStats = (tasks, month) => {
       pendingPct: pct(summary.pending, summary.total),
     },
     tasks: selected,
+    noDeadlineTasks,
+    report: { timezone: TIMEZONE, visibility: "connection_access_only", withoutDeadlineScope: "all_visible_assigned_tasks", statusAsOf: now.toISOString() },
   };
 };
 
@@ -155,7 +152,7 @@ const getEmployeeStats = async (employeeId, month) => {
 
   const employee = await User.findById(employeeId)
     .select(
-      "name email employeeId department role status asanaUserGid"
+      "name email employeeId department role status asanaUserGid asanaSyncStatus asanaWorkspaceGid"
     )
     .lean();
 
@@ -163,7 +160,7 @@ const getEmployeeStats = async (employeeId, month) => {
     throw new ApiError(404, "Active employee not found");
   }
 
-  if (!employee.asanaUserGid) {
+  if (!employee.asanaUserGid || employee.asanaSyncStatus === "Unlinked") {
     throw new ApiError(
       409,
       "Employee is not linked to an Asana account"
@@ -177,6 +174,10 @@ const getEmployeeStats = async (employeeId, month) => {
       503,
       "ASANA_WORKSPACE_GID is not configured"
     );
+  }
+
+  if (employee.asanaWorkspaceGid && employee.asanaWorkspaceGid !== workspaceGid) {
+    throw new ApiError(409, "Employee is not linked to the configured Asana workspace");
   }
 
   const tasks = await getAssignedTasks(

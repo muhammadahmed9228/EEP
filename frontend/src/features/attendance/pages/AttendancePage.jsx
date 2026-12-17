@@ -1,431 +1,52 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-toastify";
-import { Calendar, Plus, RefreshCw, AlertCircle } from "lucide-react";
-import { ROLES } from "../../../shared/constants/roles";
-import { fetchEmployees } from "../../employees/services/employeeService";
-import {
-  createAttendanceThunk,
-  updateAttendanceThunk,
-  submitCorrectionThunk,
-  decideCorrectionThunk,
-  clearAttendanceActionError,
-} from "../attendanceSlice";
-import useAttendance from "../hooks/useAttendance";
-import AttendanceSummaryCards from "../components/AttendanceSummaryCards";
-import AttendanceTable from "../components/AttendanceTable";
-import AttendanceFormModal from "../components/AttendanceFormModal";
-import CorrectionRequestModal from "../components/CorrectionRequestModal";
-import CorrectionList from "../components/CorrectionList";
-import CorrectionDecisionDialog from "../components/CorrectionDecisionDialog";
-import Loader from "../../../shared/components/Loader";
-
-const AttendancePage = () => {
-  const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
-
-  const isAdminOrSuperadmin =
-    user?.role === ROLES.SUPERADMIN || user?.role === ROLES.ADMIN;
-  const isEmployee = user?.role === ROLES.EMPLOYEE;
-
-  const {
-    month,
-    selectedEmployeeId,
-    records,
-    summary,
-    corrections,
-    correctionFilters,
-    correctionPagination,
-    loading,
-    correctionsLoading,
-    actionLoading,
-    error,
-    correctionsError,
-    actionError,
-    loadAttendance,
-    loadCorrections,
-    changeMonth,
-    changeEmployee,
-    changeCorrectionStatus,
-    changeCorrectionPage,
-  } = useAttendance();
-
-  const [employeesList, setEmployeesList] = useState([]);
-  const [employeesLoading, setEmployeesLoading] = useState(false);
-
-  // HR/CEO Create & Edit Attendance Modal State
-  const [formModalState, setFormModalState] = useState({
-    isOpen: false,
-    mode: "create", // "create" | "edit"
-    record: null,
-  });
-
-  // Employee Correction Request Modal State
-  const [correctionModalRecord, setCorrectionModalRecord] = useState(null);
-
-  // HR/CEO Correction Decision Dialog State
-  const [decisionState, setDecisionState] = useState({
-    isOpen: false,
-    correction: null,
-    decision: "approved", // "approved" | "rejected"
-  });
-
-  useEffect(() => {
-    if (!isAdminOrSuperadmin) return;
-
-    let active = true;
-    const loadDirectory = async () => {
-      setEmployeesLoading(true);
-      try {
-        const res = await fetchEmployees({ page: 1, limit: 100 });
-        if (active) {
-          setEmployeesList(res.data?.employees ?? []);
-        }
-      } catch {
-        if (active) {
-          setEmployeesList([]);
-        }
-      } finally {
-        if (active) {
-          setEmployeesLoading(false);
-        }
-      }
-    };
-
-    loadDirectory();
-    return () => {
-      active = false;
-    };
-  }, [isAdminOrSuperadmin]);
-
-  useEffect(() => {
-    if (!isAdminOrSuperadmin && selectedEmployeeId !== "me") {
-      changeEmployee("me");
-    }
-  }, [isAdminOrSuperadmin, selectedEmployeeId, changeEmployee]);
-
-  const handleRefreshAll = () => {
-    loadAttendance({ employeeId: selectedEmployeeId, month });
-    loadCorrections();
-  };
-
-  const openCreateModal = () => {
-    dispatch(clearAttendanceActionError());
-    setFormModalState({
-      isOpen: true,
-      mode: "create",
-      record: null,
-    });
-  };
-
-  const openEditModal = (record) => {
-    dispatch(clearAttendanceActionError());
-    setFormModalState({
-      isOpen: true,
-      mode: "edit",
-      record,
-    });
-  };
-
-  const closeFormModal = () => {
-    dispatch(clearAttendanceActionError());
-    setFormModalState({
-      isOpen: false,
-      mode: "create",
-      record: null,
-    });
-  };
-
-  const handleAttendanceFormSubmit = async (payload) => {
-    if (formModalState.mode === "edit" && formModalState.record) {
-      const recordId = formModalState.record.id || formModalState.record._id;
-      const result = await dispatch(
-        updateAttendanceThunk({ id: recordId, payload })
-      );
-      if (updateAttendanceThunk.fulfilled.match(result)) {
-        toast.success("Attendance record updated.");
-        closeFormModal();
-        loadAttendance({ employeeId: selectedEmployeeId, month });
-      } else {
-        toast.error(result.payload || "Failed to update attendance record.");
-      }
-    } else {
-      const result = await dispatch(createAttendanceThunk(payload));
-      if (createAttendanceThunk.fulfilled.match(result)) {
-        toast.success("Attendance record created.");
-        closeFormModal();
-        if (payload.employeeId && payload.employeeId !== selectedEmployeeId) {
-          changeEmployee(payload.employeeId);
-        } else {
-          loadAttendance({ employeeId: selectedEmployeeId, month });
-        }
-      } else {
-        toast.error(result.payload || "Failed to create attendance record.");
-      }
-    }
-  };
-
-  const openCorrectionModal = (record) => {
-    dispatch(clearAttendanceActionError());
-    setCorrectionModalRecord(record);
-  };
-
-  const closeCorrectionModal = () => {
-    dispatch(clearAttendanceActionError());
-    setCorrectionModalRecord(null);
-  };
-
-  const handleCorrectionSubmit = async (payload) => {
-    if (!correctionModalRecord) return;
-    const attendanceId =
-      correctionModalRecord.id || correctionModalRecord._id;
-    const result = await dispatch(
-      submitCorrectionThunk({ attendanceId, payload })
-    );
-    if (submitCorrectionThunk.fulfilled.match(result)) {
-      toast.success("Correction request submitted.");
-      closeCorrectionModal();
-      loadCorrections({ page: 1 });
-    } else {
-      toast.error(result.payload || "Failed to submit correction request.");
-    }
-  };
-
-  const openDecisionDialog = (correction, decision) => {
-    dispatch(clearAttendanceActionError());
-    setDecisionState({
-      isOpen: true,
-      correction,
-      decision,
-    });
-  };
-
-  const closeDecisionDialog = () => {
-    dispatch(clearAttendanceActionError());
-    setDecisionState({
-      isOpen: false,
-      correction: null,
-      decision: "approved",
-    });
-  };
-
-  const handleConfirmDecision = async (payload) => {
-    if (!decisionState.correction) return;
-    const correctionId =
-      decisionState.correction.id || decisionState.correction._id;
-    const result = await dispatch(
-      decideCorrectionThunk({ id: correctionId, payload })
-    );
-    if (decideCorrectionThunk.fulfilled.match(result)) {
-      toast.success(
-        payload.decision === "approved"
-          ? "Correction approved and attendance updated."
-          : "Correction request rejected."
-      );
-      closeDecisionDialog();
-      loadCorrections();
-      loadAttendance({ employeeId: selectedEmployeeId, month });
-    } else {
-      toast.error(result.payload || "Failed to process decision.");
-    }
-  };
-
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Attendance & Corrections
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {isAdminOrSuperadmin
-              ? "View monthly employee attendance, create or update records, and review time corrections."
-              : "View your monthly attendance summary, check-in/out logs, and correction requests."}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          {isAdminOrSuperadmin && (
-            <button
-              type="button"
-              onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Add Record</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={handleRefreshAll}
-            disabled={loading || correctionsLoading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-            />
-            <span>Refresh</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Filter Controls */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-end gap-4">
-        <div>
-          <label
-            htmlFor="attendance-month-select"
-            className="block text-xs font-medium text-slate-700 mb-1"
-          >
-            Reporting Month
-          </label>
-          <div className="relative">
-            <Calendar className="h-4 w-4 text-slate-400 left-3 top-1/2 -translate-y-1/2 absolute pointer-events-none" />
-            <input
-              id="attendance-month-select"
-              type="month"
-              value={month}
-              onChange={(e) => changeMonth(e.target.value)}
-              className="pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-            />
-          </div>
-        </div>
-
-        {isAdminOrSuperadmin && (
-          <div className="min-w-[240px] flex-1 max-w-sm">
-            <label
-              htmlFor="attendance-employee-select"
-              className="block text-xs font-medium text-slate-700 mb-1"
-            >
-              Employee
-            </label>
-            <select
-              id="attendance-employee-select"
-              value={selectedEmployeeId}
-              onChange={(e) => changeEmployee(e.target.value)}
-              disabled={employeesLoading}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-            >
-              <option value="me">My Attendance ({user?.name || "Me"})</option>
-              {employeesList.map((emp) => {
-                const empId = emp.id || emp._id;
-                return (
-                  <option key={empId} value={empId}>
-                    {emp.name}
-                    {emp.employeeId ? ` (${emp.employeeId})` : ""}
-                    {emp.department ? ` — ${emp.department}` : ""}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-        )}
-      </div>
-
-      {/* Attendance Summary & Records */}
-      {loading && !summary && !records.length ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10">
-          <Loader label="Loading attendance records..." />
-        </div>
-      ) : error && !records.length ? (
-        <div
-          role="alert"
-          className="bg-white border border-red-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-            <div>
-              <p className="text-sm font-semibold text-red-800">
-                Unable to load attendance records
-              </p>
-              <p className="text-sm text-red-700 mt-0.5">{error}</p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleRefreshAll}
-            className="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 cursor-pointer shrink-0"
-          >
-            Retry
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-6">
-          <AttendanceSummaryCards summary={summary} />
-
-          <AttendanceTable
-            records={records}
-            canManage={isAdminOrSuperadmin}
-            canRequestCorrection={isEmployee}
-            onEditRecord={openEditModal}
-            onRequestCorrection={openCorrectionModal}
-          />
-        </div>
-      )}
-
-      {/* Correction Requests Section */}
-      <CorrectionList
-        corrections={corrections}
-        pagination={correctionPagination}
-        statusFilter={correctionFilters.status}
-        onStatusFilterChange={changeCorrectionStatus}
-        onPageChange={changeCorrectionPage}
-        canReview={isAdminOrSuperadmin}
-        onReviewCorrection={openDecisionDialog}
-        loading={correctionsLoading}
-        error={correctionsError}
-      />
-
-      {/* HR/CEO Create / Edit Attendance Modal */}
-      {isAdminOrSuperadmin && (
-        <AttendanceFormModal
-          isOpen={formModalState.isOpen}
-          onClose={closeFormModal}
-          mode={formModalState.mode}
-          initialRecord={formModalState.record}
-          employeesList={employeesList}
-          defaultEmployeeId={selectedEmployeeId}
-          defaultDate={`${month}-01`}
-          submitting={actionLoading}
-          error={actionError}
-          onSubmit={handleAttendanceFormSubmit}
-        />
-      )}
-
-      {/* Employee Correction Request Modal */}
-      {isEmployee && (
-        <CorrectionRequestModal
-          isOpen={Boolean(correctionModalRecord)}
-          onClose={closeCorrectionModal}
-          record={correctionModalRecord}
-          submitting={actionLoading}
-          error={actionError}
-          onSubmit={handleCorrectionSubmit}
-        />
-      )}
-
-      {/* HR/CEO Correction Decision Dialog */}
-      {isAdminOrSuperadmin && (
-        <CorrectionDecisionDialog
-          isOpen={decisionState.isOpen}
-          onClose={closeDecisionDialog}
-          correction={decisionState.correction}
-          decision={decisionState.decision}
-          submitting={actionLoading}
-          error={actionError}
-          onConfirmDecision={handleConfirmDecision}
-        />
-      )}
-
-      <p className="text-xs text-slate-500">
-        Note: Portal attendance is manually maintained and separate from salary
-        and external HR trackers. Only recorded entries appear; unrecorded dates
-        are not shown as absences.
-      </p>
-    </div>
-  );
-};
-
-export default AttendancePage;
+﻿import {useEffect,useMemo,useState} from 'react';
+import {useSelector} from 'react-redux';
+import {CalendarDays,ChevronLeft,ChevronRight,Download,RefreshCw,Search,SlidersHorizontal,X} from 'lucide-react';
+import {fetchEmployees} from '../../employees/services/employeeService';
+import useAttendance from '../hooks/useAttendance';
+import {exportAttendanceReport} from '../services/attendanceService';
+import AttendanceSummaryCards from '../components/AttendanceSummaryCards';
+import AttendanceTable from '../components/AttendanceTable';
+import EmployeeAttendance from '../components/EmployeeAttendance';
+import AttendanceReports from '../components/AttendanceReports';
+import {todayPKT,shiftDate,dateLabel,control,button,panel} from '../components/attendanceUI';
+const defaults={search:'',department:'',status:'active',attendanceStatus:'',workStatus:'',page:1,limit:10,sort:'name',order:'asc',recordsFirst:'true'};
+function Skeleton(){return <div aria-label="Loading attendance" className="space-y-3 animate-pulse"><div className="grid grid-cols-2 gap-3 lg:grid-cols-5">{Array.from({length:5},(_,i)=><div key={i} className="h-28 rounded-xl bg-slate-200/70"/>)}</div><div className="h-80 rounded-xl bg-slate-200/60"/></div>;}
+function ErrorState({error,retry,previous}){const unlinked=error?.includes('@9xero.com')||error?.toLowerCase().includes('identity');return <div role="alert" className={`rounded-xl border p-4 text-sm ${unlinked?'border-amber-200 bg-amber-50 text-amber-900':'border-red-200 bg-red-50 text-red-800'}`}><strong>{unlinked?'Attendance not linked':'Attendance unavailable'}</strong><span className="ml-2">{unlinked?'This account does not have a matching company attendance email. Contact HR to review your identity.':error}</span>{previous&&<span> Showing previously retrieved data.</span>} <button type="button" onClick={retry} className="ml-2 font-semibold underline underline-offset-2">Retry</button></div>;}
+function Pagination({pagination,limit,onPage,onLimit,loading}){if(!pagination)return null;const total=pagination.total,page=pagination.page;return <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-500"><div className="flex items-center gap-2"><span>{total?`${(page-1)*limit+1}–${Math.min(page*limit,total)} of ${total}`:'0 employees'}</span><label className="ml-2">Rows <select className="ml-1 rounded border border-slate-200 bg-white px-2 py-1" value={limit} onChange={e=>onLimit(Number(e.target.value))}>{[10,20,50].map(x=><option key={x}>{x}</option>)}</select></label></div><div className="flex items-center gap-2"><button className={button} disabled={loading||page<=1} onClick={()=>onPage(page-1)}>Previous</button><span>Page {page} of {Math.max(1,pagination.totalPages)}</span><button className={button} disabled={loading||page>=pagination.totalPages} onClick={()=>onPage(page+1)}>Next</button></div></div>;}
+export default function AttendancePage(){
+ const {user}=useSelector(s=>s.auth),manage=['admin','superadmin'].includes(user?.role);
+ const {month,selectedEmployeeId,individual,daily,loadIndividual,loadDaily,changeMonth,changeEmployee}=useAttendance();
+ const [tab,setTab]=useState(manage?'daily':'employee'),[date,setDate]=useState(todayPKT),[filters,setFilters]=useState(defaults),[directory,setDirectory]=useState([]),[directoryError,setDirectoryError]=useState(''),[advanced,setAdvanced]=useState(false),[downloadError,setDownloadError]=useState(''),[downloading,setDownloading]=useState(false);
+ const effectiveId=manage?(selectedEmployeeId||'me'):'me';
+ useEffect(()=>{if(!manage)return;let active=true;(async()=>{try{let page=1,pages=1,items=[];do{const r=await fetchEmployees({page,limit:100});items.push(...(r.data?.employees||[]));pages=r.data?.pagination?.totalPages||1;page++;}while(active&&page<=pages&&page<=50);if(active){setDirectory(items);if(page<=pages)setDirectoryError('Employee list is limited to the first 5,000 accounts.');}}catch(e){if(active)setDirectoryError(e.message||'Employee directory unavailable');}})();return()=>{active=false;};},[manage]);
+ const dailyArgs=useMemo(()=>({date,...filters}),[date,filters]),individualArgs=useMemo(()=>({employeeId:effectiveId,month}),[effectiveId,month]);
+ const dailyKey=JSON.stringify(dailyArgs),individualKey=JSON.stringify(individualArgs);
+ useEffect(()=>{if(manage&&tab==='daily'&&daily.queryKey!==dailyKey){const timer=setTimeout(()=>loadDaily(dailyArgs),300);return()=>clearTimeout(timer);}},[manage,tab,dailyKey,daily.queryKey,dailyArgs,loadDaily]);
+ useEffect(()=>{if(tab==='employee'&&individual.queryKey!==individualKey)loadIndividual(effectiveId,month);},[tab,individualKey,individual.queryKey,effectiveId,month,loadIndividual]);
+ const update=(key,value)=>setFilters(f=>({...f,[key]:value,page:key==='page'?value:1}));
+ const refresh=()=>tab==='daily'?loadDaily(dailyArgs):loadIndividual(effectiveId,month);
+ const state=tab==='daily'?daily:individual,key=tab==='daily'?dailyKey:individualKey;
+ const data=tab==='daily'?state.data:(state.queryKey===key?state.data:null);
+ const displayed=tab==='employee'&&!manage&&data?.employee?.id!==user?.id?null:data;
+ const busy=state.loading||state.queryKey!==key;
+ const stale=Boolean(displayed)&&state.dataKey!==key;
+ const departments=useMemo(()=>[...new Set(directory.map(e=>e.department).filter(Boolean))].sort(),[directory]);
+ const exportDaily=async()=>{setDownloading(true);setDownloadError('');try{const blob=await exportAttendanceReport({...filters,from:date,to:date,page:1});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`attendance-${date}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){setDownloadError(e.message||'Export failed');}finally{setDownloading(false);}};
+ const activeFilters=[filters.search,filters.department,filters.attendanceStatus,filters.workStatus,filters.status!=='active'].filter(Boolean).length;
+ return <div className="min-w-0 space-y-5"><header className="flex flex-wrap items-start justify-between gap-4"><div><div className="flex items-center gap-2"><h1 className="text-2xl font-semibold tracking-tight text-slate-900">Attendance</h1><span className="hidden items-center gap-1.5 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-600 sm:inline-flex">9Xero Attendance</span></div><p className="mt-1 text-sm text-slate-500">{manage?'A clear view of your team’s attendance.':'Your attendance, all in one place.'}</p></div><div className="flex flex-wrap items-center gap-2">{tab!=='reports'&&<button type="button" className={button} disabled={state.loading} onClick={refresh}><RefreshCw className={`h-4 w-4 ${state.loading?'animate-spin':''}`}/>Refresh</button>}{manage&&tab==='daily'&&<button type="button" className={button} disabled={downloading||!displayed||busy||stale} onClick={exportDaily}><Download className="h-4 w-4"/>Export</button>}</div></header>
+ {manage&&<nav className="flex gap-5 overflow-x-auto border-b border-slate-200" aria-label="Attendance sections">{[['daily','Daily Overview'],['employee','Employee Attendance'],['reports','Reports']].map(([id,label])=><button type="button" key={id} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)} className={`shrink-0 border-b-2 px-0.5 pb-3 text-sm font-medium transition ${tab===id?'border-slate-900 text-slate-900':'border-transparent text-slate-500 hover:text-slate-800'}`}>{label}</button>)}</nav>}
+ {directoryError&&manage&&<p role="alert" className="text-xs text-amber-700">{directoryError}</p>}{downloadError&&<p role="alert" className="text-sm text-red-700">{downloadError}</p>}
+ {tab==='reports'?<AttendanceReports directory={directory} departments={departments}/>:<>
+ {manage&&tab==='daily'&&<div className="flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap items-center gap-2"><span className="mr-1 rounded-lg bg-slate-100 p-2 text-slate-600"><CalendarDays className="h-4 w-4"/></span><strong className="text-sm text-slate-800">{dateLabel(date)}</strong><button type="button" className={`${button} ml-1`} aria-label="Previous day" onClick={()=>{setDate(shiftDate(date,-1));update('page',1);}}><ChevronLeft className="h-4 w-4"/></button><button type="button" className={button} aria-label="Next day" onClick={()=>{setDate(shiftDate(date,1));update('page',1);}}><ChevronRight className="h-4 w-4"/></button><button type="button" className={button} onClick={()=>{setDate(todayPKT());update('page',1);}}>Today</button><label className="sr-only" htmlFor="attendance-date">Select date</label><input id="attendance-date" className={control} type="date" value={date} onChange={e=>{if(e.target.value){setDate(e.target.value);update('page',1);}}}/></div>{displayed?.retrievedAt&&<p className="text-xs text-slate-400">{state.error||stale?'Previously retrieved':'Last retrieved'} {new Date(displayed.retrievedAt).toLocaleString()}</p>}</div>}
+ {state.error&&state.queryKey===key&&<ErrorState error={state.error} retry={refresh} previous={!!displayed}/>}
+ {busy&&!displayed&&<Skeleton/>}
+ {tab==='employee'&&<EmployeeAttendance data={displayed} month={month} onMonth={changeMonth} manage={manage} directory={directory} employeeId={effectiveId} onEmployee={changeEmployee}/>}
+ {tab==='employee'&&displayed?.retrievedAt&&<p className="text-xs text-slate-400">{state.error?'Previously retrieved':'Last retrieved'} {new Date(displayed.retrievedAt).toLocaleString()}{state.loading?' · Refreshing…':''}</p>}
+ {manage&&tab==='daily'&&displayed&&<><div><div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-slate-500">Metrics reflect the selected roster and filters{state.loading?' · refreshing…':''}.</p>{displayed.unknownExternalRecords>0&&<p className="text-xs text-amber-700">{displayed.unknownExternalRecords} external record(s) not matched to an EEP account.</p>}</div><AttendanceSummaryCards summary={displayed.summary}/></div>
+ <div className={`${panel} flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-xs text-slate-500`}><strong className="text-slate-700">Day breakdown</strong><span><span className="font-semibold text-slate-800">{displayed.summary.checkedIn}</span> checked in</span><span><span className="font-semibold text-slate-800">{displayed.summary.onSite}</span> on-site</span><span><span className="font-semibold text-slate-800">{displayed.summary.workFromHome}</span> work from home</span><span><span className="font-semibold text-slate-800">{displayed.summary.earlyCheckout}</span> early checkout</span>{displayed.summary.invalidIdentity>0&&<span className="text-amber-700">{displayed.summary.invalidIdentity} attendance not linked · company email required</span>}<div className="ml-auto flex w-28 overflow-hidden rounded-full bg-slate-100" aria-label={`${displayed.summary.recorded} recorded of ${displayed.summary.totalEmployees} employees`}><span className="h-1.5 bg-emerald-500" style={{width:`${displayed.summary.totalEmployees?displayed.summary.recorded/displayed.summary.totalEmployees*100:0}%`}}/></div></div>
+ <section className={`${panel} overflow-hidden`}><div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4"><div><h2 className="text-sm font-semibold text-slate-900">Team attendance <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">{displayed.pagination.total}</span></h2><p className="mt-1 text-xs text-slate-500">Recorded employees appear first. No record does not mean absence.</p></div><div className="flex flex-wrap items-center gap-2"><label className="relative"><span className="sr-only">Search by name or email</span><Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400"/><input type="search" className={`${control} w-48 pl-9`} placeholder="Search employees" value={filters.search} onChange={e=>update('search',e.target.value)}/></label><select aria-label="Department" className={control} value={filters.department} onChange={e=>update('department',e.target.value)}><option value="">All departments</option>{departments.map(d=><option key={d}>{d}</option>)}</select><button className={button} aria-expanded={advanced} onClick={()=>setAdvanced(!advanced)}><SlidersHorizontal className="h-4 w-4"/>Filters {activeFilters>0&&<span className="rounded-full bg-slate-100 px-1.5 text-xs">{activeFilters}</span>}</button></div></div>
+ {advanced&&<div className="flex flex-wrap items-end gap-3 border-t border-slate-100 bg-slate-50/60 px-4 py-3">{[['Attendance','attendanceStatus',[['','All statuses'],['Checked In','Checked In'],['Checked Out','Checked Out'],['No Record','No Record']]],['Work mode','workStatus',[['','All modes'],['On-site','On-site'],['Work-from-home','Work-from-home']]],['Accounts','status',[['active','Active'],['inactive','Inactive'],['all','All accounts']]],['Sort by','sort',[['name','Name'],['checkIn','Check-in'],['checkOut','Check-out'],['duration','Duration'],['attendanceStatus','Attendance status']]],['Order','order',[['asc','Ascending'],['desc','Descending']]],['Records','recordsFirst',[['true','Records first'],['false','Sort all']]]].map(([label,name,options])=><label key={name} className="text-xs font-medium text-slate-500">{label}<select className={`${control} mt-1 block`} value={filters[name]} onChange={e=>update(name,e.target.value)}>{options.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>)}<button className={`${button} text-xs`} onClick={()=>setFilters(defaults)}><X className="h-3 w-3"/>Clear filters</button></div>}
+ <AttendanceTable company rows={displayed.records} onEmployee={e=>{changeEmployee(e.id);setTab('employee');}}/><Pagination pagination={displayed.pagination} limit={filters.limit} loading={busy||stale} onPage={x=>update('page',x)} onLimit={x=>update('limit',x)}/></section></>}
+ </>}
+ </div>;
+}

@@ -7,6 +7,8 @@ const INITIAL_FORM = {
   department: "",
   designation: "",
   workSchedule: "",
+  employeeId: "",
+  joiningDate: "",
 };
 
 const EmployeeForm = ({
@@ -28,6 +30,8 @@ const EmployeeForm = ({
         department: initialData.department || "",
         designation: initialData.designation || "",
         workSchedule: initialData.workSchedule || "",
+        employeeId: initialData.employeeId || "",
+        joiningDate: initialData.joiningDate?.slice(0, 10) || "",
       });
     } else {
       setFormData(INITIAL_FORM);
@@ -68,6 +72,8 @@ const EmployeeForm = ({
       department: formData.department.trim() || null,
       designation: formData.designation.trim() || null,
       workSchedule: formData.workSchedule.trim() || null,
+      employeeId: formData.employeeId.trim() || "",
+      joiningDate: formData.joiningDate || null,
     };
 
     if (!isEditMode) {
@@ -90,6 +96,13 @@ const EmployeeForm = ({
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <p className="sm:col-span-2 text-xs text-slate-500">Name and email are required. New accounts receive the Employee role. After saving, generate an invite link for password setup, or ask the employee to sign in with Google.</p>
+        <label className="text-xs font-medium text-slate-700">Employee ID (optional)
+          <input name="employeeId" value={formData.employeeId} maxLength={150} onChange={handleChange} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" />
+        </label>
+        <label className="text-xs font-medium text-slate-700">Joining date (optional)
+          <input type="date" name="joiningDate" value={formData.joiningDate} onChange={handleChange} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" />
+        </label>
         <div>
           <label className="block text-xs font-medium text-slate-700 mb-1">
             Full Name <span className="text-red-500">*</span>

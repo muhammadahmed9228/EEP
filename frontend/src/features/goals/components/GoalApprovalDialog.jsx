@@ -119,7 +119,7 @@ const GoalApprovalDialog = ({
             }`}
           >
             <XCircle className="h-4 w-4 text-red-600 shrink-0" />
-            <span className="text-xs font-semibold">Reject Plan</span>
+            <span className="text-xs font-semibold">Request changes</span>
           </button>
         </div>
 
@@ -128,7 +128,7 @@ const GoalApprovalDialog = ({
           <label className="block text-xs font-medium text-slate-700 mb-1">
             Review Comment{" "}
             {decision === "rejected" && (
-              <span className="text-red-500">* (Required for rejection)</span>
+              <span className="text-red-500">* Tell the employee what to change</span>
             )}
           </label>
           <textarea
@@ -179,7 +179,7 @@ const GoalApprovalDialog = ({
             {loading
               ? "Submitting..."
               : decision === "rejected"
-                ? "Confirm Rejection"
+                ? "Send feedback"
                 : "Confirm Approval"}
           </button>
         </div>

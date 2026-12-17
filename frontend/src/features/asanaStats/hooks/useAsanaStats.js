@@ -77,6 +77,8 @@ export const useAsanaStats = ({ autoFetch = true } = {}) => {
     calculatedAt: stats?.calculatedAt ?? null,
     summary: stats?.summary ?? null,
     tasks,
+    noDeadlineTasks: stats?.noDeadlineTasks || [],
+    report: stats?.report || null,
     filteredTasks,
     taskStatusFilter,
     loading,

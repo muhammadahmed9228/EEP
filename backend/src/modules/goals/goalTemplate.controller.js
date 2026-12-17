@@ -66,7 +66,13 @@ const updateGoalStatus = async (req, res) => {
   });
 };
 
+const deleteGoal = async (req, res) => {
+  const result = await service.deleteGoal(req.params.id, req.user);
+  res.status(200).json({ success: true, message: "Goal template deleted", data: result });
+};
+
 module.exports = {
+  deleteGoal,
   getGoals,
   getGoalById,
   createGoal,

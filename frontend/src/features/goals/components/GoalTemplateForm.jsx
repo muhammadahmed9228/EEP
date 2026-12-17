@@ -172,7 +172,7 @@ const GoalTemplateForm = ({
 
         <div>
           <label className="block text-xs font-medium text-slate-700 mb-1">
-            KPI <span className="text-red-500">*</span>
+            Measure of success (KPI) <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -190,7 +190,7 @@ const GoalTemplateForm = ({
 
         <div>
           <label className="block text-xs font-medium text-slate-700 mb-1">
-            Target <span className="text-red-500">*</span>
+            Expected result <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -206,7 +206,8 @@ const GoalTemplateForm = ({
           )}
         </div>
 
-        <div className="sm:col-span-2">
+        <details className="sm:col-span-2" open={errors.description ? true : undefined}>
+          <summary className="cursor-pointer text-sm font-medium text-slate-600">Add instructions (optional)</summary>
           <label className="block text-xs font-medium text-slate-700 mb-1">
             Description
           </label>
@@ -222,7 +223,7 @@ const GoalTemplateForm = ({
           {errors.description && (
             <p className="mt-1 text-xs text-red-600">{errors.description}</p>
           )}
-        </div>
+        </details>
       </div>
 
       <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">

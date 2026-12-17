@@ -27,6 +27,12 @@ export const updateGoalTemplateStatus = async (id, status) => {
 };
 
 // Goal Plans APIs
+export const deleteGoalTemplate = async (id) => {
+  const response = await api.delete(`/goal-library/${id}`);
+  return response.data;
+};
+
+// Goal Plans APIs
 export const submitGoalPlan = async (payload) => {
   const response = await api.post("/goal-plans", payload);
   return response.data;

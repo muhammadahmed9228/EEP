@@ -5,6 +5,7 @@ import {
   createGoalTemplate,
   updateGoalTemplate,
   updateGoalTemplateStatus,
+  deleteGoalTemplate,
   submitGoalPlan,
   fetchMyGoalPlans,
   fetchAllGoalPlans,
@@ -146,6 +147,18 @@ export const updateGoalTemplateStatusThunk = createAsyncThunk(
       return rejectWithValue(
         err.message || "Failed to update template status."
       );
+    }
+  }
+);
+
+export const deleteGoalTemplateThunk = createAsyncThunk(
+  "goals/deleteGoalTemplate",
+  async (id, { rejectWithValue }) => {
+    try {
+      const res = await deleteGoalTemplate(id);
+      return res.data.id;
+    } catch (err) {
+      return rejectWithValue(err.message || "Failed to delete goal template.");
     }
   }
 );
@@ -358,6 +371,23 @@ const goalSlice = createSlice({
         }
       })
       .addCase(updateGoalTemplateStatusThunk.rejected, (state, action) => {
+        state.actionLoading = false;
+        state.actionError = action.payload;
+      })
+
+      .addCase(deleteGoalTemplateThunk.pending, (state) => {
+        state.actionLoading = true;
+        state.actionError = null;
+      })
+      .addCase(deleteGoalTemplateThunk.fulfilled, (state, action) => {
+        state.actionLoading = false;
+        state.goals = state.goals.filter((g) => (g.id || g._id) !== action.payload);
+        if ((state.selectedTemplate?.id || state.selectedTemplate?._id) === action.payload) state.selectedTemplate = null;
+        state.libraryPagination.total = Math.max(0, state.libraryPagination.total - 1);
+        state.libraryPagination.totalPages = Math.ceil(state.libraryPagination.total / state.libraryPagination.limit);
+        state.libraryPagination.page = Math.min(state.libraryPagination.page, Math.max(1, state.libraryPagination.totalPages));
+      })
+      .addCase(deleteGoalTemplateThunk.rejected, (state, action) => {
         state.actionLoading = false;
         state.actionError = action.payload;
       })

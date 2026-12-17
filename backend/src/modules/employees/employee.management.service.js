@@ -8,6 +8,7 @@ const handleDatabaseError = require("../../utils/databaseError");
 const {
   cleanEmployee,
 } = require("./employee.management.validation");
+const attendanceAccess = require("../attendanceAccess/attendanceAccess.service");
 const { generateInviteToken } = require("../../utils/password");
 
 const toDTO = (user) => ({
@@ -226,8 +227,14 @@ const updateStatus = async (id, status, actor) => {
 
         user.status = status;
         user.sessionVersion += 1;
+        // A departing employee must not retain a usable password-reset invitation.
+        if (status === "inactive") {
+          user.inviteTokenHash = null;
+          user.inviteTokenExpiresAt = null;
+        }
 
         await user.save({ session });
+        const attendanceOperationId = status === "inactive" ? await attendanceAccess.createLifecycle(user, actor, session) : null;
 
         await auditService.createLog({
           actor,
@@ -243,7 +250,7 @@ const updateStatus = async (id, status, actor) => {
           session,
         });
 
-        return toDTO(user);
+        return { ...toDTO(user), attendanceOperationId };
       }
     );
   } catch (error) {
@@ -251,7 +258,8 @@ const updateStatus = async (id, status, actor) => {
   }
 };
 
-const INVITE_TTL_MS = 48 * 60 * 60 * 1000;
+// Allow a full week for employees to receive their invitation and set a password.
+const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const generateInviteLink = async (id, actor) => {
   try {

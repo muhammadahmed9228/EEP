@@ -15,11 +15,11 @@ const FIELDS = [
   "resource_subtype",
 ].join(",");
 
-const getAssignedTasks = async (workspaceGid, asanaUserGid) => {
-  const token = await getAccessToken();
+const getAssignedTasks = async (workspaceGid, asanaUserGid, { httpClient } = {}) => {
+  const token = httpClient ? null : await getAccessToken();
 
-  const client = axios.create({
-    baseURL: "https://app.asana.com/api/1.0",
+  const client = httpClient || axios.create({
+    baseURL: process.env.ASANA_BASE_URL || "https://app.asana.com/api/1.0",
     timeout: 20000,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -46,11 +46,12 @@ const getAssignedTasks = async (workspaceGid, asanaUserGid) => {
         },
       });
 
-      tasks.push(...(data.data || []));
+      if (!Array.isArray(data.data)) throw new ApiError(502, "Invalid Asana task response");
+      tasks.push(...data.data);
 
       const next = data.next_page?.offset;
 
-      if (!next) return tasks;
+      if (!next) return Array.from(new Map(tasks.map((task) => [task.gid, task])).values());
 
       if (seenOffsets.has(next)) {
         throw new ApiError(502, "Invalid Asana pagination response");

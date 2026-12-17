@@ -126,6 +126,8 @@ const getUserStats = async (asanaUserGid, month) => {
     calculatedAt: new Date().toISOString(),
     summary: result.summary,
     tasks: result.tasks,
+    noDeadlineTasks: result.noDeadlineTasks,
+    report: result.report,
   };
 };
 

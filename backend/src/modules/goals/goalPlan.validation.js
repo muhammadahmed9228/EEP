@@ -1,5 +1,6 @@
 
 const ApiError = require("../../utils/ApiError");
+const mongoose = require("mongoose");
 
 const TYPES = ["monthly", "quarterly"];
 const STATUSES = ["pending", "approved", "rejected"];
@@ -205,6 +206,7 @@ const validateProgress = (body) => {
 };
 
 const validateListQuery = (query) => {
+  if (query.employee && !mongoose.isValidObjectId(query.employee)) throw new ApiError(400, "Invalid employee ID");
   const page = Number(query.page ?? 1);
   const limit = Number(query.limit ?? 10);
 
@@ -243,6 +245,7 @@ const validateListQuery = (query) => {
     type: query.type || null,
     status: query.status || null,
     period: query.period || null,
+    employee: query.employee || null,
   };
 };
 

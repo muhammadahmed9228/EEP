@@ -42,6 +42,9 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
 
+    asanaWorkspaceGid: { type: String },
+    asanaSyncStatus: { type: String, enum: ["Linked", "Unlinked"] },
+
     picture: {
       type: String,
       default: null,
@@ -83,6 +86,10 @@ const userSchema = new mongoose.Schema(
       default: "active",
     },
 
+    attendanceIdentityEmail: { type: String, default: null, trim: true, lowercase: true },
+    attendanceIdentityReviewRequired: { type: Boolean, default: false },
+    attendanceAccessRevision: { type: Number, default: 0 },
+
     sessionVersion: {
       type: Number,
       default: 0,
@@ -119,6 +126,20 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Older records can contain a portal role in the separate Asana metadata field.
+// Repair only an unchanged value loaded from storage; new invalid assignments
+// must still fail validation. Unknown Asana permissions remain unknown (null).
+userSchema.pre("validate", function () {
+  if (
+    !this.isNew &&
+    !this.isModified("asanaAccountType") &&
+    this.asanaAccountType != null &&
+    !["admin", "member", "guest"].includes(this.asanaAccountType)
+  ) {
+    this.asanaAccountType = null;
+  }
+});
 
 userSchema.index({ role: 1, status: 1 });
 userSchema.index({ department: 1 });

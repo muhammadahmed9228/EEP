@@ -22,6 +22,7 @@ const auditSchema = new mongoose.Schema(
                 "EMPLOYEE_STATUS_CHANGED",
                 "EMPLOYEES_IMPORTED",
                 "GOAL_TEMPLATE_CREATED",
+                "GOAL_TEMPLATE_DELETED",
                 "GOAL_TEMPLATE_UPDATED",
                 "GOAL_TEMPLATE_STATUS_CHANGED",
                 "GOAL_PLAN_SUBMITTED",
@@ -39,6 +40,7 @@ const auditSchema = new mongoose.Schema(
         },
 
         target: {
+            label: String,
             model: {
                 type: String,
                 enum: ["User", "GoalTemplate", "GoalPlan", "Attendance",

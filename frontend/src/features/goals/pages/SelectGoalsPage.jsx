@@ -36,6 +36,7 @@ const SelectGoalsPage = () => {
   const [templatesError, setTemplatesError] = useState("");
   const [selectedGoals, setSelectedGoals] = useState([]);
   const [validationError, setValidationError] = useState("");
+  const requiredCount = planType === "quarterly" ? 1 : 3;
 
   useEffect(() => {
     let active = true;
@@ -43,15 +44,21 @@ const SelectGoalsPage = () => {
       setTemplatesLoading(true);
       setTemplatesError("");
       try {
+        const collected = [];
+        let page = 1;
+        let totalPages = 1;
+        do {
         const res = await fetchGoalLibrary({
           type: planType,
           status: "active",
-          page: 1,
+          page,
           limit: 100,
         });
-        if (active) {
-          setTemplates(res.data?.goals ?? []);
-        }
+        collected.push(...(res.data?.goals ?? []));
+        totalPages = res.data?.pagination?.totalPages || 1;
+        page++;
+        } while (active && page <= totalPages);
+        if (active) setTemplates(collected);
       } catch (err) {
         if (active) {
           setTemplatesError(err.message || "Failed to load goal templates.");
@@ -108,7 +115,8 @@ const SelectGoalsPage = () => {
     if (selectedGoals.length >= maxCount) return;
 
     const defaultWeight = planType === "quarterly" ? 100 : 0;
-    setSelectedGoals((prev) => [
+    setSelectedGoals((prev) => {
+      const next = [
       ...prev,
       {
         templateId: id,
@@ -117,7 +125,12 @@ const SelectGoalsPage = () => {
         target: tpl.target,
         weight: defaultWeight,
       },
-    ]);
+      ];
+      if (next.length === maxCount && next.every((g) => !g.weight)) {
+        return next.map((g, i) => ({ ...g, weight: i === 0 ? 34 : 33 }));
+      }
+      return next;
+    });
     setValidationError("");
   };
 
@@ -152,14 +165,15 @@ const SelectGoalsPage = () => {
   }, [period, planType]);
 
   const isSelectionValid = useMemo(() => {
-    if (!isPeriodValid) return false;
+    if (!isPeriodValid || templatesLoading || templatesError) return false;
+    if (selectedGoals.some((g) => !templates.some((t) => (t.id || t._id) === g.templateId))) return false;
     if (planType === "quarterly") {
       return (
         selectedGoals.length === 1 && Number(selectedGoals[0]?.weight) === 100
       );
     }
-    return selectedGoals.length === 3 && totalWeight === 100;
-  }, [isPeriodValid, planType, selectedGoals, totalWeight]);
+    return selectedGoals.length === 3 && Math.round(totalWeight * 100) === 10000 && selectedGoals.every((g) => Number(g.weight) > 0);
+  }, [isPeriodValid, planType, selectedGoals, totalWeight, templates, templatesLoading, templatesError]);
 
   const handleSubmitPlan = async (e) => {
     e.preventDefault();
@@ -183,8 +197,8 @@ const SelectGoalsPage = () => {
       return;
     }
 
-    if (totalWeight !== 100) {
-      setValidationError("Total goal weight must equal 100%.");
+    if (Math.round(totalWeight * 100) !== 10000 || selectedGoals.some((g) => Number(g.weight) <= 0)) {
+      setValidationError("Each goal needs a positive weight; total weight must equal 100%.");
       return;
     }
 
@@ -219,8 +233,7 @@ const SelectGoalsPage = () => {
             {resubmitPlan ? "Resubmit Goal Plan" : "Select Goals"}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Choose active templates from the Goal Library and assign weights
-            totaling 100%.
+            Choose your period and goals, then send your plan to HR/CEO for approval.
           </p>
         </div>
 
@@ -264,11 +277,11 @@ const SelectGoalsPage = () => {
 
         <div>
           <label className="block text-xs font-medium text-slate-700 mb-1">
-            Reporting Period (
-            {planType === "quarterly" ? "YYYY-Q1..Q4" : "YYYY-MM"})
+            {planType === "quarterly" ? "Quarter (for example, 2026-Q4)" : "Month"}
           </label>
           <input
-            type="text"
+            type={planType === "monthly" ? "month" : "text"}
+            disabled={Boolean(resubmitPlan)}
             value={period}
             onChange={(e) => {
               setPeriod(e.target.value);
@@ -278,6 +291,16 @@ const SelectGoalsPage = () => {
             className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
           />
         </div>
+      </div>
+
+      <div role="status" aria-live="polite" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
+        {!templatesLoading && !templatesError && templates.length < requiredCount
+          ? `Ask HR/CEO to add ${requiredCount - templates.length} more active ${planType} goal(s) before submitting.`
+          : selectedGoals.length < requiredCount
+            ? `Next: choose ${requiredCount - selectedGoals.length} more goal(s).`
+            : !isSelectionValid
+              ? "Next: use active library goals, check the period, and set positive weights totaling 100%."
+              : "Ready to submit. After approval, update progress from My Goals."}
       </div>
 
       {(validationError || actionError || templatesError) && (
@@ -308,6 +331,9 @@ const SelectGoalsPage = () => {
             onWeightChange={handleWeightChange}
             onRemoveGoal={handleRemoveGoal}
           />
+          <button type="submit" disabled={!isSelectionValid || actionLoading || templatesLoading} className="mt-4 w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50">
+            {actionLoading ? "Submitting..." : "Send for approval"}
+          </button>
         </div>
       </div>
     </form>

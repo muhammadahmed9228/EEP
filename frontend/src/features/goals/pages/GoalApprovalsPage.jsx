@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { CheckCircle2, XCircle } from "lucide-react";
@@ -70,9 +71,14 @@ const GoalApprovalsPage = () => {
           Goal Approvals
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Review submitted monthly and quarterly employee goal plans, approve, or
-          reject with mandatory feedback.
+          Check the goals and weights. Approve the plan or request changes with feedback.
         </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm">
+        <span className="text-slate-600">Next: review plans awaiting approval.</span>
+        <button type="button" onClick={() => updatePlansFilters({ status: "pending" })} className="rounded-lg bg-slate-900 px-3 py-2 text-white">Show awaiting review</button>
+        <Link to="/goals/library" className="text-slate-700 underline">Manage goal library</Link>
       </div>
 
       {/* Filters */}
@@ -160,7 +166,7 @@ const GoalApprovalsPage = () => {
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors cursor-pointer"
                     >
                       <XCircle className="h-3.5 w-3.5" />
-                      Reject Plan
+                      Request changes
                     </button>
                     <button
                       type="button"

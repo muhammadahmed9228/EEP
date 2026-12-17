@@ -1,0 +1,10 @@
+﻿# Test report
+
+Date: 16 December 2026. No production employee-management mutation, OTP email, credential generation, or deployment was performed. The external management API has not been deployed/enabled; EEP tests use documented fixtures and mocks.
+
+- Backend `npm test`: 49 tests passed, 0 failed. The management-focused cases cover disabled configuration and separate keys, eligibility, revoked exclusion and renewal eligibility, stored-payload replay after uncertain outcomes, conflict handling, durable lifecycle intent creation, failed synchronization recovery, individual approval payload/actor, partial validation failures, sensitive field projection, and identity-change protection for existing attendance reads. HTTP middleware tests cover unauthenticated and employee denial and admin/superadmin access. Existing attendance regression tests pass.
+- Frontend source-only lint passed. The configured `npm run lint` completed successfully with 1,620 warnings from the pre-existing generated `frontend/dist` bundle; no source-only warnings were observed.
+- Production frontend build passed to a temporary output directory. Vite warns about a bundle over 500 kB.
+- Headless Chrome with local synthetic data rendered the HR access tab, verification-pending and unlinked states, and bulk review confirmation. No console errors or warnings were seen. Screenshot: `access-overview.png`.
+
+Not verified: real management API behavior over the network; end-to-end transaction/outbox recovery on an isolated replica set; concurrent real database/Asana races; upstream 207 bulk processing (EEP deliberately sends individual approvals); browser execution of a complete real approval/deactivation workflow; production operator sessions and deployments. A complete in-product identity reconciliation workflow is not implemented; flagged identities require a separately reviewed operational procedure. These are blockers to production enablement and to the objective of fully developer-independent identity recovery.

@@ -37,6 +37,8 @@ const AsanaStatsPage = () => {
     calculatedAt,
     summary,
     tasks,
+    noDeadlineTasks,
+    report,
     filteredTasks,
     taskStatusFilter,
     loading,
@@ -53,6 +55,7 @@ const AsanaStatsPage = () => {
 
   const [employeesList, setEmployeesList] = useState([]);
   const [employeesLoading, setEmployeesLoading] = useState(false);
+  const [directoryError, setDirectoryError] = useState("");
 
   // Load employee directory for HR/CEO
   useEffect(() => {
@@ -62,19 +65,29 @@ const AsanaStatsPage = () => {
 
     const loadDirectory = async () => {
       setEmployeesLoading(true);
+      setDirectoryError("");
 
       try {
+        const directory = [];
+        let page = 1;
+        let totalPages = 1;
+        do {
         const res = await fetchEmployees({
-          page: 1,
+          page,
           limit: 100,
+          status: "active",
         });
-
+        directory.push(...(res.data?.employees || []));
+        totalPages = res.data?.pagination?.totalPages || 1;
+        page++;
+        } while (active && page <= totalPages);
         if (active) {
-          setEmployeesList(res.data?.employees ?? []);
+          setEmployeesList(directory);
         }
       } catch {
         if (active) {
           setEmployeesList([]);
+          setDirectoryError("Could not load the employee list. Refresh the page to retry; your own statistics are still available.");
         }
       } finally {
         if (active) {
@@ -140,8 +153,8 @@ const AsanaStatsPage = () => {
 
           <p className="mt-1 text-sm text-slate-600">
             {canSelectEmployee
-              ? "Monitor employee task performance and inspect Asana workspace members."
-              : "View your monthly Asana task completion, timeliness, and pending deadlines."}
+              ? "Choose an employee and month, then review tasks that need attention."
+              : "Review your deadlines and open tasks in Asana to update them."}
           </p>
         </div>
 
@@ -209,6 +222,7 @@ const AsanaStatsPage = () => {
       ) : (
         /* Existing Employee Statistics view */
         <div className="space-y-6">
+          {directoryError && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{directoryError}</p>}
           {/* Month & Employee Controls */}
           <div className="flex flex-col flex-wrap items-stretch gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-end">
             <div>
@@ -257,6 +271,7 @@ const AsanaStatsPage = () => {
                   </option>
 
                   {employeesList.map((emp) => {
+                    if (String(emp.id || emp._id) === String(user?.id || user?._id)) return null;
                     const empId = emp.id || emp._id;
 
                     return (
@@ -313,7 +328,7 @@ const AsanaStatsPage = () => {
                   <span>
                     Source:{" "}
                     <strong className="text-slate-700">
-                      {source}
+                      {source === "asana_live" ? "Live Asana" : source}
                     </strong>
                   </span>
                 )}
@@ -386,6 +401,11 @@ const AsanaStatsPage = () => {
             <div className="space-y-6">
               <AsanaSummaryCards summary={summary} />
 
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
+                <p>{summary.overdue > 0 ? `${summary.overdue} overdue task(s). Open them in Asana to review deadlines or update progress.` : summary.total === 0 ? "No visible tasks are due in this month. Try another month or ask HR to check the Asana connection’s project access." : "Review upcoming deadlines and keep task progress updated in Asana."}</p>
+                {summary.overdue > 0 && <button type="button" onClick={() => changeTaskStatusFilter("overdue")} className="shrink-0 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-700">Show overdue</button>}
+              </div>
+
               <AsanaTaskFilters
                 statusFilter={taskStatusFilter}
                 onStatusChange={changeTaskStatusFilter}
@@ -393,13 +413,20 @@ const AsanaStatsPage = () => {
                 filteredCount={filteredTasks.length}
               />
 
-              <AsanaTaskTable tasks={filteredTasks} />
+              <AsanaTaskTable key={`${selectedEmployeeId}-${month}-${taskStatusFilter}`} tasks={filteredTasks} />
+
+              {noDeadlineTasks.length > 0 && <details className="rounded-xl border border-slate-200 bg-white p-4">
+                <summary className="cursor-pointer text-sm font-medium text-slate-700">Tasks without deadlines ({noDeadlineTasks.length}) — excluded from monthly scores</summary>
+                <p className="my-3 text-xs text-slate-500">These are visible assigned tasks across all months. Add a due date in Asana, then refresh to include them in the appropriate month.</p>
+                <AsanaTaskTable tasks={noDeadlineTasks} />
+              </details>}
 
               <p className="text-xs text-slate-500">
                 Statistics reflect tasks due in {month},
                 excluding tasks without deadlines. These are
                 live Asana metrics, not finalized WES scores.
               </p>
+              <details className="text-xs text-slate-500"><summary className="cursor-pointer">How these statistics work</summary><p className="mt-2">Only tasks visible to the company Asana connection are included. Zero does not prove the employee has no tasks. Reports use {report?.timezone || "the configured timezone"}; statuses reflect the latest fetch, not a historical month-end snapshot. Delayed combines overdue and completed-late tasks. Monthly percentages use all tasks due that month. Update tasks in Asana, then refresh here. WES also requires an approved monthly goal plan.</p></details>
             </div>
           )}
         </div>

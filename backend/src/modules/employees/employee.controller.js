@@ -72,6 +72,7 @@ const syncAsanaEmployees = async (req, res) => {
   const result =
     await employeeService.syncAsanaEmployees(
       workspaceGid,
+      req.user,
       { includeGuests: req.body?.includeGuests === true }
     );
 

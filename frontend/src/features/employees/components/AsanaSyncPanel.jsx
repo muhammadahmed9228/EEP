@@ -119,13 +119,12 @@ const AsanaSyncPanel = ({ isOpen, onClose, onSyncSuccess }) => {
     : previewUsers.filter((u) => u.matchStatus === "conflict");
 
   const canSyncExisting = Boolean(
-    selectedWorkspace && asanaPreview && !asanaLoading && matched.length > 0
+    selectedWorkspace && asanaPreview && !asanaLoading
   );
   const canAddAndSync = Boolean(
     selectedWorkspace &&
       asanaPreview &&
-      !asanaLoading &&
-      (matched.length > 0 || unmatched.length > 0)
+      !asanaLoading
   );
 
   return (
@@ -138,8 +137,8 @@ const AsanaSyncPanel = ({ isOpen, onClose, onSyncSuccess }) => {
       >
         <div className="space-y-5">
           <p className="text-xs text-slate-600">
-            Link existing employee profiles by email, or add all active Asana
-            workspace members into 9Xero People and link them in one click.
+            Synchronize active users from the configured company workspace. Existing roles are preserved.
+            Departed members are marked Unlinked; portal access is preserved.
           </p>
 
           {/* Workspace Selector */}
@@ -316,9 +315,7 @@ const AsanaSyncPanel = ({ isOpen, onClose, onSyncSuccess }) => {
               <div>
                 <p className="font-semibold">Synchronization Complete</p>
                 <p className="mt-0.5">
-                  {typeof asanaSyncResult.created === "number"
-                    ? `Added ${asanaSyncResult.created} new employee(s) and linked ${asanaSyncResult.linked ?? 0} existing employee(s).`
-                    : `Linked ${asanaSyncResult.linked ?? 0} employee record(s).`}
+                  {`Created ${asanaSyncResult.created ?? 0}, updated ${asanaSyncResult.updated ?? 0}, unlinked ${asanaSyncResult.unlinked ?? 0}. Errors: ${asanaSyncResult.errors?.length ?? 0}.`}
                   {asanaSyncResult.skipped > 0
                     ? ` (${asanaSyncResult.skipped} skipped)`
                     : ""}
@@ -345,7 +342,7 @@ const AsanaSyncPanel = ({ isOpen, onClose, onSyncSuccess }) => {
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
             >
               <RefreshCw className="h-4 w-4" />
-              Sync Existing Only
+              Sync Workspace
             </button>
 
             <button
@@ -372,8 +369,8 @@ const AsanaSyncPanel = ({ isOpen, onClose, onSyncSuccess }) => {
         }
         message={
           confirmMode === "import_sync"
-            ? `Add ${unmatched.length} new active employee(s) from Asana and link ${matched.length} existing employee(s)?`
-            : `Link ${matched.length} matched existing employee(s) with the selected Asana workspace?`
+                ? `Add ${unmatched.length} active employee(s), update ${matched.length} existing employee(s), and unlink ${asanaPreview?.unlinked ?? 0} departed members?`
+            : `Create or update active workspace members and unlink ${asanaPreview?.unlinked ?? 0} departed members?`
         }
         confirmLabel={
           confirmMode === "import_sync" ? "Add & Sync All" : "Confirm Sync"

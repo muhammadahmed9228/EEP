@@ -1,4 +1,6 @@
 import { ExternalLink } from "lucide-react";
+import { useState } from "react";
+import Pagination from "../../../shared/components/Pagination";
 
 const TASK_STATUS_STYLES = {
   on_time: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -9,6 +11,7 @@ const TASK_STATUS_STYLES = {
 };
 
 const formatDateValue = (val) => {
+  if (typeof val === "string" && /^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
   if (!val) return "—";
   const parsed = new Date(val);
   if (Number.isNaN(parsed.getTime())) return String(val);
@@ -24,6 +27,12 @@ const formatStatusLabel = (status) => {
 };
 
 const AsanaTaskTable = ({ tasks = [] }) => {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const matching = tasks.filter((task) => (task.name || "").toLowerCase().includes(search.trim().toLowerCase()));
+  const totalPages = Math.ceil(matching.length / 20);
+  const currentPage = Math.min(page, Math.max(1, totalPages));
+  const visible = matching.slice((currentPage - 1) * 20, currentPage * 20);
   if (!tasks.length) {
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-1">
@@ -39,6 +48,11 @@ const AsanaTaskTable = ({ tasks = [] }) => {
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+        <input type="search" aria-label="Search tasks by name" placeholder="Search tasks…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm sm:w-72" />
+        <span className="text-xs text-slate-500">{matching.length} matching task(s)</span>
+      </div>
+      {!matching.length && <p className="px-4 py-6 text-sm text-slate-500">No tasks match your search. Clear the search to see tasks again.</p>}
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-slate-200 text-sm">
           <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -52,7 +66,7 @@ const AsanaTaskTable = ({ tasks = [] }) => {
           </thead>
 
           <tbody className="divide-y divide-slate-200 bg-white">
-            {tasks.map((task, idx) => {
+            {visible.map((task, idx) => {
               const statusKey = (task.status || "unknown").toLowerCase();
               const badgeClass =
                 TASK_STATUS_STYLES[statusKey] || TASK_STATUS_STYLES.unknown;
@@ -74,7 +88,7 @@ const AsanaTaskTable = ({ tasks = [] }) => {
                   </td>
 
                   <td className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
-                    {task.completedAt ? formatDateValue(task.completedAt) : "—"}
+                    {task.completedAt ? formatDateValue(task.completedDate || task.completedAt) : "—"}
                   </td>
 
                   <td className="px-4 py-3.5 whitespace-nowrap">
@@ -86,7 +100,7 @@ const AsanaTaskTable = ({ tasks = [] }) => {
                   </td>
 
                   <td className="px-4 py-3.5 whitespace-nowrap text-right">
-                    {task.url ? (
+                    {task.url && /^https:\/\/(app\.)?asana\.com\//i.test(task.url) ? (
                       <a
                         href={task.url}
                         target="_blank"
@@ -106,6 +120,7 @@ const AsanaTaskTable = ({ tasks = [] }) => {
           </tbody>
         </table>
       </div>
+      {matching.length > 20 && <Pagination page={currentPage} totalPages={totalPages} total={matching.length} limit={20} onPageChange={setPage} />}
     </div>
   );
 };

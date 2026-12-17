@@ -68,7 +68,7 @@ const GoalPlanCard = ({
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium border capitalize ${statusMeta.badge}`}
             >
               <StatusIcon className="h-3.5 w-3.5" />
-              {plan.status}
+              {statusKey === "pending" ? "Awaiting review" : statusKey === "rejected" ? "Changes requested" : "Approved"}
             </span>
 
             {plan.revision > 1 && (
@@ -98,7 +98,7 @@ const GoalPlanCard = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-900 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition-colors cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Resubmit Plan
+              Revise & resubmit
             </button>
           )}
 
@@ -138,7 +138,9 @@ const GoalPlanCard = ({
           <span>Average Reported Progress: {avgProgress}%</span>
         </div>
 
-        <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
+        <details open={statusKey === "pending" && showEmployee ? true : undefined}>
+        <summary className="cursor-pointer text-sm font-medium text-slate-700">Goals, weights & progress</summary>
+        <div className="mt-3 divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
           {goals.map((g, idx) => {
             const pct = Math.min(100, Math.max(0, Number(g.progressPct) || 0));
             return (
@@ -183,6 +185,7 @@ const GoalPlanCard = ({
             );
           })}
         </div>
+        </details>
 
         {children}
       </div>

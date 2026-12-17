@@ -42,10 +42,12 @@ const InviteLinkModal = ({ isOpen, onClose, inviteData }) => {
                 Expires:{" "}
                 {inviteData.expiresAt
                   ? new Date(inviteData.expiresAt).toLocaleString()
-                  : "48 hours"}
+                  : "7 days"}
               </p>
             </div>
           </div>
+
+          <p className="text-xs text-slate-500">Share this link privately with the named employee. It works once. Generating another link replaces this one; no email is sent automatically.</p>
 
           <div className="flex items-center gap-2">
             <input

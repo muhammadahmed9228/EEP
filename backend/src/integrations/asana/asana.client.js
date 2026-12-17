@@ -57,7 +57,7 @@ const getWorkspaces = async () => {
   return response.data || [];
 };
 
-const getWorkspaceUsers = async (workspaceGid) => {
+const getWorkspaceUsers = async (workspaceGid, { includeInactive = false } = {}) => {
   const client = await getClient();
   const users = [];
   const seenOffsets = new Set();
@@ -80,14 +80,17 @@ const getWorkspaceUsers = async (workspaceGid) => {
       const memberships = data.data || [];
 
       for (const m of memberships) {
-        if (!m.is_active || !m.user?.gid) continue;
+        if (typeof m.is_active !== "boolean" || !m.user?.gid) {
+          throw new ApiError(502, "Incomplete Asana membership response");
+        }
+        if (!includeInactive && !m.is_active) continue;
 
         users.push({
           gid: String(m.user.gid),
           name: m.user.name || "",
           email: m.user.email || "",
           photo: m.user.photo || null,
-          isActive: true,
+          isActive: m.is_active,
           isGuest: Boolean(m.is_guest),
           isAdmin: Boolean(m.is_admin),
         });
@@ -95,7 +98,7 @@ const getWorkspaceUsers = async (workspaceGid) => {
 
       const next = data.next_page?.offset;
 
-      if (!next) return users;
+      if (!next) return Array.from(new Map(users.map((u) => [u.gid, u])).values());
 
       if (seenOffsets.has(next)) {
         throw new ApiError(
@@ -108,7 +111,7 @@ const getWorkspaceUsers = async (workspaceGid) => {
       offset = next;
     }
 
-    return users;
+    throw new ApiError(502, "Asana membership pagination limit exceeded; synchronization cancelled");
   } catch (error) {
     if (error instanceof ApiError) throw error;
 

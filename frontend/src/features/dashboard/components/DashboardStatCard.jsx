@@ -10,7 +10,7 @@ const DashboardStatCard = ({
   error = null,
 }) => {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:border-slate-300 transition-colors flex flex-col justify-between gap-4 min-h-[144px]">
+    <div className="bg-white border border-slate-200 rounded-xl p-4 transition-colors flex flex-col justify-between gap-2">
       <div className="flex items-start justify-between gap-3">
         <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
           {title}

@@ -46,6 +46,10 @@ const initialState = {
     totalPages: 0,
   },
   auditActionFilter: "",
+  auditFilters: { search: "", from: "", to: "" },
+  auditActions: [],
+  auditRequestId: null,
+  directoryRequestId: null,
 
   loading: false,
   actionLoading: false,
@@ -134,7 +138,7 @@ export const updateEmployeeStatusThunk = createAsyncThunk(
   async ({ id, status }, { rejectWithValue }) => {
     try {
       const res = await updateEmployeeStatus(id, status);
-      return res.data.employee;
+      return { ...res.data.employee, attendanceSync: res.data.attendanceSync };
     } catch (err) {
       return rejectWithValue(err.message || "Failed to update status.");
     }
@@ -228,6 +232,7 @@ export const getAuditLogsThunk = createAsyncThunk(
       const state = getState().employees;
       const query = {
         page: params.page ?? state.auditPagination.page,
+        ...state.auditFilters,
         limit: params.limit ?? state.auditPagination.limit,
         action: params.action !== undefined ? params.action : state.auditActionFilter,
       };
@@ -253,6 +258,10 @@ const employeeSlice = createSlice({
     },
     setAuditActionFilter: (state, action) => {
       state.auditActionFilter = action.payload;
+      state.auditPagination.page = 1;
+    },
+    setAuditFilters: (state, action) => {
+      state.auditFilters = action.payload;
       state.auditPagination.page = 1;
     },
     setAuditPage: (state, action) => {
@@ -289,11 +298,13 @@ const employeeSlice = createSlice({
       })
 
       // Directory
-      .addCase(getEmployeesThunk.pending, (state) => {
+      .addCase(getEmployeesThunk.pending, (state, action) => {
+        state.directoryRequestId = action.meta.requestId;
         state.loading = true;
         state.error = null;
       })
       .addCase(getEmployeesThunk.fulfilled, (state, action) => {
+        if (state.directoryRequestId !== action.meta.requestId) return;
         state.loading = false;
         state.employees = action.payload?.employees ?? [];
         if (action.payload?.pagination) {
@@ -301,6 +312,7 @@ const employeeSlice = createSlice({
         }
       })
       .addCase(getEmployeesThunk.rejected, (state, action) => {
+        if (state.directoryRequestId !== action.meta.requestId) return;
         state.loading = false;
         state.error = action.payload;
       })
@@ -466,11 +478,14 @@ const employeeSlice = createSlice({
       })
 
       // Audit Logs
-      .addCase(getAuditLogsThunk.pending, (state) => {
+      .addCase(getAuditLogsThunk.pending, (state, action) => {
+        state.auditRequestId = action.meta.requestId;
         state.auditLoading = true;
         state.error = null;
       })
       .addCase(getAuditLogsThunk.fulfilled, (state, action) => {
+        if (state.auditRequestId !== action.meta.requestId) return;
+        state.auditActions = action.payload?.actions || [];
         state.auditLoading = false;
         state.auditLogs =
           action.payload?.logs ?? action.payload?.audits ?? action.payload?.items ?? [];
@@ -479,6 +494,7 @@ const employeeSlice = createSlice({
         }
       })
       .addCase(getAuditLogsThunk.rejected, (state, action) => {
+        if (state.auditRequestId !== action.meta.requestId) return;
         state.auditLoading = false;
         state.error = action.payload;
       });
@@ -489,6 +505,7 @@ export const {
   setEmployeeFilters,
   setEmployeePage,
   setAuditActionFilter,
+  setAuditFilters,
   setAuditPage,
   clearEmployeeErrors,
   clearCsvState,

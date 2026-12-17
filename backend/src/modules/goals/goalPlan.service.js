@@ -212,6 +212,7 @@ const getMyPlans = async (query, actor) => {
 const getAllPlans = async (query) => {
   const filters = validateListQuery(query);
   const criteria = {};
+  if (filters.employee) criteria.employee = filters.employee;
 
   if (filters.type) criteria.type = filters.type;
   if (filters.status) criteria.status = filters.status;

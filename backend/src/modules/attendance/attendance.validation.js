@@ -1,214 +1,32 @@
-
-const mongoose = require("mongoose");
-const ApiError = require("../../utils/ApiError");
-
-const validateDate = (date) => {
-  if (
-  typeof date !== "string" ||
-  !/^\d{4}-\d{2}-\d{2}$/.test(date)
-) {
-  throw new ApiError(400, "Invalid date");
+﻿const mongoose = require('mongoose');
+const ApiError = require('../../utils/ApiError');
+function date(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new ApiError(400, 'Use a valid YYYY-MM-DD date');
+  const d = new Date(value + 'T00:00:00Z');
+  if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0,10) !== value || d.getUTCFullYear() < 2000 || d.getUTCFullYear() > 2100) throw new ApiError(400, 'Use a valid YYYY-MM-DD date');
+  return value;
 }
-
-  const parsed = new Date(`${date}T00:00:00Z`);
-
-  if (
-    Number.isNaN(parsed.getTime()) ||
-    parsed.toISOString().slice(0, 10) !== date
-  ) {
-    throw new ApiError(400, "Use a valid YYYY-MM-DD date");
+function month(value) {
+  if (typeof value !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value) || +value.slice(0,4) < 2000 || +value.slice(0,4) > 2100) throw new ApiError(400, 'Use a valid YYYY-MM month');
+  return value;
+}
+function id(value) { if (!mongoose.isValidObjectId(value)) throw new ApiError(400, 'Invalid employee ID'); return value; }
+function page(query) {
+  const page = Number(query.page ?? 1), limit = Number(query.limit ?? 25);
+  if (!Number.isInteger(page) || page < 1 || page > 10000 || !Number.isInteger(limit) || limit < 1 || limit > 100) throw new ApiError(400, 'Invalid pagination');
+  return {page, limit};
+}
+function filters(query) {
+  for (const [key,value] of Object.entries(query)) {
+    if (!['date','from','to','employeeId','page','limit','search','department','status','attendanceStatus','workStatus','sort','order','recordsFirst'].includes(key) || typeof value !== 'string') throw new ApiError(400, 'Invalid attendance query');
   }
-
-  return date;
-};
-
-const validateMonth = (month) => {
-  if (
-    typeof month !== "string" ||
-    !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)
-  ) {
-    throw new ApiError(400, "Use YYYY-MM for month");
-  }
-
-  return month;
-};
-
-const validateId = (id) => {
-  if (!mongoose.isValidObjectId(id)) {
-    throw new ApiError(400, "Invalid ID");
-  }
-  return id;
-};
-
-const validateTimes = ({ checkIn, checkOut }) => {
-  if (typeof checkIn !== "string") {
-    throw new ApiError(400, "Check-in is required");
-  }
-
-  const parseTimestamp = (value) => {
-    if (
-      typeof value !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
-    ) {
-      throw new ApiError(
-        400,
-        "Use ISO 8601 timestamps with a timezone"
-      );
-    }
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-      throw new ApiError(400, "Invalid timestamp");
-    }
-
-    return date;
-  };
-
-  const start = parseTimestamp(checkIn);
-  const end =
-    checkOut === null || checkOut === undefined
-      ? null
-      : parseTimestamp(checkOut);
-
-  if (end) {
-    const duration = end.getTime() - start.getTime();
-
-    if (duration <= 0 || duration > 86400000) {
-      throw new ApiError(
-        400,
-        "Check-out must be after check-in, within 24 hours"
-      );
-    }
-  }
-
-  return {
-    checkIn: start,
-    checkOut: end,
-    hoursWorked: end
-      ? Math.round(
-          ((end - start) / 3600000) * 100
-        ) / 100
-      : 0,
-  };
-};
-
-const validateAttendance = (body) => {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    throw new ApiError(400, "Invalid attendance data");
-  }
-
-  const allowed = [
-    "employeeId", "date", "checkIn",
-    "checkOut", "lateStatus",
-  ];
-
-  if (Object.keys(body).some(k => !allowed.includes(k))) {
-    throw new ApiError(400, "Unsupported attendance fields");
-  }
-
-  const employeeId = validateId(body.employeeId);
-  const date = validateDate(body.date);
-  const times = validateTimes(body);
-
-  const lateStatus = body.lateStatus ?? "unknown";
-
-  if (!["unknown", "on_time", "late"].includes(lateStatus)) {
-    throw new ApiError(400, "Invalid late status");
-  }
-
-  return { employeeId, date, ...times, lateStatus };
-};
-
-const validateCorrection = (body) => {
-  if (
-    !body ||
-    typeof body !== "object" ||
-    Array.isArray(body) ||
-    Object.keys(body).some(k =>
-      !["proposedCheckIn", "proposedCheckOut", "reason"].includes(k)
-    )
-  ) {
-    throw new ApiError(400, "Invalid correction request");
-  }
-
-  const reason = body.reason?.trim();
-
-  if (
-    typeof body.reason !== "string" ||
-    !reason ||
-    reason.length > 1000
-  ) {
-    throw new ApiError(400, "Correction reason is required");
-  }
-
-  const times = validateTimes({
-    checkIn: body.proposedCheckIn,
-    checkOut: body.proposedCheckOut,
-  });
-
-  return {
-    proposedCheckIn: times.checkIn,
-    proposedCheckOut: times.checkOut,
-    reason,
-  };
-};
-
-const validateReview = (body) => {
-  if (
-    !body ||
-    typeof body !== "object" ||
-    Array.isArray(body) ||
-    Object.keys(body).some(k =>
-      !["decision", "comment", "lateStatus"].includes(k)
-    )
-  ) {
-    throw new ApiError(400, "Invalid review");
-  }
-
-  if (!["approved", "rejected"].includes(body.decision)) {
-    throw new ApiError(400, "Invalid decision");
-  }
-
-  const comment = body.comment ?? "";
-
-  if (typeof comment !== "string" || comment.length > 1000) {
-    throw new ApiError(400, "Invalid review comment");
-  }
-
-  if (body.decision === "rejected" && !comment.trim()) {
-    throw new ApiError(400, "Rejection comment required");
-  }
-
-  const lateStatus = body.lateStatus;
-
-  if (
-    lateStatus !== undefined &&
-    !["unknown", "on_time", "late"].includes(lateStatus)
-  ) {
-    throw new ApiError(400, "Invalid late status");
-  }
-
-  if (body.decision === "rejected" && lateStatus !== undefined) {
-    throw new ApiError(
-      400,
-      "Late status can only change on approval"
-    );
-  }
-
-  return {
-    decision: body.decision,
-    comment: comment.trim(),
-    lateStatus,
-  };
-};
-
-module.exports = {
-  validateDate,
-  validateMonth,
-  validateId,
-  validateTimes,
-  validateAttendance,
-  validateCorrection,
-  validateReview,
-};
+  const search = String(query.search || '').trim(), department = String(query.department || '').trim();
+  if (search.length > 100 || department.length > 150) throw new ApiError(400, 'Invalid filter');
+  const status = query.status || 'active', attendanceStatus = query.attendanceStatus || '', workStatus = query.workStatus || '';
+  if (!['active','inactive','all'].includes(status) || !['','Checked In','Checked Out','No Record'].includes(attendanceStatus) || !['','On-site','Work-from-home'].includes(workStatus)) throw new ApiError(400, 'Invalid attendance filter');
+  const sort = query.sort || 'name', order = query.order || 'asc', recordsFirst = query.recordsFirst || 'true';
+  if (!['name','checkIn','checkOut','duration','attendanceStatus'].includes(sort) || !['asc','desc'].includes(order) || !['true','false'].includes(recordsFirst)) throw new ApiError(400, 'Invalid attendance sort');
+  return {search, department, status, attendanceStatus, workStatus, sort, order, recordsFirst: recordsFirst === 'true', ...page(query)};
+}
+function range(from, to) { date(from); date(to); const days = (Date.parse(to) - Date.parse(from)) / 86400000; if (days < 0 || days > 30) throw new ApiError(400, 'Date range must be at most 31 days'); return days + 1; }
+module.exports = { date, month, id, page, filters, range };

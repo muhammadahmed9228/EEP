@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -14,11 +15,15 @@ import {
   CalendarCheck,
   Settings,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 import { logoutThunk } from "../features/auth/authSlice";
+import EmployeeAvatar from "../shared/components/EmployeeAvatar";
 import { ROLES } from "../shared/constants/roles";
 
 const DashboardLayout = () => {
+  const [mobileOpen, setMobileOpen] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, loading } = useSelector((state) => state.auth);
@@ -113,17 +118,19 @@ const DashboardLayout = () => {
       {/* Sidebar */}
       <aside className="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col justify-between">
         <div>
-          <div className="h-16 px-6 flex items-center border-b border-slate-200">
+          <div className="h-16 px-6 flex items-center justify-between border-b border-slate-200">
             <span className="text-lg font-bold tracking-tight text-slate-900">
               9Xero People
             </span>
+            <button type="button" className="rounded-md p-2 text-slate-600 hover:bg-slate-100 md:hidden" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="portal-navigation" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X className="h-5 w-5"/> : <Menu className="h-5 w-5"/>}</button>
           </div>
 
-          <nav className="p-4 space-y-1" aria-label="Main Navigation">
+          <nav id="portal-navigation" className={`${mobileOpen ? "block" : "hidden"} p-4 space-y-1 md:block`} aria-label="Main Navigation">
             {navItems.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
+                onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     isActive
@@ -140,21 +147,10 @@ const DashboardLayout = () => {
         </div>
 
         {/* User Info & Logout */}
-        <div className="p-4 border-t border-slate-200 space-y-3">
+        <div className={`${mobileOpen ? "block" : "hidden"} p-4 border-t border-slate-200 space-y-3 md:block`}>
           {user && (
             <div className="flex items-center gap-3">
-              {user.picture ? (
-                <img
-                  src={user.picture}
-                  alt={user.name}
-                  referrerPolicy="no-referrer"
-                  className="h-9 w-9 rounded-full object-cover border border-slate-200"
-                />
-              ) : (
-                <div className="h-9 w-9 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm font-semibold">
-                  {user.name?.charAt(0)?.toUpperCase() || "U"}
-                </div>
-              )}
+              <EmployeeAvatar name={user.name} src={user.picture} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-slate-900 truncate">
                   {user.name}

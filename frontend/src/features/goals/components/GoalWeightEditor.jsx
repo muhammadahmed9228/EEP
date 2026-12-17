@@ -16,19 +16,19 @@ const GoalWeightEditor = ({
   const weightValid =
     planType === "quarterly"
       ? selectedGoals.length === 1 && Number(selectedGoals[0]?.weight) === 100
-      : totalWeight === 100;
+      : Math.round(totalWeight * 100) === 10000 && selectedGoals.every((g) => Number(g.weight) > 0);
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
         <div>
           <h3 className="text-sm font-semibold text-slate-900">
-            Selected Goals & Weights
+            Your plan
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {planType === "quarterly"
               ? "Quarterly plan requires 1 goal with 100% weight."
-              : "Monthly plan requires 3 goals totaling exactly 100%."}
+              : "Weight means importance. Suggested weights are filled when you choose 3 goals; you can adjust them."}
           </p>
         </div>
 
@@ -73,9 +73,9 @@ const GoalWeightEditor = ({
                   </label>
                   <input
                     type="number"
-                    min={0}
+                    min={0.01}
                     max={100}
-                    step={1}
+                    step={0.01}
                     disabled={isQuarterly}
                     value={isQuarterly ? 100 : goal.weight}
                     onChange={(e) => {

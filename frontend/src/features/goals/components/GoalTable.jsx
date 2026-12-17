@@ -1,4 +1,4 @@
-import { Eye, Pencil, Archive, RotateCcw } from "lucide-react";
+import { Eye, Pencil, Archive, RotateCcw, Trash2 } from "lucide-react";
 import Loader from "../../../shared/components/Loader";
 
 const GoalTable = ({
@@ -9,6 +9,7 @@ const GoalTable = ({
   onView,
   onEdit,
   onToggleStatus,
+  onDelete,
   onRetry,
 }) => {
   if (loading) {
@@ -162,6 +163,15 @@ const GoalTable = ({
                             ) : (
                               <Archive className="h-4 w-4" />
                             )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDelete(goal)}
+                            title="Delete Goal Template"
+                            aria-label={`Delete ${goal.title}`}
+                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="h-4 w-4" />
                           </button>
                         </>
                       )}

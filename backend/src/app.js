@@ -4,6 +4,7 @@ const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 const rateLimit = require("express-rate-limit");
 
+const attendanceAccessRoutes = require("./modules/attendanceAccess/attendanceAccess.routes");
 const healthRoutes = require("./modules/health/health.routes");
 const authRoutes = require("./modules/auth/auth.routes");
 const employeeRoutes = require(
@@ -114,6 +115,7 @@ app.use("/api/v1/goal-plans", goalPlanRoutes);
 app.use("/api/v1/asana-stats", asanaStatsRoutes);
 app.use("/api/v1/wes", wesRoutes);
 app.use("/api/v1/attendance", attendanceRoutes);
+app.use("/api/v1/attendance-access", attendanceAccessRoutes);
 app.use("/api/v1/asana-oauth", asanaOAuthRoutes);
 
 

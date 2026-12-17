@@ -60,8 +60,7 @@ const MyGoalsPage = () => {
             My Goals & Progress
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Track monthly and quarterly goal plans, review comments, and
-            reported progress.
+            Choose goals, wait for approval, then keep your progress up to date.
           </p>
         </div>
 
@@ -71,7 +70,7 @@ const MyGoalsPage = () => {
           className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer self-start sm:self-auto"
         >
           <Target className="h-4 w-4" />
-          Select New Goals
+          Create a plan
         </button>
       </div>
 
@@ -139,9 +138,11 @@ const MyGoalsPage = () => {
                 onResubmit={handleResubmit}
               >
                 <div className="space-y-3 pt-2">
-                  <p className="text-xs font-semibold text-slate-700">
-                    Update Goal Progress
+                  <p className="text-sm text-slate-600">
+                    {isApproved ? "Next: update progress as you complete work." : plan.status === "rejected" ? "Next: read the feedback and revise your plan." : "Waiting for HR/CEO approval. You can update progress after approval."}
                   </p>
+                  {isApproved && <details className="rounded-lg border border-slate-200 p-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-slate-900">Update progress</summary>
                   {(plan.goals || []).map((g, idx) => {
                     const key = `${planId}-${g.templateId}`;
                     return (
@@ -154,6 +155,7 @@ const MyGoalsPage = () => {
                       />
                     );
                   })}
+                  </details>}
                 </div>
               </GoalPlanCard>
             );

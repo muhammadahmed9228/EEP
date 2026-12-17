@@ -49,4 +49,6 @@ router.patch(
   asyncHandler(controller.updateGoalStatus)
 );
 
+router.delete("/:id", authorize("admin", "superadmin"), asyncHandler(controller.deleteGoal));
+
 module.exports = router;

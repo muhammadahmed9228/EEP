@@ -36,11 +36,12 @@ const updateEmployeeStatus = async (req, res) => {
     req.user
   );
 
-  res.status(200).json({
-    success: true,
-    message: "Employee status updated",
-    data: { employee },
-  });
+  const attendanceSync = employee.attendanceOperationId ? { id: employee.attendanceOperationId, state: "pending", message: "Attendance deactivation is queued; review its outcome in Attendance Access history." } : null;
+  res.status(200).json({ success: true, message: "Employee status updated", data: { employee, attendanceSync } });
+  if (employee.attendanceOperationId) {
+    // The transaction already stored the operation. A process interruption leaves it pending for retry.
+    setImmediate(() => { require("../attendanceAccess/attendanceAccess.service").execute(employee.attendanceOperationId, req.user).catch(() => {}); });
+  }
 };
 
 const previewCSV = async (req, res) => {

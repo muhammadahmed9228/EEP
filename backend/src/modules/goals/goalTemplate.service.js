@@ -223,7 +223,25 @@ const updateGoalStatus = async (id, status, actor) => {
   });
 };
 
+const deleteGoal = async (id, actor) => {
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid goal ID");
+  return mongoose.connection.transaction(async (session) => {
+    const goal = await GoalTemplate.findOneAndDelete({ _id: id }, { session });
+    if (!goal) throw new ApiError(404, "Goal not found");
+    await auditService.createLog({
+      actor,
+      action: "GOAL_TEMPLATE_DELETED",
+      targetId: goal._id,
+      targetModel: "GoalTemplate",
+      metadata: { template: toDTO(goal) },
+      session,
+    });
+    return { id: goal._id.toString() };
+  });
+};
+
 module.exports = {
+  deleteGoal,
   getGoals,
   getGoalById,
   createGoal,

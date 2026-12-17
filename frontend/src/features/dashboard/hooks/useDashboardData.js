@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import api from "../../../shared/services/api";
 import { ROLES } from "../../../shared/constants/roles";
 
@@ -43,7 +43,7 @@ const pickApprovedMonthlyPlan = (rawPlans, targetEmployeeId, period) => {
     const ownerId = normalizeId(
       plan?.employeeId || plan?.employee || plan?.userId || plan?.user
     );
-    return ownerId ? ownerId === targetId : true;
+    return ownerId === targetId;
   });
 
   if (!matchingPlans.length) return null;
@@ -91,10 +91,11 @@ const INITIAL_SOURCE_STATE = {
 export const useDashboardData = ({ user }) => {
   const isAdminOrSuperadmin =
     user?.role === ROLES.SUPERADMIN || user?.role === ROLES.ADMIN;
+  const requestVersion = useRef(0);
 
   const [month, setMonth] = useState(getCurrentMonth);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(() =>
-    isAdminOrSuperadmin ? "" : "me"
+    "me"
   );
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState(null);
@@ -107,7 +108,7 @@ export const useDashboardData = ({ user }) => {
   useEffect(() => {
     if (!user) return;
     if (isAdminOrSuperadmin) {
-      setSelectedEmployeeId((prev) => (prev === "me" ? "" : prev));
+      setSelectedEmployeeId((prev) => prev || "me");
     } else {
       setSelectedEmployeeId("me");
       setSelectedEmployee(user);
@@ -121,6 +122,8 @@ export const useDashboardData = ({ user }) => {
         targetEmployeeId !== undefined ? targetEmployeeId : selectedEmployeeId;
 
       if (!user) return;
+      const version = ++requestVersion.current;
+      setLastRefreshedAt(null);
 
       // HR/CEO must select an employee before viewing employee-specific metrics
       if (isAdminOrSuperadmin && !activeEmpId) {
@@ -136,10 +139,10 @@ export const useDashboardData = ({ user }) => {
         ? normalizeId(user.id || user._id)
         : activeEmpId;
 
-      setGoalsState((prev) => ({ ...prev, loading: true, error: null }));
-      setWesState((prev) => ({ ...prev, loading: true, error: null }));
-      setAsanaState((prev) => ({ ...prev, loading: true, error: null }));
-      setAttendanceState((prev) => ({ ...prev, loading: true, error: null }));
+      setGoalsState({ data: null, loading: true, error: null });
+      setWesState({ data: null, loading: true, error: null });
+      setAsanaState({ data: null, loading: true, error: null });
+      setAttendanceState({ data: null, loading: true, error: null });
 
       const goalsPromise = useSelfEndpoints
         ? api.get("/goal-plans/me", {
@@ -152,6 +155,7 @@ export const useDashboardData = ({ user }) => {
           })
         : api.get("/goal-plans", {
             params: {
+              employee: resolvedEmpId,
               type: "monthly",
               period: activeMonth,
               page: 1,
@@ -171,19 +175,19 @@ export const useDashboardData = ({ user }) => {
             params: { month: activeMonth },
           });
 
-      const attendancePromise = useSelfEndpoints
-        ? api.get("/attendance/me", { params: { month: activeMonth } })
-        : api.get(`/attendance/employees/${activeEmpId}`, {
-            params: { month: activeMonth },
-          });
-
-      const [goalsRes, wesRes, asanaRes, attendanceRes] =
-        await Promise.allSettled([
-          goalsPromise,
-          wesPromise,
-          asanaPromise,
-          attendancePromise,
-        ]);
+      // Attendance cold starts must not delay the other cards.
+      const attendancePromise = isAdminOrSuperadmin
+        ? api.get("/attendance/overview", { timeout: 150000 })
+        : api.get("/attendance/me", { params: { month: activeMonth }, timeout: 150000 });
+      attendancePromise.then((result) => {
+        if (version !== requestVersion.current) return;
+        setAttendanceState({ data: result?.data?.data ?? null, loading: false, error: null });
+      }).catch((error) => {
+        if (version !== requestVersion.current) return;
+        setAttendanceState({ data: null, loading: false, error: extractErrorMessage(error, "Failed to load attendance summary.") });
+      });
+      const [goalsRes, wesRes, asanaRes] = await Promise.allSettled([goalsPromise, wesPromise, asanaPromise]);
+      if (version !== requestVersion.current) return;
 
       // 1. Goals
       if (goalsRes.status === "fulfilled") {
@@ -194,7 +198,7 @@ export const useDashboardData = ({ user }) => {
 
         const approvedPlan = pickApprovedMonthlyPlan(
           rawPlans,
-          useSelfEndpoints ? "" : resolvedEmpId,
+          resolvedEmpId,
           activeMonth
         );
         const computed = computeApprovedGoalProgress(approvedPlan);
@@ -254,28 +258,6 @@ export const useDashboardData = ({ user }) => {
         });
       }
 
-      // 4. Attendance
-      if (attendanceRes.status === "fulfilled") {
-        const attendancePayload =
-          attendanceRes.value?.data?.data ??
-          attendanceRes.value?.data ??
-          null;
-        setAttendanceState({
-          data: attendancePayload,
-          loading: false,
-          error: null,
-        });
-      } else {
-        setAttendanceState({
-          data: null,
-          loading: false,
-          error: extractErrorMessage(
-            attendanceRes.reason,
-            "Failed to load attendance summary."
-          ),
-        });
-      }
-
       if (targetEmployeeObj) {
         setSelectedEmployee(targetEmployeeObj);
       } else if (useSelfEndpoints) {
@@ -294,6 +276,7 @@ export const useDashboardData = ({ user }) => {
       targetMonth: month,
       targetEmployeeId: selectedEmployeeId,
     });
+    return () => { requestVersion.current++; };
   }, [user, isAdminOrSuperadmin, selectedEmployeeId, month, fetchAllSources]);
 
   const changeMonth = useCallback((nextMonth) => {
