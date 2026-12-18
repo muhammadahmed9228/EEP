@@ -226,7 +226,7 @@ const SelectGoalsPage = () => {
   };
 
   return (
-    <form onSubmit={handleSubmitPlan} className="space-y-6">
+    <form onSubmit={handleSubmitPlan} className="space-y-6"><ol aria-label="Goal plan steps" className="flex flex-wrap gap-4 border-b border-slate-200 pb-4 text-xs text-slate-500">{["1. Set period","2. Choose goals","3. Assign weights","4. Review & submit"].map((step,i)=><li key={step} className={i===0||selectedGoals.length>0&&i<3||isSelectionValid&&i===3?"font-semibold text-slate-900":""}>{step}</li>)}</ol>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">

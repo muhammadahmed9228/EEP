@@ -1,3 +1,4 @@
+import DataFreshness from "../../../shared/components/DataFreshness";
 
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -18,7 +19,7 @@ import AsanaTaskTable from "../components/AsanaTaskTable";
 import AsanaUnlinkedNotice from "../components/AsanaUnlinkedNotice";
 import AsanaUserExplorer from "../components/AsanaUserExplorer";
 
-import Loader from "../../../shared/components/Loader";
+import { Skeleton } from "../../../shared/components/DesignSystem";
 
 const AsanaStatsPage = () => {
   const { user } = useSelector((state) => state.auth);
@@ -36,6 +37,7 @@ const AsanaStatsPage = () => {
     source,
     calculatedAt,
     summary,
+    stats,
     tasks,
     noDeadlineTasks,
     report,
@@ -148,7 +150,7 @@ const AsanaStatsPage = () => {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Asana Task Statistics
+            Task Performance
           </h1>
 
           <p className="mt-1 text-sm text-slate-600">
@@ -328,7 +330,7 @@ const AsanaStatsPage = () => {
                   <span>
                     Source:{" "}
                     <strong className="text-slate-700">
-                      {source === "asana_live" ? "Live Asana" : source}
+                      {source === "asana_live" ? "Asana" : source}
                     </strong>
                   </span>
                 )}
@@ -348,9 +350,9 @@ const AsanaStatsPage = () => {
           )}
 
           {/* Employee statistics states */}
-          {loading ? (
+          {loading && !summary ? (
             <div className="rounded-xl border border-slate-200 bg-white p-10">
-              <Loader label="Fetching Asana task statistics..." />
+              <div className="space-y-3" role="status" aria-label="Loading Task Performance"><Skeleton className="h-8 w-48"/><Skeleton className="h-40 w-full"/></div>
             </div>
           ) : isAsanaUnlinked ? (
             <AsanaUnlinkedNotice
@@ -358,7 +360,7 @@ const AsanaStatsPage = () => {
               employeeName={targetEmployeeName}
               canManage={canSelectEmployee}
             />
-          ) : error ? (
+          ) : error && !summary ? (
             <div
               role="alert"
               className="flex flex-col justify-between gap-4 rounded-xl border border-red-200 bg-white p-6 sm:flex-row sm:items-center"
@@ -399,6 +401,7 @@ const AsanaStatsPage = () => {
             </div>
           ) : (
             <div className="space-y-6">
+              <DataFreshness data={stats} loading={loading} error={error} />
               <AsanaSummaryCards summary={summary} />
 
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">

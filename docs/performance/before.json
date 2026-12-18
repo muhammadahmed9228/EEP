@@ -1,0 +1,59 @@
+{
+  "conditions": "300 tasks, 3 pages, 80ms/page synthetic latency, 5ms/read synthetic database latency; same process; no production network",
+  "observations": [
+    {
+      "name": "cold dashboard Asana + WES",
+      "durationMs": 498.4,
+      "upstreamRequests": 6,
+      "databaseReads": 3
+    },
+    {
+      "name": "warm dashboard Asana + WES",
+      "durationMs": 446.4,
+      "upstreamRequests": 6,
+      "databaseReads": 3
+    },
+    {
+      "name": "navigate to Asana",
+      "durationMs": 373,
+      "upstreamRequests": 3,
+      "databaseReads": 1
+    },
+    {
+      "name": "navigate to WES",
+      "durationMs": 394.8,
+      "upstreamRequests": 3,
+      "databaseReads": 2
+    },
+    {
+      "name": "switch month",
+      "durationMs": 320.3,
+      "upstreamRequests": 3,
+      "databaseReads": 1
+    },
+    {
+      "name": "switch employee",
+      "durationMs": 378.1,
+      "upstreamRequests": 3,
+      "databaseReads": 1
+    },
+    {
+      "name": "10 identical concurrent reads",
+      "durationMs": 1113.3,
+      "upstreamRequests": 30,
+      "databaseReads": 10
+    },
+    {
+      "name": "10 cold identical concurrent reads",
+      "durationMs": 1205.2,
+      "upstreamRequests": 30,
+      "databaseReads": 10
+    },
+    {
+      "name": "read after successful mutation invalidation",
+      "durationMs": 419.5,
+      "upstreamRequests": 3,
+      "databaseReads": 1
+    }
+  ]
+}

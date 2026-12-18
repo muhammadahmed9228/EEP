@@ -1,0 +1,1376 @@
+{
+  "results": [
+    {
+      "role": "employee",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "role": "employee",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "role": "employee",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "role": "employee",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "role": "employee",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "role": "employee",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "role": "employee",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "role": "employee",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "role": "employee",
+      "route": "/goals/my",
+      "heading": "My Goals & Progress",
+      "overflow": false
+    },
+    {
+      "role": "employee",
+      "route": "/goals/select",
+      "heading": "Select Goals",
+      "overflow": false
+    },
+    {
+      "role": "admin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "role": "admin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "role": "admin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "role": "admin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "role": "admin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "role": "admin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "role": "admin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "role": "admin",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "role": "admin",
+      "route": "/employees",
+      "heading": "People",
+      "overflow": false
+    },
+    {
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "heading": "Employee details",
+      "overflow": false
+    },
+    {
+      "role": "admin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "role": "superadmin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "role": "superadmin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "role": "superadmin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "role": "superadmin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "role": "superadmin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "role": "superadmin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "role": "superadmin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "role": "superadmin",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "role": "superadmin",
+      "route": "/employees",
+      "heading": "People",
+      "overflow": false
+    },
+    {
+      "role": "superadmin",
+      "route": "/employees/000000000000000000000001",
+      "heading": "Employee details",
+      "overflow": false
+    },
+    {
+      "role": "superadmin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "employee",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "employee",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "employee",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "employee",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "employee",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "employee",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "employee",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "employee",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "employee",
+      "route": "/goals/my",
+      "heading": "My Goals & Progress",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "employee",
+      "route": "/goals/select",
+      "heading": "Select Goals",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "admin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "admin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "admin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "admin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "admin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "admin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "admin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "admin",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "admin",
+      "route": "/employees",
+      "heading": "People",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "heading": "Employee details",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "admin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "superadmin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "superadmin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "superadmin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "superadmin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "superadmin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "superadmin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "superadmin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "superadmin",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "superadmin",
+      "route": "/employees",
+      "heading": "People",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "superadmin",
+      "route": "/employees/000000000000000000000001",
+      "heading": "Employee details",
+      "overflow": false
+    },
+    {
+      "viewport": 1920,
+      "role": "superadmin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "employee",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "employee",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "employee",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "employee",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "employee",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "employee",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "employee",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "employee",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "employee",
+      "route": "/goals/my",
+      "heading": "My Goals & Progress",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "employee",
+      "route": "/goals/select",
+      "heading": "Select Goals",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "admin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "admin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "admin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "admin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "admin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "admin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "admin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "admin",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "admin",
+      "route": "/employees",
+      "heading": "People",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "heading": "Employee details",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "admin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "superadmin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "superadmin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "superadmin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "superadmin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "superadmin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "superadmin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "superadmin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "superadmin",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "superadmin",
+      "route": "/employees",
+      "heading": "People",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "superadmin",
+      "route": "/employees/000000000000000000000001",
+      "heading": "Employee details",
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "role": "superadmin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "employee",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "employee",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "employee",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "employee",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "employee",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "employee",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "employee",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "employee",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "employee",
+      "route": "/goals/my",
+      "heading": "My Goals & Progress",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "employee",
+      "route": "/goals/select",
+      "heading": "Select Goals",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "admin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "admin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "admin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "admin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "admin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "admin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "admin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "admin",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "admin",
+      "route": "/employees",
+      "heading": "People",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "heading": "Employee details",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "admin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "superadmin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "superadmin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "superadmin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "superadmin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "superadmin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "superadmin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "superadmin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "superadmin",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "superadmin",
+      "route": "/employees",
+      "heading": "People",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "superadmin",
+      "route": "/employees/000000000000000000000001",
+      "heading": "Employee details",
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "role": "superadmin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "employee",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "employee",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "employee",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "employee",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "employee",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "employee",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "employee",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "employee",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "employee",
+      "route": "/goals/my",
+      "heading": "My Goals & Progress",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "employee",
+      "route": "/goals/select",
+      "heading": "Select Goals",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "admin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "admin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "admin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "admin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "admin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "admin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "admin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "admin",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "admin",
+      "route": "/employees",
+      "heading": "People",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "heading": "Employee details",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "admin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "superadmin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "superadmin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "superadmin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "superadmin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "superadmin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "superadmin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "superadmin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "superadmin",
+      "route": "/settings",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "superadmin",
+      "route": "/employees",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "superadmin",
+      "route": "/employees/000000000000000000000001",
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "role": "superadmin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "employee",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "employee",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "employee",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "employee",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "employee",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "employee",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "employee",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "employee",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "employee",
+      "route": "/goals/my",
+      "heading": "My Goals & Progress",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "employee",
+      "route": "/goals/select",
+      "heading": "Select Goals",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "admin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "admin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "admin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "admin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "admin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "admin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "admin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "admin",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "admin",
+      "route": "/employees",
+      "heading": "People",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "heading": "Employee details",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "admin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "superadmin",
+      "route": "/dashboard",
+      "heading": "Dashboard",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "superadmin",
+      "route": "/attendance",
+      "heading": "Attendance",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "superadmin",
+      "route": "/goals/library",
+      "heading": "Goal Library",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "superadmin",
+      "route": "/goals/plans/000000000000000000000099",
+      "heading": "Goal plan",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "superadmin",
+      "route": "/asana-stats",
+      "heading": "Task Performance",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "superadmin",
+      "route": "/wes",
+      "heading": "Work Efficiency Score (WES)",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "superadmin",
+      "route": "/profile/me",
+      "heading": "My Profile",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "superadmin",
+      "route": "/settings",
+      "heading": "Settings",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "superadmin",
+      "route": "/employees",
+      "heading": "People",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "superadmin",
+      "route": "/employees/000000000000000000000001",
+      "heading": "Employee details",
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "role": "superadmin",
+      "route": "/goals/approvals",
+      "heading": "Goal approvals",
+      "overflow": false
+    },
+    {
+      "interaction": "review dialog opens",
+      "passed": true
+    },
+    {
+      "interaction": "dialog focus contained",
+      "passed": true
+    },
+    {
+      "interaction": "Escape closes dialog",
+      "passed": true
+    },
+    {
+      "interaction": "account menu opens",
+      "passed": true
+    },
+    {
+      "interaction": "Escape closes account menu",
+      "passed": true
+    },
+    {
+      "viewport": 1920,
+      "overflow": false
+    },
+    {
+      "viewport": 1440,
+      "overflow": false
+    },
+    {
+      "viewport": 1280,
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "overflow": false
+    },
+    {
+      "role": "public",
+      "route": "/login",
+      "heading": "9Xero People",
+      "overflow": false
+    },
+    {
+      "role": "public",
+      "route": "/set-password?token=synthetic-fixture",
+      "heading": "Set Your Password",
+      "overflow": false
+    },
+    {
+      "role": "public",
+      "route": "/unauthorized",
+      "heading": "Access Denied",
+      "overflow": false
+    }
+  ],
+  "issues": []
+}

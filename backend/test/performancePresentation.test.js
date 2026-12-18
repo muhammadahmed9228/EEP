@@ -1,0 +1,2 @@
+﻿const test=require('node:test'),assert=require('node:assert/strict');
+test('goal-plan presentation uses weighted progress instead of a simple average',async()=>{const {weightedReportedProgress}=await import('../../frontend/src/shared/utils/performance.js');assert.equal(weightedReportedProgress([{progressPct:20,weight:80},{progressPct:100,weight:20}]),36);assert.equal(weightedReportedProgress([]),0);});

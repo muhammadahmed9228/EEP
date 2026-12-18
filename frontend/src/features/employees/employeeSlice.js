@@ -89,7 +89,7 @@ export const getEmployeesThunk = createAsyncThunk(
           delete query[key];
         }
       });
-      const res = await fetchEmployees(query);
+        const res = await fetchEmployees(query, { forceRefresh: params.force === true });
       return res.data;
     } catch (err) {
       return rejectWithValue(err.message || "Failed to load employees.");
@@ -307,6 +307,7 @@ const employeeSlice = createSlice({
         if (state.directoryRequestId !== action.meta.requestId) return;
         state.loading = false;
         state.employees = action.payload?.employees ?? [];
+          state.directoryCache = action.payload?.clientCache || null;
         if (action.payload?.pagination) {
           state.pagination = action.payload.pagination;
         }

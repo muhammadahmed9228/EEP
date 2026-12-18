@@ -66,7 +66,7 @@ const AsanaSummaryCards = ({ summary }) => {
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+    <div className="metric-strip">
       {cards.map(({ label, value, pctText, icon: Icon, accent }) => (
         <div
           key={label}

@@ -1,4 +1,4 @@
-import { configureStore } from "@reduxjs/toolkit";
+import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import authReducer from "../features/auth/authSlice";
 import employeeReducer from "../features/employees/employeeSlice";
 import goalReducer from "../features/goals/goalSlice";
@@ -6,14 +6,21 @@ import asanaStatsReducer from "../features/asanaStats/asanaStatsSlice";
 import wesReducer from "../features/wes/wesSlice";
 import attendanceReducer from "../features/attendance/attendanceSlice";
 
-export const store = configureStore({
-  reducer: {
+const appReducer = combineReducers({
     auth: authReducer,
     employees: employeeReducer,
     goals: goalReducer,
     asanaStats: asanaStatsReducer,
     wes: wesReducer,
     attendance: attendanceReducer,
+});
+export const store = configureStore({
+  reducer(state, action) {
+    const nextUser = action.payload;
+    const authSuccess = /^auth\/(googleLogin|passwordLogin|devEmailLogin|setPassword|fetchCurrentUser)\/fulfilled$/.test(action.type);
+    const changedIdentity = authSuccess && (String(nextUser?.id || nextUser?._id) !== String(state?.auth?.user?.id || state?.auth?.user?._id) || nextUser?.role !== state?.auth?.user?.role);
+    if (action.type === 'auth/logout/fulfilled' || changedIdentity || action.type === 'auth/fetchCurrentUser/rejected') state = { auth: state?.auth };
+    return appReducer(state, action);
   },
 });
 

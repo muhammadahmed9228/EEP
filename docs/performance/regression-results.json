@@ -1,0 +1,20 @@
+{
+  "backend": {
+    "tests": 70,
+    "pass": 70,
+    "fail": 0,
+    "skipped": 0
+  },
+  "sourceLint": {
+    "exitCode": 0,
+    "diagnostics": 0
+  },
+  "configuredLint": {
+    "exitCode": 0,
+    "generatedBundleWarnings": 1642
+  },
+  "productionBuild": {
+    "exitCode": 0
+  },
+  "note": "Counts parsed from final TAP and lint logs with their actual text encoding; exit codes verified separately."
+}

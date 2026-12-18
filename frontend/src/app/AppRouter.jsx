@@ -1,28 +1,30 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "../features/auth/components/ProtectedRoute";
 import PublicRoute from "../features/auth/components/PublicRoute";
-import LoginPage from "../features/auth/pages/LoginPage";
-import SetPasswordPage from "../features/auth/pages/SetPasswordPage";
-import UnauthorizedPage from "../features/auth/pages/UnauthorizedPage";
+const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
+const SetPasswordPage = lazy(() => import("../features/auth/pages/SetPasswordPage"));
+const UnauthorizedPage = lazy(() => import("../features/auth/pages/UnauthorizedPage"));
 import DashboardLayout from "../layouts/DashboardLayout";
-import DashboardPage from "../features/dashboard/pages/DashboardPage";
-import EmployeesPage from "../features/employees/pages/EmployeesPage";
-import EmployeeProfilePage from "../features/employees/pages/EmployeeProfilePage";
-import MyProfilePage from "../features/employees/pages/MyProfilePage";
-import GoalLibraryPage from "../features/goals/pages/GoalLibraryPage";
-import MyGoalsPage from "../features/goals/pages/MyGoalsPage";
-import SelectGoalsPage from "../features/goals/pages/SelectGoalsPage";
-import GoalPlanDetailsPage from "../features/goals/pages/GoalPlanDetailsPage";
-import GoalApprovalsPage from "../features/goals/pages/GoalApprovalsPage";
-import AsanaStatsPage from "../features/asanaStats/pages/AsanaStatsPage";
-import WesPage from "../features/wes/pages/WesPage";
-import AttendancePage from "../features/attendance/pages/AttendancePage";
-import SettingsPage from "../features/settings/pages/SettingsPage";
+const DashboardPage = lazy(() => import("../features/dashboard/pages/DashboardPage"));
+const EmployeesPage = lazy(() => import("../features/employees/pages/EmployeesPage"));
+const EmployeeProfilePage = lazy(() => import("../features/employees/pages/EmployeeProfilePage"));
+const MyProfilePage = lazy(() => import("../features/employees/pages/MyProfilePage"));
+const GoalLibraryPage = lazy(() => import("../features/goals/pages/GoalLibraryPage"));
+const MyGoalsPage = lazy(() => import("../features/goals/pages/MyGoalsPage"));
+const SelectGoalsPage = lazy(() => import("../features/goals/pages/SelectGoalsPage"));
+const GoalPlanDetailsPage = lazy(() => import("../features/goals/pages/GoalPlanDetailsPage"));
+const GoalApprovalsPage = lazy(() => import("../features/goals/pages/GoalApprovalsPage"));
+const AsanaStatsPage = lazy(() => import("../features/asanaStats/pages/AsanaStatsPage"));
+const WesPage = lazy(() => import("../features/wes/pages/WesPage"));
+const AttendancePage = lazy(() => import("../features/attendance/pages/AttendancePage"));
+const SettingsPage = lazy(() => import("../features/settings/pages/SettingsPage"));
 import { ROLES } from "../shared/constants/roles";
 
 const AppRouter = () => {
   return (
     <BrowserRouter>
+      <Suspense fallback={<div className="px-6 py-8 text-sm text-slate-500" role="status">Loading page...</div>}>
       <Routes>
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<LoginPage />} />
@@ -67,6 +69,7 @@ const AppRouter = () => {
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 };

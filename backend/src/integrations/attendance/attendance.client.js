@@ -1,5 +1,9 @@
 ﻿const axios = require('axios');
 const ApiError = require('../../utils/ApiError');
+const { createHash } = require('node:crypto');
+const { ReadCache } = require('../../utils/readCache');
+const { timed } = require('../../utils/performance');
+const pageCache = new ReadCache({ name: 'attendance.records', maxEntries: 100, maxBytes: 8 * 1024 * 1024 });
 const BASE = 'https://ninexero-attendence.onrender.com/api/v1/integration/attendance';
 const MAX_PAGES = 50;
 const PAGE_SIZE = 100;
@@ -51,7 +55,7 @@ async function request(path, params, until = deadline()) {
   if (inFlight >= MAX_IN_FLIGHT) throw new ApiError(503, 'Attendance service is busy; please retry later');
   inFlight++;
   try {
-    const response = await axios.get(url + path, { params, headers: { 'x-api-key': key }, timeout: Math.min(timeout, remaining), maxRedirects: 0, maxContentLength: 2 * 1024 * 1024 });
+    const response = await timed('upstream', 'attendance.read', () => axios.get(url + path, { params, headers: { 'x-api-key': key }, timeout: Math.min(timeout, remaining), maxRedirects: 0, maxContentLength: 2 * 1024 * 1024 }));
     return response.data;
   } catch (error) {
     if (error.isOperational) throw error;
@@ -62,7 +66,7 @@ async function request(path, params, until = deadline()) {
     inFlight--;
   }
 }
-async function allPages(path, params, until = deadline()) {
+async function loadPages(path, params, until = deadline()) {
   const result = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
     const payload = await request(path, { ...params, page, limit: PAGE_SIZE }, until);
@@ -77,5 +81,17 @@ async function allPages(path, params, until = deadline()) {
     } else if (rows.length < PAGE_SIZE) return result;
   }
   throw new ApiError(502, 'Attendance report exceeds the supported pagination limit');
+}
+async function allPages(path, params, until = deadline()) {
+  const settings = config();
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const current = path === '/today' || params.date === today || params.month === today.slice(0, 7);
+  const key = createHash('sha256').update(JSON.stringify([settings.url, settings.key, path, Object.entries(params).sort(), path === '/today' ? today : null])).digest('hex');
+  const result = await pageCache.read(key, async () => {
+    const rows = await loadPages(path, params, until);
+    if (rows.some(row => (params.email && row.email !== params.email.trim().toLowerCase()) || (params.date && row.date !== params.date) || (path === '/today' && row.date !== today))) throw new ApiError(502, 'Attendance service returned records outside the requested identity or date');
+    return rows;
+  }, { ttlMs: current ? 20000 : 300000 });
+  return Object.defineProperty([...result.value], 'cache', { value: result.cache });
 }
 module.exports = { request, allPages, records, summary, deadline, MAX_PAGES, PAGE_SIZE };

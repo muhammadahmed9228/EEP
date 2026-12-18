@@ -1,0 +1,64 @@
+{
+  "note": "Read-only live diagnostic; first request does not establish a Render cold start. No identities, payloads or secrets recorded.",
+  "observations": [
+    {
+      "label": "database connection (no index creation)",
+      "durationMs": 736,
+      "status": "ok"
+    },
+    {
+      "label": "employee read first",
+      "durationMs": 72,
+      "status": "ok"
+    },
+    {
+      "label": "employee directory read warm",
+      "durationMs": 67,
+      "status": "ok"
+    },
+    {
+      "label": "directory explain",
+      "durationMs": 66,
+      "status": "ok",
+      "executionMs": 0,
+      "documentsExamined": 42,
+      "keysExamined": 0
+    },
+    {
+      "label": "local EEP health first",
+      "durationMs": 21,
+      "status": "ok",
+      "httpStatus": 200
+    },
+    {
+      "label": "local EEP health repeat",
+      "durationMs": 3,
+      "status": "ok",
+      "httpStatus": 200
+    },
+    {
+      "label": "attendance GET today first",
+      "durationMs": 372,
+      "status": "ok",
+      "httpStatus": 200
+    },
+    {
+      "label": "attendance GET today repeat",
+      "durationMs": 234,
+      "status": "ok",
+      "httpStatus": 200
+    },
+    {
+      "label": "Asana GET tasks one page first",
+      "durationMs": 1241,
+      "status": "ok",
+      "httpStatus": 200
+    },
+    {
+      "label": "Asana GET tasks one page repeat",
+      "durationMs": 736,
+      "status": "ok",
+      "httpStatus": 200
+    }
+  ]
+}

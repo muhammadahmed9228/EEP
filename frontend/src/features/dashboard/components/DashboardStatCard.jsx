@@ -1,7 +1,9 @@
+import DataFreshness from "../../../shared/components/DataFreshness";
 import { AlertCircle } from "lucide-react";
 
 const DashboardStatCard = ({
   title,
+  data,
   value,
   subtitle,
   icon: Icon,
@@ -22,12 +24,12 @@ const DashboardStatCard = ({
         )}
       </div>
 
-      {loading ? (
+      {loading && !data ? (
         <div className="space-y-2.5 animate-pulse">
           <div className="h-7 w-24 bg-slate-200 rounded" />
           <div className="h-3.5 w-36 bg-slate-100 rounded" />
         </div>
-      ) : error ? (
+      ) : error && !data ? (
         <div className="flex items-start gap-2 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5">
           <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
           <span className="line-clamp-2">{error}</span>
@@ -42,6 +44,7 @@ const DashboardStatCard = ({
           )}
         </div>
       )}
+      <DataFreshness data={data} loading={loading} error={error} />
     </div>
   );
 };

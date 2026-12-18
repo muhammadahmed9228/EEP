@@ -2,6 +2,10 @@
 const axios = require("axios");
 const ApiError = require("../../utils/ApiError");
 const { getAccessToken } = require("./asana.token");
+const { createHash } = require('node:crypto');
+const { ReadCache } = require('../../utils/readCache');
+const transport = require('./asana.transport');
+const userCache = new ReadCache({ name: 'asana.users', maxEntries: 4, maxBytes: 2 * 1024 * 1024 });
 
 const asana = axios.create({
   baseURL:
@@ -10,8 +14,7 @@ const asana = axios.create({
   timeout: 20000,
 });
 
-const getWorkspaceUsers = async (workspaceGid) => {
-  const token = await getAccessToken();
+const loadWorkspaceUsers = async (workspaceGid, token) => {
 
   const users = [];
   const seenOffsets = new Set();
@@ -19,7 +22,7 @@ const getWorkspaceUsers = async (workspaceGid) => {
 
   try {
     for (let page = 0; page < 20; page++) {
-      const { data } = await asana.get(
+      const { data } = await transport.request(() => asana.get(
         `/workspaces/${workspaceGid}/workspace_memberships`,
         {
           headers: {
@@ -32,9 +35,10 @@ const getWorkspaceUsers = async (workspaceGid) => {
             ...(offset ? { offset } : {}),
           },
         }
-      );
+      ), 'asana.memberships.page');
 
-      for (const m of data.data || []) {
+      if (!Array.isArray(data.data) || data.data.some(m => typeof m?.is_active !== 'boolean' || !m.user?.gid)) throw new ApiError(502, 'Invalid Asana membership response');
+      for (const m of data.data) {
         if (!m.is_active || !m.user?.gid) continue;
 
         users.push({
@@ -77,9 +81,6 @@ const getWorkspaceUsers = async (workspaceGid) => {
 
     console.error("Asana users API error:", {
       status: err.response?.status,
-      message:
-        err.response?.data?.errors?.[0]?.message ||
-        err.message,
     });
 
     if (err.response?.status === 429) {
@@ -94,6 +95,13 @@ const getWorkspaceUsers = async (workspaceGid) => {
       "Unable to retrieve Asana workspace users"
     );
   }
+};
+
+const getWorkspaceUsers = async (workspaceGid, { force = false } = {}) => {
+  const token = await getAccessToken();
+  const key = createHash('sha256').update(JSON.stringify([process.env.ASANA_BASE_URL || 'https://app.asana.com/api/1.0', token, workspaceGid])).digest('hex');
+  const result = await userCache.read(key, () => loadWorkspaceUsers(workspaceGid, token), { ttlMs: 600000, force });
+  return Object.defineProperty([...result.value], 'cache', { value: result.cache });
 };
 
 module.exports = { getWorkspaceUsers };

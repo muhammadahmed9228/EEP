@@ -2,6 +2,7 @@
 const axios = require("axios");
 const AsanaOAuth = require("./asanaOAuth.model");
 const ApiError = require("../../utils/ApiError");
+const { clearReadCaches } = require('../../utils/readCache');
 
 const TOKEN_URL = "https://app.asana.com/-/oauth_token";
 
@@ -12,6 +13,7 @@ let cachedToken = null;
 let cachedExpiresAt = null;
 
 const clearCache = () => {
+  clearReadCaches();
   cachedToken = null;
   cachedExpiresAt = null;
 };
@@ -67,7 +69,7 @@ const refreshAccessToken = async (record) => {
 
     console.error(
       "Asana OAuth refresh failed:",
-      error.response?.data || error.message
+      { status: error.response?.status || null }
     );
 
     throw new ApiError(
@@ -84,7 +86,7 @@ const refreshAccessToken = async (record) => {
  *  1. OAuth token from the database (auto-refreshes).
  *  2. Legacy PAT from ASANA_ACCESS_TOKEN env var.
  */
-const getAccessToken = async () => {
+const loadAccessToken = async () => {
   // Fast path: in-memory cache is still valid.
   if (
     cachedToken &&
@@ -123,6 +125,15 @@ const getAccessToken = async () => {
     503,
     "Asana is not connected. An admin must connect Asana from Settings."
   );
+};
+
+let pendingToken = null;
+const getAccessToken = () => {
+  if (!pendingToken) {
+    const operation = loadAccessToken().finally(() => { if (pendingToken === operation) pendingToken = null; });
+    pendingToken = operation;
+  }
+  return pendingToken;
 };
 
 /**

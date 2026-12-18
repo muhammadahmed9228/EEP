@@ -1,187 +1,23 @@
-import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-toastify";
-import {
-  LayoutDashboard,
-  Users,
-  UserCircle,
-  BookOpen,
-  Target,
-  ListChecks,
-  ClipboardCheck,
-  BarChart3,
-  Gauge,
-  CalendarCheck,
-  Settings,
-  LogOut,
-  Menu,
-  X,
-} from "lucide-react";
-import { logoutThunk } from "../features/auth/authSlice";
-import EmployeeAvatar from "../shared/components/EmployeeAvatar";
-import { ROLES } from "../shared/constants/roles";
-
-const DashboardLayout = () => {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { user, loading } = useSelector((state) => state.auth);
-
-  const isAdminOrSuperadmin =
-    user?.role === ROLES.SUPERADMIN || user?.role === ROLES.ADMIN;
-  const isEmployee = user?.role === ROLES.EMPLOYEE;
-
-  const handleLogout = async () => {
-    const result = await dispatch(logoutThunk());
-
-    if (logoutThunk.fulfilled.match(result)) {
-      toast.success("Logged out successfully.");
-      navigate("/login", { replace: true });
-    } else if (logoutThunk.rejected.match(result)) {
-      toast.error(result.payload || "Logout failed. Please try again.");
-    }
-  };
-
-  const navItems = [
-    {
-      to: "/dashboard",
-      label: "Dashboard",
-      icon: LayoutDashboard,
-    },
-    ...(isAdminOrSuperadmin
-      ? [
-          {
-            to: "/employees",
-            label: "Employees",
-            icon: Users,
-          },
-        ]
-      : []),
-    {
-      to: "/goals/library",
-      label: "Goal Library",
-      icon: BookOpen,
-    },
-    ...(isEmployee
-      ? [
-          {
-            to: "/goals/my",
-            label: "My Goals",
-            icon: Target,
-          },
-          {
-            to: "/goals/select",
-            label: "Select Goals",
-            icon: ListChecks,
-          },
-        ]
-      : []),
-    ...(isAdminOrSuperadmin
-      ? [
-          {
-            to: "/goals/approvals",
-            label: "Goal Approvals",
-            icon: ClipboardCheck,
-          },
-        ]
-      : []),
-    {
-      to: "/asana-stats",
-      label: "Asana Stats",
-      icon: BarChart3,
-    },
-    {
-      to: "/wes",
-      label: "WES",
-      icon: Gauge,
-    },
-    {
-      to: "/attendance",
-      label: "Attendance",
-      icon: CalendarCheck,
-    },
-    {
-      to: "/profile/me",
-      label: "My Profile",
-      icon: UserCircle,
-    },
-    {
-      to: "/settings",
-      label: "Settings",
-      icon: Settings,
-    },
-  ];
-
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col md:flex-row">
-      {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col justify-between">
-        <div>
-          <div className="h-16 px-6 flex items-center justify-between border-b border-slate-200">
-            <span className="text-lg font-bold tracking-tight text-slate-900">
-              9Xero People
-            </span>
-            <button type="button" className="rounded-md p-2 text-slate-600 hover:bg-slate-100 md:hidden" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="portal-navigation" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X className="h-5 w-5"/> : <Menu className="h-5 w-5"/>}</button>
-          </div>
-
-          <nav id="portal-navigation" className={`${mobileOpen ? "block" : "hidden"} p-4 space-y-1 md:block`} aria-label="Main Navigation">
-            {navItems.map(({ to, label, icon: Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                  }`
-                }
-              >
-                <Icon className="h-4 w-4" />
-                <span>{label}</span>
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-
-        {/* User Info & Logout */}
-        <div className={`${mobileOpen ? "block" : "hidden"} p-4 border-t border-slate-200 space-y-3 md:block`}>
-          {user && (
-            <div className="flex items-center gap-3">
-              <EmployeeAvatar name={user.name} src={user.picture} />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-slate-900 truncate">
-                  {user.name}
-                </p>
-                <p className="text-xs text-slate-500 capitalize truncate">
-                  {user.role}
-                </p>
-              </div>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loading}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 disabled:opacity-50 transition-colors cursor-pointer"
-          >
-            <LogOut className="h-4 w-4" />
-            <span>{loading ? "Signing out..." : "Logout"}</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          <Outlet />
-        </main>
-      </div>
-    </div>
-  );
-};
-
-export default DashboardLayout;
+﻿import {Suspense,useEffect,useState} from 'react';
+import {NavLink,Outlet,useLocation,useNavigate} from 'react-router-dom';
+import {useDispatch,useSelector} from 'react-redux';
+import {toast} from 'react-toastify';
+import {LayoutDashboard,Users,BookOpen,Target,ListChecks,ClipboardCheck,BarChart3,Gauge,CalendarCheck,Settings,Menu,X,PanelLeftClose,PanelLeftOpen,ChevronDown} from 'lucide-react';
+import {logoutThunk} from '../features/auth/authSlice';
+import EmployeeAvatar from '../shared/components/EmployeeAvatar';
+import ActionMenu from '../shared/components/ActionMenu';
+import Modal from '../shared/components/Modal';
+export default function DashboardLayout(){
+ const {user,loading}=useSelector(s=>s.auth),dispatch=useDispatch(),navigate=useNavigate(),location=useLocation();
+ const [collapsed,setCollapsed]=useState(()=>localStorage.getItem('9xero-nav-collapsed')==='true'),[mobile,setMobile]=useState(false);
+ const manage=['admin','superadmin'].includes(user?.role);
+ useEffect(()=>{localStorage.setItem('9xero-nav-collapsed',String(collapsed));},[collapsed]);
+ const groups=[{name:'Workspace',items:[['/dashboard','Overview',LayoutDashboard],...(manage?[['/employees','People',Users]]:[]),['/attendance','Attendance',CalendarCheck]]},{name:'Performance',items:[['/goals/library','Goal library',BookOpen],...(!manage?[['/goals/my','My goals',Target],['/goals/select','Select goals',ListChecks]]:[['/goals/approvals','Goal approvals',ClipboardCheck]]),['/asana-stats','Task performance',BarChart3],['/wes','Work efficiency',Gauge]]},{name:'Administration',items:[['/settings','Settings',Settings]]}];
+ const current=groups.flatMap(g=>g.items).find(([url])=>location.pathname===url)?.[1]||(location.pathname.includes('profile')?'Profile':location.pathname.includes('employees')?'Employee details':location.pathname.includes('goals/plans')?'Goal plan':'Workspace');
+ const logout=async()=>{const result=await dispatch(logoutThunk());if(logoutThunk.fulfilled.match(result)){navigate('/login',{replace:true});}else toast.error(result.payload||'Unable to sign out');};
+ const links=(small=false)=>groups.map(group=><div key={group.name} className="mb-6"><p className={`ui-eyebrow mb-2 px-3 ${small?'sr-only':''}`}>{group.name}</p><div className="space-y-1">{group.items.map(([url,label,Icon])=><NavLink key={url} to={url} title={small?label:undefined} onClick={()=>setMobile(false)} className={({isActive})=>`flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium ${isActive?'bg-[#fff7c2] text-slate-900':'text-slate-600 hover:bg-slate-100'} ${small?'justify-center':''}`}><Icon className="h-[17px] w-[17px] shrink-0"/>{!small&&<span>{label}</span>}</NavLink>)}</div></div>);
+ return <div className="min-h-screen bg-slate-50 text-slate-900"><a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-white focus:p-3">Skip to content</a><aside className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-slate-200 bg-white md:flex ${collapsed?'w-[72px]':'w-[224px]'}`}><NavLink to="/dashboard" aria-label="9Xero People home" className={`flex h-[76px] items-center gap-2.5 px-5 ${collapsed?'justify-center px-0':''}`}><span className="brand-mark">9X</span>{!collapsed&&<span className="text-[15px] font-semibold tracking-tight">9Xero <span className="font-normal text-slate-500">People</span></span>}</NavLink><nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 pt-5">{links(collapsed)}</nav><div className="border-t border-slate-200 p-3"><button className="flex w-full items-center justify-center gap-2 rounded-md p-2 text-xs text-slate-500 hover:bg-slate-100" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<PanelLeftOpen className="h-4 w-4"/>:<><PanelLeftClose className="h-4 w-4"/>Collapse navigation</>}</button></div></aside>
+ <div className={collapsed?'md:pl-[72px]':'md:pl-[224px]'}><div className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 sm:px-8"><div className="flex items-center gap-3"><button className="ui-button md:hidden" aria-label="Open navigation" onClick={()=>setMobile(true)}><Menu className="h-4 w-4"/></button><span className="hidden text-xs text-slate-400 sm:block">Workspace</span><span className="hidden text-slate-300 sm:block">/</span><span className="text-xs font-medium text-slate-700">{current}</span></div><ActionMenu label="Account menu" items={[{label:'My profile',onClick:()=>navigate('/profile/me')},{label:'Password & security',onClick:()=>navigate('/profile/me?security=1')},{label:loading?'Signing out…':'Sign out',danger:true,disabled:loading,onClick:logout}]}><EmployeeAvatar name={user?.name} src={user?.picture} size="h-7 w-7"/><span className="hidden max-w-36 truncate text-xs sm:block">{user?.name}</span><ChevronDown className="h-3 w-3"/></ActionMenu></div><main id="workspace-main" className="workspace-content"><Suspense fallback={<div className="space-y-3" role="status" aria-label="Loading page"><div className="h-7 w-48 animate-pulse rounded bg-slate-200"/><div className="h-64 animate-pulse rounded-lg bg-slate-100"/></div>}><Outlet/></Suspense></main></div>
+ <Modal drawer isOpen={mobile} onClose={()=>setMobile(false)} title="9Xero People" size="sm"><nav aria-label="Mobile navigation">{links()}</nav><button className="ui-button w-full" onClick={()=>setMobile(false)}><X className="h-4 w-4"/>Close</button></Modal>
+ </div>;
+}

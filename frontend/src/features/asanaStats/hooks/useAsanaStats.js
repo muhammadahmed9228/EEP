@@ -1,7 +1,9 @@
+import { peekRead } from "../../../shared/services/api";
 import { useEffect, useCallback, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   getAsanaStatsThunk,
+  restoreAsanaSnapshot,
   setSelectedMonth,
   setSelectedEmployeeId,
   setTaskStatusFilter,
@@ -22,10 +24,16 @@ export const useAsanaStats = ({ autoFetch = true } = {}) => {
 
   const loadStats = useCallback(
     (overrideParams = {}) => {
+      const target = overrideParams.employeeId ?? selectedEmployeeId;
+      const period = overrideParams.month ?? month;
+      const url = !target || target === 'me' ? '/asana-stats/me' : '/asana-stats/employees/' + target;
+      const snapshot = peekRead(url, { params: { month: period } });
+      if (snapshot?.data?.data) dispatch(restoreAsanaSnapshot({ data: snapshot.data.data, employeeId: target || 'me', month: period }));
       return dispatch(
         getAsanaStatsThunk({
           employeeId: overrideParams.employeeId ?? selectedEmployeeId,
           month: overrideParams.month ?? month,
+          force: overrideParams.force ?? true,
         })
       );
     },
@@ -34,7 +42,7 @@ export const useAsanaStats = ({ autoFetch = true } = {}) => {
 
   useEffect(() => {
   if (!autoFetch) return;
-  loadStats();
+  loadStats({ force: false });
 }, [autoFetch, loadStats]);
 
   const changeMonth = useCallback(
@@ -75,6 +83,7 @@ export const useAsanaStats = ({ autoFetch = true } = {}) => {
     employee: stats?.employee ?? null,
     source: stats?.source ?? null,
     calculatedAt: stats?.calculatedAt ?? null,
+    stats,
     summary: stats?.summary ?? null,
     tasks,
     noDeadlineTasks: stats?.noDeadlineTasks || [],

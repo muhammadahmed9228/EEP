@@ -1,5 +1,6 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import DataFreshness from '../../../shared/components/DataFreshness';
 import {
   RefreshCw,
   Search,
@@ -35,6 +36,7 @@ const AsanaUserExplorer = ({ month, onMonthChange }) => {
   const [selectedGid, setSelectedGid] = useState("");
 
   const [stats, setStats] = useState(null);
+  const statsKey = useRef('');
   const [statsLoading, setStatsLoading] = useState(false);
   const [statsError, setStatsError] = useState("");
   const [statsRefreshKey, setStatsRefreshKey] = useState(0);
@@ -57,6 +59,7 @@ const AsanaUserExplorer = ({ month, onMonthChange }) => {
 
         setUsers(data.users || []);
         setWorkspace({
+          cache: data.cache,
           gid: data.workspaceGid,
           total: data.total,
           linked: data.linked,
@@ -86,7 +89,10 @@ const AsanaUserExplorer = ({ month, onMonthChange }) => {
   useEffect(() => {
     const controller = new AbortController();
 
-    setStats(null);
+    const key = JSON.stringify([selectedGid, month]);
+    if (statsKey.current !== key) setStats(null);
+    else setStats(previous => Date.now() < Date.parse(previous?.cache?.staleUntil || '') ? previous : null);
+    statsKey.current = key;
     setStatsError("");
     setTaskStatusFilter("all");
 
@@ -110,6 +116,7 @@ const AsanaUserExplorer = ({ month, onMonthChange }) => {
         }
       } catch (err) {
         if (!controller.signal.aborted) {
+          if ([401,403,404,409,422].includes(err.status)) setStats(null);
           setStatsError(
             getError(err, "Failed to retrieve Asana user statistics.")
           );
@@ -185,6 +192,7 @@ const AsanaUserExplorer = ({ month, onMonthChange }) => {
 
   return (
     <div className="space-y-6">
+      <DataFreshness data={workspace} loading={usersLoading} error={usersError} />
       {/* Workspace overview */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {overviewCards.map(({ label, value, icon: Icon }) => (
@@ -381,11 +389,11 @@ const AsanaUserExplorer = ({ month, onMonthChange }) => {
             </div>
           </div>
 
-          {statsLoading ? (
+          {statsLoading && !stats ? (
             <div className="rounded-xl border border-slate-200 bg-white p-10">
               <Loader label="Fetching Asana task statistics..." />
             </div>
-          ) : statsError ? (
+          ) : statsError && !stats ? (
             <div
               role="alert"
               className="flex items-start gap-3 rounded-xl border border-red-200 bg-white p-6"
@@ -406,6 +414,7 @@ const AsanaUserExplorer = ({ month, onMonthChange }) => {
             </div>
           ) : stats?.summary ? (
             <div className="space-y-6">
+              <DataFreshness data={stats} loading={statsLoading} error={statsError} />
               <AsanaSummaryCards summary={stats.summary} />
 
               <AsanaTaskFilters

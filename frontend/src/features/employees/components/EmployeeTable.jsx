@@ -1,6 +1,7 @@
-import { Fragment, useState } from "react";
+﻿import { Fragment, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, KeyRound, Pencil, UserCheck, UserX } from "lucide-react";
+import ActionMenu from "../../../shared/components/ActionMenu";
+import EmployeeAvatar from "../../../shared/components/EmployeeAvatar";
 import { ROLES } from "../../../shared/constants/roles";
 import Loader from "../../../shared/components/Loader";
 
@@ -16,10 +17,9 @@ export default function EmployeeTable({ employees, loading, error, currentUserRo
   if (error) return <div role="alert" className="rounded-xl border border-red-200 bg-white p-6 text-center text-sm text-red-700">{error}{onRetry && <button type="button" onClick={onRetry} className="ml-3 underline">Try again</button>}</div>;
   if (!employees.length) return <div className="rounded-xl border bg-white p-10 text-center"><p className="text-sm font-semibold">No employees found</p><p className="mt-1 text-xs text-slate-500">Adjust your filters or add an employee.</p></div>;
 
-  const actionStyle = "inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900 disabled:opacity-40";
   return <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] table-fixed text-left text-sm">
+      <table className="w-full min-w-[640px] table-fixed text-left text-sm">
         <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
           <tr>
             <th className="w-[32%] px-4 py-3">Employee</th>
@@ -47,7 +47,7 @@ export default function EmployeeTable({ employees, loading, error, currentUserRo
               <tr className={`transition-colors hover:bg-slate-50/70 ${open ? "bg-slate-50/70" : ""}`}>
                 <td className="px-4 py-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    {emp.picture ? <img src={emp.picture} alt="" referrerPolicy="no-referrer" className="h-9 w-9 shrink-0 rounded-full object-cover" /> : <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">{emp.name?.charAt(0)?.toUpperCase() || "E"}</div>}
+                    <EmployeeAvatar name={emp.name} src={emp.picture}/>
                     <div className="min-w-0">
                       <Link to={`/employees/${id}`} title={emp.name} className="block truncate font-semibold text-slate-900 hover:underline">{emp.name}</Link>
                       <p title={emp.email} className="mt-0.5 truncate text-xs text-slate-500">{emp.email}</p>
@@ -59,18 +59,16 @@ export default function EmployeeTable({ employees, loading, error, currentUserRo
                 <td className="px-2 py-3"><Badge tone={linked ? "green" : "neutral"}>{linked ? "Linked" : "Unlinked"}</Badge></td>
                 <td className="px-2 py-3"><Badge tone={active ? "green" : "red"}>{active ? "Active" : "Inactive"}</Badge></td>
                 <td className="px-3 py-3 text-right">
-                  <div className="inline-flex items-center gap-0.5">
-                    {manageable && active && onGenerateInvite && <button type="button" onClick={() => onGenerateInvite(emp)} disabled={inviteBusy} title={ready ? "Reset password" : "Invite employee"} aria-label={`Invite or reset password for ${emp.name}`} className={actionStyle}><KeyRound className="h-4 w-4" /></button>}
-                    {editable && <button type="button" onClick={() => onEdit(emp)} title="Edit employee" aria-label={`Edit ${emp.name}`} className={actionStyle}><Pencil className="h-4 w-4" /></button>}
-                    {toggleable && <button type="button" onClick={() => onToggleStatus(emp)} title={active ? "Deactivate" : "Activate"} aria-label={`${active ? "Deactivate" : "Activate"} ${emp.name}`} className={actionStyle}>{active ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}</button>}
-                    <button type="button" onClick={() => setExpandedId(open ? null : id)} aria-expanded={open} aria-controls={`employee-details-${id}`} aria-label={`${open ? "Hide" : "Show"} details for ${emp.name}`} title="More details" className={actionStyle}><ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} /></button>
-                  </div>
+                  <ActionMenu label={'Actions for '+emp.name} items={[
+ manageable&&active&&onGenerateInvite&&{label:ready?'Reset password':'Invite employee',disabled:inviteBusy,onClick:()=>onGenerateInvite(emp)},
+ editable&&{label:'Edit employee',onClick:()=>onEdit(emp)},toggleable&&{label:active?'Deactivate':'Activate',danger:active,onClick:()=>onToggleStatus(emp)},
+ {label:open?'Hide details':'View details',onClick:()=>setExpandedId(open?null:id)}]}/>
                 </td>
               </tr>
               {open && <tr id={`employee-details-${id}`}><td colSpan={6} className="bg-slate-50/70 px-5 py-4">
                 <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-xs lg:grid-cols-4">
                   {[
-                    ["Department / title", [emp.department, emp.designation].filter(Boolean).join(" · ") || "Not provided"],
+                    ["Department / title", [emp.department, emp.designation].filter(Boolean).join(" Â· ") || "Not provided"],
                     ["Employee ID", emp.employeeId || "Not provided"],
                     ["Joined", emp.joiningDate ? new Date(emp.joiningDate).toLocaleDateString() : "Not provided"],
                     ["Last sign-in", date(emp.lastLoginAt)],

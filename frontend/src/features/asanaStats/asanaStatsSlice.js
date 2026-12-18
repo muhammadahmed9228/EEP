@@ -44,7 +44,7 @@ const initialState = {
 
 export const getAsanaStatsThunk = createAsyncThunk(
   "asanaStats/getAsanaStats",
-  async ({ employeeId, month } = {}, { getState, rejectWithValue }) => {
+  async ({ employeeId, month, force = false } = {}, { getState, rejectWithValue }) => {
     try {
       const state = getState().asanaStats;
       const targetEmployee = employeeId ?? state.selectedEmployeeId;
@@ -52,8 +52,8 @@ export const getAsanaStatsThunk = createAsyncThunk(
 
       const response =
         !targetEmployee || targetEmployee === "me"
-          ? await fetchMyAsanaStats(targetMonth)
-          : await fetchEmployeeAsanaStats(targetEmployee, targetMonth);
+          ? await fetchMyAsanaStats(targetMonth, { forceRefresh: force })
+          : await fetchEmployeeAsanaStats(targetEmployee, targetMonth, { forceRefresh: force });
 
       return response?.data ?? response;
     } catch (err) {
@@ -68,10 +68,17 @@ const asanaStatsSlice = createSlice({
   name: "asanaStats",
   initialState,
   reducers: {
+    restoreAsanaSnapshot: (state, action) => {
+      state.stats = action.payload.data;
+      state.dataKey = JSON.stringify([action.payload.employeeId, action.payload.month]);
+      state.hardUntil = action.payload.data.clientCache?.hardUntil || 0;
+    },
     setSelectedMonth: (state, action) => {
+      if (state.month !== action.payload) { state.stats = null; state.currentRequestId = null; }
       state.month = action.payload;
     },
     setSelectedEmployeeId: (state, action) => {
+      if (state.selectedEmployeeId !== (action.payload || 'me')) { state.stats = null; state.currentRequestId = null; }
       state.selectedEmployeeId = action.payload || "me";
       state.taskStatusFilter = "all";
     },
@@ -88,7 +95,9 @@ const asanaStatsSlice = createSlice({
   builder
     .addCase(getAsanaStatsThunk.pending, (state, action) => {
       state.loading = true;
-      state.stats = null;
+      const key = JSON.stringify([action.meta.arg?.employeeId || state.selectedEmployeeId, action.meta.arg?.month || state.month]);
+      if (state.dataKey !== key || Date.now() >= (state.hardUntil || 0)) state.stats = null;
+      state.queryKey = key;
       state.error = null;
       state.errorStatus = null;
       state.isAsanaUnlinked = false;
@@ -103,6 +112,8 @@ const asanaStatsSlice = createSlice({
       state.loading = false;
       state.currentRequestId = null;
       state.stats = action.payload || null;
+      state.dataKey = state.queryKey;
+      state.hardUntil = action.payload?.clientCache?.hardUntil || (action.payload?.clientCache?.receivedAt || Date.now()) + 330000;
       state.error = null;
       state.errorStatus = null;
       state.isAsanaUnlinked = false;
@@ -126,6 +137,7 @@ const asanaStatsSlice = createSlice({
       state.errorStatus =
         typeof payload === "object" ? payload.status : null;
 
+      if ([401,403,404,409,422].includes(state.errorStatus) || Date.now() >= (state.hardUntil || 0)) state.stats = null;
       state.isAsanaUnlinked =
         typeof payload === "object"
           ? Boolean(payload.isUnlinked)
@@ -135,6 +147,7 @@ const asanaStatsSlice = createSlice({
 });
 
 export const {
+  restoreAsanaSnapshot,
   setSelectedMonth,
   setSelectedEmployeeId,
   setTaskStatusFilter,

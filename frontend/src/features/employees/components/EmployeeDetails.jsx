@@ -1,3 +1,4 @@
+import EmployeeAvatar from "../../../shared/components/EmployeeAvatar";
 import {
   BadgeCheck,
   Briefcase,
@@ -108,18 +109,7 @@ const EmployeeDetails = ({
     <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
       <div className="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          {employee.picture ? (
-            <img
-              src={employee.picture}
-              alt={employee.name}
-              referrerPolicy="no-referrer"
-              className="h-16 w-16 rounded-full object-cover border border-slate-200"
-            />
-          ) : (
-            <div className="h-16 w-16 rounded-full bg-slate-900 text-white flex items-center justify-center text-xl font-bold shrink-0">
-              {employee.name?.charAt(0)?.toUpperCase() || "E"}
-            </div>
-          )}
+          <EmployeeAvatar name={employee.name} src={employee.picture} size="h-16 w-16"/>
 
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -196,8 +186,9 @@ const EmployeeDetails = ({
         )}
       </div>
 
+      <details className="border-b border-slate-200 px-6 py-3 text-xs text-slate-500"><summary>Advanced integration details</summary><p className="mt-2 break-all">Asana user ID: {employee.asanaUserGid||"Not linked"}</p></details>
       <dl className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {fields.map(({ label, value, icon: Icon, highlight }) => (
+        {fields.filter(field=>field.label!=="Asana User GID").map(({ label, value, icon: Icon, highlight }) => (
           <div
             key={label}
             className="rounded-lg bg-slate-50 p-4 border border-slate-100"

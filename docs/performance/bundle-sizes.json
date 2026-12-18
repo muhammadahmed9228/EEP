@@ -1,0 +1,26 @@
+{
+  "before": [
+    {
+      "file": "assets/index-zkZ2RbW8.js",
+      "bytes": 684830,
+      "gzipBytes": 188410
+    }
+  ],
+  "after": [
+    {
+      "file": "assets/index-DZaJJGHf.js",
+      "bytes": 358930,
+      "gzipBytes": 109979
+    },
+    {
+      "file": "assets/createLucideIcon-h-E1Ti3U.js",
+      "bytes": 12090,
+      "gzipBytes": 4737
+    },
+    {
+      "file": "assets/api-DpOzSaJ8.js",
+      "bytes": 63638,
+      "gzipBytes": 23589
+    }
+  ]
+}

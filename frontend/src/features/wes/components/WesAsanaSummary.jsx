@@ -6,7 +6,7 @@ const WesAsanaSummary = ({ asanaSummary }) => {
           Asana Task Summary
         </h3>
         <p className="text-xs text-slate-500">
-          No Asana task summary available for this reporting month.
+          Asana was not evaluated for this WES report. A missing summary does not mean you have no tasks. View Task Performance for independent Asana results.
         </p>
       </div>
     );

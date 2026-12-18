@@ -1,4 +1,7 @@
-﻿import {useEffect,useMemo,useState} from 'react';
+import useDebouncedValue from '../../../shared/hooks/useDebouncedValue';
+import DataFreshness from '../../../shared/components/DataFreshness';
+import {clearReadCache} from '../../../shared/services/api';
+import {useEffect,useMemo,useState} from 'react';
 import {useSelector} from 'react-redux';
 import {CalendarDays,ChevronLeft,ChevronRight,Download,RefreshCw,Search,SlidersHorizontal,X} from 'lucide-react';
 import {fetchEmployees} from '../../employees/services/employeeService';
@@ -19,12 +22,13 @@ export default function AttendancePage(){
  const [tab,setTab]=useState(manage?'daily':'employee'),[date,setDate]=useState(todayPKT),[filters,setFilters]=useState(defaults),[directory,setDirectory]=useState([]),[directoryError,setDirectoryError]=useState(''),[advanced,setAdvanced]=useState(false),[downloadError,setDownloadError]=useState(''),[downloading,setDownloading]=useState(false);
  const effectiveId=manage?(selectedEmployeeId||'me'):'me';
  useEffect(()=>{if(!manage)return;let active=true;(async()=>{try{let page=1,pages=1,items=[];do{const r=await fetchEmployees({page,limit:100});items.push(...(r.data?.employees||[]));pages=r.data?.pagination?.totalPages||1;page++;}while(active&&page<=pages&&page<=50);if(active){setDirectory(items);if(page<=pages)setDirectoryError('Employee list is limited to the first 5,000 accounts.');}}catch(e){if(active)setDirectoryError(e.message||'Employee directory unavailable');}})();return()=>{active=false;};},[manage]);
- const dailyArgs=useMemo(()=>({date,...filters}),[date,filters]),individualArgs=useMemo(()=>({employeeId:effectiveId,month}),[effectiveId,month]);
+ const debouncedSearch=useDebouncedValue(filters.search);
+ const dailyArgs=useMemo(()=>({date,...filters,search:debouncedSearch}),[date,debouncedSearch,filters.department,filters.status,filters.attendanceStatus,filters.workStatus,filters.page,filters.limit,filters.sort,filters.order,filters.recordsFirst]),individualArgs=useMemo(()=>({employeeId:effectiveId,month}),[effectiveId,month]);
  const dailyKey=JSON.stringify(dailyArgs),individualKey=JSON.stringify(individualArgs);
  useEffect(()=>{if(manage&&tab==='daily'&&daily.queryKey!==dailyKey){const timer=setTimeout(()=>loadDaily(dailyArgs),300);return()=>clearTimeout(timer);}},[manage,tab,dailyKey,daily.queryKey,dailyArgs,loadDaily]);
  useEffect(()=>{if(tab==='employee'&&individual.queryKey!==individualKey)loadIndividual(effectiveId,month);},[tab,individualKey,individual.queryKey,effectiveId,month,loadIndividual]);
  const update=(key,value)=>setFilters(f=>({...f,[key]:value,page:key==='page'?value:1}));
- const refresh=()=>tab==='daily'?loadDaily(dailyArgs):loadIndividual(effectiveId,month);
+ const refresh=()=>{clearReadCache();return tab==='daily'?loadDaily(dailyArgs):loadIndividual(effectiveId,month);};
  const state=tab==='daily'?daily:individual,key=tab==='daily'?dailyKey:individualKey;
  const data=tab==='daily'?state.data:(state.queryKey===key?state.data:null);
  const displayed=tab==='employee'&&!manage&&data?.employee?.id!==user?.id?null:data;
@@ -41,6 +45,7 @@ export default function AttendancePage(){
  {state.error&&state.queryKey===key&&<ErrorState error={state.error} retry={refresh} previous={!!displayed}/>}
  {busy&&!displayed&&<Skeleton/>}
  {tab==='employee'&&<EmployeeAttendance data={displayed} month={month} onMonth={changeMonth} manage={manage} directory={directory} employeeId={effectiveId} onEmployee={changeEmployee}/>}
+ {displayed&&<DataFreshness data={displayed} loading={state.loading} error={state.error}/>}
  {tab==='employee'&&displayed?.retrievedAt&&<p className="text-xs text-slate-400">{state.error?'Previously retrieved':'Last retrieved'} {new Date(displayed.retrievedAt).toLocaleString()}{state.loading?' · Refreshing…':''}</p>}
  {manage&&tab==='daily'&&displayed&&<><div><div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-slate-500">Metrics reflect the selected roster and filters{state.loading?' · refreshing…':''}.</p>{displayed.unknownExternalRecords>0&&<p className="text-xs text-amber-700">{displayed.unknownExternalRecords} external record(s) not matched to an EEP account.</p>}</div><AttendanceSummaryCards summary={displayed.summary}/></div>
  <div className={`${panel} flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-xs text-slate-500`}><strong className="text-slate-700">Day breakdown</strong><span><span className="font-semibold text-slate-800">{displayed.summary.checkedIn}</span> checked in</span><span><span className="font-semibold text-slate-800">{displayed.summary.onSite}</span> on-site</span><span><span className="font-semibold text-slate-800">{displayed.summary.workFromHome}</span> work from home</span><span><span className="font-semibold text-slate-800">{displayed.summary.earlyCheckout}</span> early checkout</span>{displayed.summary.invalidIdentity>0&&<span className="text-amber-700">{displayed.summary.invalidIdentity} attendance not linked · company email required</span>}<div className="ml-auto flex w-28 overflow-hidden rounded-full bg-slate-100" aria-label={`${displayed.summary.recorded} recorded of ${displayed.summary.totalEmployees} employees`}><span className="h-1.5 bg-emerald-500" style={{width:`${displayed.summary.totalEmployees?displayed.summary.recorded/displayed.summary.totalEmployees*100:0}%`}}/></div></div>

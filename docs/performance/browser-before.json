@@ -1,0 +1,46 @@
+{
+  "conditions": "Isolated browser fixture; synthetic endpoint delays, no CPU/network throttling; full document first load then SPA navigation; no production services",
+  "observations": [
+    {
+      "name": "initial dashboard",
+      "shellMs": 771,
+      "attendanceMs": 1061,
+      "goalsMs": 2208,
+      "AsanaMs": 2208,
+      "WESMs": 2209,
+      "requests": {
+        "auth": 1,
+        "goal-plans": 1,
+        "wes": 1,
+        "asana-stats": 1,
+        "attendance": 1
+      }
+    },
+    {
+      "name": "navigate to Task Performance",
+      "durationMs": 986,
+      "AsanaRequests": 1
+    },
+    {
+      "name": "navigate to WES",
+      "durationMs": 1454,
+      "wesRequests": 1
+    },
+    {
+      "name": "return to dashboard",
+      "shellMs": 16,
+      "attendanceMs": 307,
+      "goalsMs": 1469,
+      "AsanaMs": 1469,
+      "WESMs": 1470,
+      "requests": {
+        "auth": 0,
+        "goal-plans": 1,
+        "wes": 1,
+        "asana-stats": 1,
+        "attendance": 1
+      }
+    }
+  ],
+  "issues": []
+}

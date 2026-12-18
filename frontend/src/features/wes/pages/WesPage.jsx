@@ -1,3 +1,6 @@
+import DataFreshness from "../../../shared/components/DataFreshness";
+import { Link } from "react-router-dom";
+import { fetchMyAsanaStats, fetchEmployeeAsanaStats } from "../../asanaStats/services/asanaStatsService";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Calendar, RefreshCw, AlertCircle } from "lucide-react";
@@ -9,7 +12,7 @@ import WesBreakdownCards from "../components/WesBreakdownCards";
 import WesContributionBar from "../components/WesContributionBar";
 import WesAsanaSummary from "../components/WesAsanaSummary";
 import WesGoalsBreakdown from "../components/WesGoalsBreakdown";
-import Loader from "../../../shared/components/Loader";
+import { Skeleton } from "../../../shared/components/DesignSystem";
 
 const WesPage = () => {
   const { user } = useSelector((state) => state.auth);
@@ -69,6 +72,15 @@ const WesPage = () => {
     loadWes({ employeeId: selectedEmployeeId, month });
   };
 
+  const [independentAsana,setIndependentAsana]=useState(null);
+  const [independentError,setIndependentError]=useState('');
+  useEffect(()=>{
+    let active=true;setIndependentAsana(null);setIndependentError('');
+    if(!wesData || wesData.asanaSummary || loading)return;
+    const id=canSelectEmployee?selectedEmployeeId:'me';
+    (id==='me'?fetchMyAsanaStats(month):fetchEmployeeAsanaStats(id,month)).then(r=>{if(active)setIndependentAsana(r.data);}).catch(e=>{if(active)setIndependentError(e.message||'Task performance unavailable');});
+    return()=>{active=false;};
+  },[wesData,loading,month,selectedEmployeeId,canSelectEmployee]);
   const employeeInfo = wesData?.employee || null;
 
   return (
@@ -166,7 +178,7 @@ const WesPage = () => {
       {/* Main States */}
       {loading && !wesData ? (
         <div className="bg-white border border-slate-200 rounded-xl p-10">
-          <Loader label="Calculating and loading WES breakdown..." />
+          <div className="space-y-3" role="status" aria-label="Loading WES"><Skeleton className="h-8 w-40"/><Skeleton className="h-40 w-full"/></div>
         </div>
       ) : error && !wesData ? (
         <div
@@ -202,7 +214,9 @@ const WesPage = () => {
         </div>
       ) : (
         <div className="space-y-6">
+          <DataFreshness data={wesData} loading={loading} error={error} />
           <WesScoreCard wesData={wesData} isUnavailable={isUnavailable} />
+          {isUnavailable&&<div className="flex flex-wrap items-center gap-4 text-sm"><Link className="ui-button ui-button-primary" to={canSelectEmployee?"/goals/approvals":"/goals/my"}>Review monthly goals</Link><Link className="text-slate-600 underline" to="/asana-stats">View Task Performance</Link></div>}
 
           <WesBreakdownCards wesData={wesData} />
 
@@ -210,7 +224,9 @@ const WesPage = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-5">
-              <WesAsanaSummary asanaSummary={wesData.asanaSummary} />
+              <WesAsanaSummary asanaSummary={wesData.asanaSummary||independentAsana?.summary} />
+              {!wesData.asanaSummary&&independentAsana&&<p className="mt-2 text-xs text-slate-500">Independent Asana report for {month}; this is not a calculated WES contribution.</p>}
+              {independentError&&<p role="alert" className="mt-2 text-xs text-red-700">{independentError}</p>}
             </div>
             <div className="lg:col-span-7">
               <WesGoalsBreakdown

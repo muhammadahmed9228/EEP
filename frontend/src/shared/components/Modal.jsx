@@ -1,62 +1,44 @@
-import { useEffect } from "react";
-import { X } from "lucide-react";
+import { useEffect, useId, useRef } from 'react';
+import { X } from 'lucide-react';
 
-const SIZE_CLASSES = {
-  sm: "max-w-md",
-  md: "max-w-lg",
-  lg: "max-w-2xl",
-  xl: "max-w-4xl",
-};
+const sizes = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl' };
 
-const Modal = ({ isOpen, onClose, title, children, size = "md" }) => {
+export default function Modal({ isOpen, onClose, title, children, size = 'md', drawer = false }) {
+  const ref = useRef(null);
+  const titleId = useId();
+
   useEffect(() => {
-    if (!isOpen) return;
+    const node = ref.current;
+    if (isOpen && !node.open) node.showModal();
+    if (!isOpen && node.open) node.close();
+  }, [isOpen]);
 
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
-    };
+  const dismissBackdrop = (event) => {
+    if (event.target !== ref.current) return;
+    const bounds = ref.current.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
+  };
 
-    document.addEventListener("keydown", handleKeyDown);
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  const position = drawer
+    ? 'm-0 mr-auto h-dvh max-h-dvh w-[min(320px,90vw)] rounded-none border-y-0 border-l-0'
+    : 'm-auto w-[calc(100%_-_32px)] max-h-[90dvh] rounded-xl ' + (sizes[size] || sizes.md);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
-      onClick={onClose}
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      className={position + ' overflow-y-auto border border-slate-200 bg-white p-0 text-slate-900 shadow-xl'}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); onClose(); } }}
+      onClick={dismissBackdrop}
     >
-      <div
-        className={`w-full ${SIZE_CLASSES[size] || SIZE_CLASSES.md} bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden flex flex-col max-h-[90vh]`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-          <h2 id="modal-title" className="text-base font-semibold text-slate-900">
-            {title}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="p-6 overflow-y-auto">{children}</div>
-      </div>
-    </div>
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4">
+        <h2 id={titleId} className="text-base font-semibold">{title}</h2>
+        <button type="button" className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close dialog" onClick={onClose}>
+          <X className="h-4 w-4" />
+        </button>
+      </header>
+      {isOpen && <div className="p-5">{children}</div>}
+    </dialog>
   );
-};
-
-export default Modal;
+}

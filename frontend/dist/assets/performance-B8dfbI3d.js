@@ -1,0 +1,1 @@
+function e(e=[]){return Math.round(e.reduce((e,t)=>e+(Number(t.progressPct)||0)*(Number(t.weight)||0)/100,0)*100)/100}export{e as t};

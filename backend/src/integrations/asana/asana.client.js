@@ -1,3 +1,4 @@
+const transport = require('./asana.transport');
 
 const axios = require("axios");
 const ApiError = require("../../utils/ApiError");
@@ -21,9 +22,7 @@ const getClient = async () => {
 const request = async (path, params = {}) => {
   try {
     const client = await getClient();
-    const response = await client.get(path, {
-      params,
-    });
+    const response = await transport.request(() => client.get(path, { params }), 'asana.read');
 
     return response.data;
   } catch (error) {
@@ -65,7 +64,7 @@ const getWorkspaceUsers = async (workspaceGid, { includeInactive = false } = {})
 
   try {
     for (let page = 0; page < 20; page++) {
-      const { data } = await client.get(
+      const { data } = await transport.request(() => client.get(
         `/workspaces/${workspaceGid}/workspace_memberships`,
         {
           params: {
@@ -75,7 +74,7 @@ const getWorkspaceUsers = async (workspaceGid, { includeInactive = false } = {})
             ...(offset ? { offset } : {}),
           },
         }
-      );
+      ), 'asana.memberships.page');
 
       const memberships = data.data || [];
 

@@ -5,8 +5,8 @@ export const fetchMyProfile = async () => {
   return response.data;
 };
 
-export const fetchEmployees = async (params = {}) => {
-  const response = await api.get("/employees", { params });
+export const fetchEmployees = async (params = {}, options = {}) => {
+  const response = await api.get("/employees", { params, ...options });
   return response.data;
 };
 

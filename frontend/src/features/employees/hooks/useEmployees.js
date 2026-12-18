@@ -10,6 +10,7 @@ export const useEmployees = () => {
   const dispatch = useDispatch();
   const {
     employees,
+    directoryCache,
     pagination,
     filters,
     loading,
@@ -55,6 +56,7 @@ export const useEmployees = () => {
 
   return {
     employees,
+    directoryCache,
     pagination,
     filters,
     loading,

@@ -1,3 +1,4 @@
+require('node:test').beforeEach(() => require('../src/utils/readCache').clearReadCaches());
 ﻿const test=require('node:test');
 const assert=require('node:assert/strict');
 const axios=require('axios');

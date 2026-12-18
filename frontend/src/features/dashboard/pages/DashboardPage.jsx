@@ -7,6 +7,7 @@ import { setSelectedEmployeeId, setSelectedMonth } from "../../asanaStats/asanaS
 import { setWesMonth, setWesEmployeeId } from "../../wes/wesSlice";
 import { setAttendanceMonth, setAttendanceEmployeeId } from "../../attendance/attendanceSlice";
 import useDashboardData from "../hooks/useDashboardData";
+import ManagementOverview from "../components/ManagementOverview";
 import DashboardStatCard from "../components/DashboardStatCard";
 import { formatTime } from "../../attendance/components/formatAttendance";
 
@@ -68,7 +69,7 @@ export default function DashboardPage() {
 
   return <div className="space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <div><h1 className="text-2xl font-bold text-slate-900">Dashboard</h1><p className="mt-1 text-sm text-slate-500">Welcome, {user?.name}. Your monthly priorities at a glance.</p></div>
+      <div><h1 className="text-2xl font-bold text-slate-900">Dashboard</h1><p className="mt-1 text-sm text-slate-500">{manage?"Company operations and individual performance.":`Good to see you, ${user?.name?.split(" ")[0]}. Here is where you stand.`}</p></div>
       <div className="flex items-center gap-3"><span className="text-xs text-slate-500">{lastRefreshedAt ? `Last checked ${new Date(lastRefreshedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : loading ? "Checking data…" : "Not refreshed"}</span><button type="button" disabled={loading} onClick={refreshDashboard} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />Refresh</button></div>
     </header>
     <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
@@ -81,12 +82,13 @@ export default function DashboardPage() {
       {directoryError && <p role="alert" className="w-full text-xs text-amber-800">{directoryError}</p>}
     </div>
     {failures.length > 0 && <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Some data could not load. Available sections are shown; use Refresh to retry.<ul className="mt-2 list-disc pl-4 text-xs">{failures.map(([name, state]) => <li key={name}>{name}: {state.error}</li>)}</ul></div>}
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      <DashboardStatCard title="Monthly goals" value={progress == null ? "—" : `${progress}%`} subtitle={plan ? "Weighted progress · approved plan" : "No approved monthly plan"} icon={Target} loading={goals.loading} error={goals.error} />
-      <DashboardStatCard title="WES" value={score == null ? "—" : `${score}%`} subtitle={score == null ? wes.data?.reason || "Not available" : "Provisional · 50% goals + 50% Asana"} icon={Gauge} loading={wes.loading} error={wes.error} />
-      <DashboardStatCard title="Attendance" value={attendanceSummary ? (manage ? `${attendanceSummary.recorded}/${attendanceSummary.totalEmployees} recorded` : `${attendanceSummary.presentDays} days`) : "--"} subtitle={attendanceSummary ? (manage ? `${attendanceSummary.noRecord} no record | ${attendanceSummary.checkedIn} checked in | ${attendanceSummary.late} late` : `${attendanceSummary.lateDays} late | ${attendanceSummary.totalWorkingHours} hours`) : "No summary available"} icon={CalendarCheck} loading={attendance.loading} error={attendance.error} />
-      <DashboardStatCard title="Asana on-time" value={taskSummary?.total > 0 ? `${taskSummary.onTimePct}%` : "—"} subtitle={taskSummary ? taskSummary.total ? `${taskSummary.onTime}/${taskSummary.total} due tasks on time` : "No visible tasks due this month" : "No summary available"} icon={CheckSquare} loading={asana.loading} error={asana.error} />
-    </div>
+    {manage&&<ManagementOverview attendance={attendance}/>}
+    <section><p className="ui-eyebrow mb-3">{manage?`Individual overview / ${profile?.name||"Selected employee"}`:"Your performance this month"}</p><div className={`grid grid-cols-2 gap-3 ${manage ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
+      <DashboardStatCard title="Monthly goals" value={progress == null ? "—" : `${progress}%`} subtitle={plan ? "Weighted progress · approved plan" : "No approved monthly plan"} icon={Target} data={goals.data} loading={goals.loading} error={goals.error} />
+      <DashboardStatCard title="WES" value={score == null ? "—" : `${score}%`} subtitle={score == null ? wes.data?.reason || "Not available" : "Provisional · 50% goals + 50% Asana"} icon={Gauge} data={wes.data} loading={wes.loading} error={wes.error} />
+      {!manage&&<DashboardStatCard title="Attendance" value={attendanceSummary ? (manage ? `${attendanceSummary.recorded}/${attendanceSummary.totalEmployees} recorded` : `${attendanceSummary.presentDays} days`) : "--"} subtitle={attendanceSummary ? (manage ? `${attendanceSummary.noRecord} no record | ${attendanceSummary.checkedIn} checked in | ${attendanceSummary.late} late` : `${attendanceSummary.lateDays} late | ${attendanceSummary.totalWorkingHours} hours`) : "No summary available"} icon={CalendarCheck} data={attendance.data} loading={attendance.loading} error={attendance.error} />}
+      <DashboardStatCard title="Asana on-time" value={taskSummary?.total > 0 ? `${taskSummary.onTimePct}%` : "—"} subtitle={taskSummary ? taskSummary.total ? `${taskSummary.onTime}/${taskSummary.total} due tasks on time` : "No visible tasks due this month" : "No summary available"} icon={CheckSquare} data={asana.data} loading={asana.loading} error={asana.error} />
+    </div></section>
     <section className="rounded-xl border border-slate-200 bg-white">
       <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">What to do next</h2>
       <div className="divide-y divide-slate-100">{loading ? <p className="p-4 text-sm text-slate-500">Checking your priorities…</p> : actions.length ? actions.slice(0, 3).map((a) => <div key={a.title} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"><div><p className="text-sm font-medium text-slate-900">{a.title}</p><p className="mt-1 text-xs text-slate-500">{a.detail}</p></div><SmallLink to={a.to} onClick={a.onClick}>{a.action}</SmallLink></div>) : <p className="p-4 text-sm text-slate-500">{failures.length ? "Resolve the loading errors above to check all priorities." : "No immediate issues found in the available monthly data."}</p>}</div>

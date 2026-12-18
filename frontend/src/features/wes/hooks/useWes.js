@@ -1,7 +1,9 @@
+import { peekRead } from "../../../shared/services/api";
 import { useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   getWesThunk,
+  restoreWesSnapshot,
   setWesMonth,
   setWesEmployeeId,
 } from "../wesSlice";
@@ -18,10 +20,16 @@ export const useWes = ({ autoFetch = true } = {}) => {
 
   const loadWes = useCallback(
     (overrideParams = {}) => {
+      const target = overrideParams.employeeId ?? selectedEmployeeId;
+      const period = overrideParams.month ?? month;
+      const url = !target || target === 'me' ? '/wes/me' : '/wes/employees/' + target;
+      const snapshot = peekRead(url, { params: { month: period } });
+      if (snapshot?.data?.data) dispatch(restoreWesSnapshot({ data: snapshot.data.data, employeeId: target || 'me', month: period }));
       return dispatch(
         getWesThunk({
           employeeId: overrideParams.employeeId ?? selectedEmployeeId,
           month: overrideParams.month ?? month,
+          force: overrideParams.force ?? true,
         })
       );
     },
@@ -30,7 +38,7 @@ export const useWes = ({ autoFetch = true } = {}) => {
 
   useEffect(() => {
     if (!autoFetch) return;
-    loadWes();
+    loadWes({ force: false });
   }, [autoFetch, loadWes, selectedEmployeeId, month]);
 
   const changeMonth = useCallback(

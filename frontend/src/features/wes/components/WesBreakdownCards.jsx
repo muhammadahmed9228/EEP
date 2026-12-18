@@ -42,7 +42,7 @@ const WesBreakdownCards = ({ wesData }) => {
           <span className="text-xs text-slate-500">
             {typeof asanaSummary?.total === "number"
               ? `${asanaSummary.onTime ?? 0}/${asanaSummary.total} on-time`
-              : "No monthly tasks"}
+              : "Not evaluated for this WES report"}
           </span>
         </div>
 

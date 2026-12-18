@@ -1,15 +1,15 @@
 import api from "../../../shared/services/api";
 
-export const fetchMyAsanaStats = async (month) => {
+export const fetchMyAsanaStats = async (month, options = {}) => {
   const params = month ? { month } : {};
-  const response = await api.get("/asana-stats/me", { params });
+  const response = await api.get("/asana-stats/me", { params, ...options });
   return response.data;
 };
 
-export const fetchEmployeeAsanaStats = async (employeeId, month) => {
+export const fetchEmployeeAsanaStats = async (employeeId, month, options = {}) => {
   const params = month ? { month } : {};
   const response = await api.get(`/asana-stats/employees/${employeeId}`, {
-    params,
+    params, ...options,
   });
   return response.data;
 };

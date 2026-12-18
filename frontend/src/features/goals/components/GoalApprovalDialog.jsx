@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { AlertCircle, CheckCircle2, XCircle } from "lucide-react";
 import Modal from "../../../shared/components/Modal";
+import { Link } from "react-router-dom";
+import { weightedReportedProgress } from "../../../shared/utils/performance";
 
 const GoalApprovalDialog = ({
   isOpen,
@@ -68,6 +70,9 @@ const GoalApprovalDialog = ({
           <p className="text-xs font-semibold text-slate-700">
             Selected Goals ({plan.goals?.length || 0})
           </p>
+          <p className="text-xs text-slate-500">
+            Total weight: {(plan.goals || []).reduce((sum, goal) => sum + Number(goal.weight || 0), 0)}% · Weighted reported progress: {weightedReportedProgress(plan.goals || [])}%
+          </p>
           <div className="border border-slate-200 rounded-lg divide-y divide-slate-100 max-h-48 overflow-y-auto">
             {(plan.goals || []).map((g, idx) => (
               <div
@@ -79,6 +84,8 @@ const GoalApprovalDialog = ({
                   <p className="text-slate-500">
                     KPI: {g.kpi} · Target: {g.target}
                   </p>
+                  <p className="mt-1 text-slate-600">Reported progress: {g.progressPct ?? 0}%</p>
+                  {g.comment && <p className="mt-1 whitespace-pre-wrap text-slate-600">Employee note: {g.comment}</p>}
                 </div>
                 <span className="font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
                   {g.weight}%
@@ -87,6 +94,9 @@ const GoalApprovalDialog = ({
             ))}
           </div>
         </div>
+
+        {plan.reviewComment && <div className="border-l-2 border-slate-300 pl-3 text-xs text-slate-600"><p className="font-medium">Latest review feedback{plan.reviewedAt ? ` / ${new Date(plan.reviewedAt).toLocaleDateString()}` : ""}</p><p className="mt-1 whitespace-pre-wrap">{plan.reviewComment}</p></div>}
+        <Link className="inline-block text-xs underline underline-offset-4" to={`/goals/plans/${plan.id || plan._id}`}>Open full plan details</Link>
 
         {/* Decision Selector */}
         <div className="grid grid-cols-2 gap-3">
@@ -125,13 +135,15 @@ const GoalApprovalDialog = ({
 
         {/* Review Comment */}
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor="goal-review-comment" className="block text-xs font-medium text-slate-700 mb-1">
             Review Comment{" "}
             {decision === "rejected" && (
               <span className="text-red-500">* Tell the employee what to change</span>
             )}
           </label>
           <textarea
+            id="goal-review-comment"
+            aria-required={decision === "rejected"}
             rows={3}
             value={comment}
             onChange={(e) => {

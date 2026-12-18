@@ -1,5 +1,6 @@
 
 const GoalPlan = require("../goals/goalPlan.model");
+const { timed } = require('../../utils/performance');
 
 const {
   getEmployeeStats,
@@ -28,11 +29,11 @@ const getWes = async (employeeId, month) => {
   validateEmployeeId(employeeId);
   validateMonth(month);
 
-  const plan = await GoalPlan.findOne({
+  const plan = await timed('database', 'goals.wes', () => GoalPlan.findOne({
     employee: employeeId,
     type: "monthly",
     period: month,
-  }).lean();
+  }).lean());
 
   const base = {
     month,
@@ -87,6 +88,7 @@ const getWes = async (employeeId, month) => {
   );
 
   const summary = asana.summary;
+  base.cache = asana.cache || null;
 
   if (summary.total === 0) {
     return {

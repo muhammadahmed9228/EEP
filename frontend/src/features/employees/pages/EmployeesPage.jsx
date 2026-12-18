@@ -1,7 +1,9 @@
+import ActionMenu from "../../../shared/components/ActionMenu";
+import DataFreshness from "../../../shared/components/DataFreshness";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { UserPlus, Upload, RefreshCw } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import useEmployees from "../hooks/useEmployees";
 import EmployeeFilters from "../components/EmployeeFilters";
 import EmployeeTable from "../components/EmployeeTable";
@@ -30,6 +32,7 @@ const EmployeesPage = () => {
 
   const {
     employees,
+    directoryCache,
     pagination,
     filters,
     loading,
@@ -67,7 +70,7 @@ const EmployeesPage = () => {
   };
 
   const refreshData = () => {
-    loadEmployees();
+    loadEmployees({ force: true });
     dispatch(getAuditLogsThunk());
   };
 
@@ -143,7 +146,7 @@ const EmployeesPage = () => {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Employees
+            People
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Add people, set up access, and keep employee records up to date.
@@ -152,24 +155,7 @@ const EmployeesPage = () => {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <button type="button" onClick={refreshData} disabled={loading} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">Refresh</button>
-          <button
-            type="button"
-            onClick={() => setCsvModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-          >
-            <Upload className="h-4 w-4" />
-            Import CSV
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setAsanaModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Asana Sync
-          </button>
-
+          <ActionMenu label="People tools" items={[{label:"Import CSV",onClick:()=>setCsvModalOpen(true)},{label:"Sync Asana",onClick:()=>setAsanaModalOpen(true)}]}/>
           <button
             type="button"
             onClick={handleOpenCreate}
@@ -220,6 +206,7 @@ const EmployeesPage = () => {
               <li>When someone leaves, deactivate their account to revoke sessions and outstanding invites. Their history stays available.</li>
             </ol>
           </details>
+          {directoryCache && <DataFreshness data={{ clientCache: directoryCache }} loading={loading} error={error} />}
           <EmployeeFilters
             filters={filters}
             onFilterChange={updateFilters}

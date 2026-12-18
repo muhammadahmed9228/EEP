@@ -1,4 +1,4 @@
-import { Eye, Pencil, Archive, RotateCcw, Trash2 } from "lucide-react";
+import ActionMenu from "../../../shared/components/ActionMenu";
 import Loader from "../../../shared/components/Loader";
 
 const GoalTable = ({
@@ -118,64 +118,7 @@ const GoalTable = ({
                   )}
 
                   <td className="px-4 py-3.5 whitespace-nowrap text-right">
-                    <div className="inline-flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onView(goal)}
-                        title="View Details"
-                        className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </button>
-
-                      {canManage && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => onEdit(goal)}
-                            disabled={isArchived}
-                            title={
-                              isArchived
-                                ? "Reactivate template before editing"
-                                : "Edit Template"
-                            }
-                            className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => onToggleStatus(goal)}
-                            title={
-                              isArchived
-                                ? "Reactivate Template"
-                                : "Archive Template"
-                            }
-                            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                              isArchived
-                                ? "text-emerald-600 hover:bg-emerald-50"
-                                : "text-amber-600 hover:bg-amber-50"
-                            }`}
-                          >
-                            {isArchived ? (
-                              <RotateCcw className="h-4 w-4" />
-                            ) : (
-                              <Archive className="h-4 w-4" />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onDelete(goal)}
-                            title="Delete Goal Template"
-                            aria-label={`Delete ${goal.title}`}
-                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </>
-                      )}
-                    </div>
+                    <ActionMenu label={'Goal actions: '+goal.title} items={[{label:'View details',onClick:()=>onView(goal)},canManage&&{label:'Edit template',disabled:isArchived,onClick:()=>onEdit(goal)},canManage&&{label:isArchived?'Reactivate template':'Archive template',onClick:()=>onToggleStatus(goal)},canManage&&{label:'Delete template',danger:true,onClick:()=>onDelete(goal)}]}/>
                   </td>
                 </tr>
               );

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { PageHeader, Button } from "../../../shared/components/DesignSystem";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { CheckCircle2, XCircle } from "lucide-react";
+import EmployeeAvatar from "../../../shared/components/EmployeeAvatar";
 import useGoalPlans from "../hooks/useGoalPlans";
-import GoalPlanCard from "../components/GoalPlanCard";
+
 import GoalApprovalDialog from "../components/GoalApprovalDialog";
 import Pagination from "../../../shared/components/Pagination";
 import Loader from "../../../shared/components/Loader";
@@ -24,8 +25,11 @@ const GoalApprovalsPage = () => {
     updatePlansFilters,
     changePlansPage,
     resetPlansFilters,
-  } = useGoalPlans({ mode: "all" });
+  } = useGoalPlans({ mode: "all", autoFetch: false });
 
+  const [queueReady,setQueueReady]=useState(false);
+  useEffect(()=>{updatePlansFilters({status:"pending"});setQueueReady(true);},[updatePlansFilters]);
+  useEffect(()=>{if(queueReady)loadAllPlans();},[queueReady,loadAllPlans,filters.type,filters.status,filters.period,pagination.page,pagination.limit]);
   const [reviewingPlan, setReviewingPlan] = useState(null);
   const [initialDecision, setInitialDecision] = useState("approved");
 
@@ -66,20 +70,7 @@ const GoalApprovalsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Goal Approvals
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Check the goals and weights. Approve the plan or request changes with feedback.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm">
-        <span className="text-slate-600">Next: review plans awaiting approval.</span>
-        <button type="button" onClick={() => updatePlansFilters({ status: "pending" })} className="rounded-lg bg-slate-900 px-3 py-2 text-white">Show awaiting review</button>
-        <Link to="/goals/library" className="text-slate-700 underline">Manage goal library</Link>
-      </div>
+      <PageHeader eyebrow="Performance / Review queue" title="Goal approvals" description="Review each employee's goals, weighting and feedback before approving." actions={<><Button onClick={()=>updatePlansFilters({status:"pending"})}>Awaiting review</Button><Link className="ui-button" to="/goals/library">Goal library</Link></>}/>
 
       {/* Filters */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
@@ -151,37 +142,7 @@ const GoalApprovalsPage = () => {
           </p>
         </div>
       ) : (
-        <div className="space-y-5">
-          {plans.map((plan) => {
-            const planId = plan.id || plan._id;
-            const isPending = plan.status === "pending";
-
-            return (
-              <GoalPlanCard key={planId} plan={plan} showEmployee>
-                {isPending && (
-                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenReview(plan, "rejected")}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors cursor-pointer"
-                    >
-                      <XCircle className="h-3.5 w-3.5" />
-                      Request changes
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenReview(plan, "approved")}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Approve Plan
-                    </button>
-                  </div>
-                )}
-              </GoalPlanCard>
-            );
-          })}
-        </div>
+        <div className="ui-panel overflow-x-auto"><table className="w-full text-left"><thead className="bg-slate-50 text-slate-500"><tr>{['Employee','Period','Plan','Status','Submitted',''].map((label,i)=><th key={i} className="px-4 py-3">{label}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{plans.map(plan=><tr key={plan.id||plan._id}><td className="px-4 py-3"><div className="flex items-center gap-3"><EmployeeAvatar name={plan.employee?.name}/><div><span className="block font-medium">{plan.employee?.name||'Employee'}</span><span className="text-xs text-slate-500">{plan.employee?.department||plan.employee?.email}</span></div></div></td><td className="whitespace-nowrap px-4 py-3">{plan.period}</td><td className="px-4 py-3 capitalize">{plan.type}</td><td className="px-4 py-3 capitalize">{plan.status==='pending'?'Awaiting review':plan.status}</td><td className="whitespace-nowrap px-4 py-3 text-slate-500">{plan.createdAt?new Date(plan.createdAt).toLocaleDateString():'Unavailable'}</td><td className="px-4 py-3">{plan.status==='pending'?<button className="ui-button ui-button-primary" onClick={()=>handleOpenReview(plan)}>Review plan</button>:<Link className="text-sm underline" to={'/goals/plans/'+(plan.id||plan._id)}>View plan</Link>}</td></tr>)}</tbody></table></div>
       )}
 
       <Pagination

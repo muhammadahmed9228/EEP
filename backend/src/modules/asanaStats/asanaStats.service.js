@@ -1,6 +1,7 @@
 
 const User = require("../users/user.model");
 const ApiError = require("../../utils/ApiError");
+const { timed } = require('../../utils/performance');
 
 const {
   getAssignedTasks,
@@ -13,15 +14,11 @@ const {
 
 const TIMEZONE =
   process.env.ASANA_REPORT_TIMEZONE || "Asia/Karachi";
+const dateFormatter = new Intl.DateTimeFormat('en-US', { timeZone: TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
 
 
 const dateFromParts = (date) => {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: TIMEZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date(date));
+  const parts = dateFormatter.formatToParts(new Date(date));
 
   const get = (type) =>
     parts.find((part) => part.type === type)?.value;
@@ -150,11 +147,11 @@ const getEmployeeStats = async (employeeId, month) => {
   validateEmployeeId(employeeId);
   validateMonth(month);
 
-  const employee = await User.findById(employeeId)
+  const employee = await timed('database', 'employee.report', () => User.findById(employeeId)
     .select(
       "name email employeeId department role status asanaUserGid asanaSyncStatus asanaWorkspaceGid"
     )
-    .lean();
+    .lean());
 
   if (!employee || employee.status !== "active") {
     throw new ApiError(404, "Active employee not found");
@@ -199,6 +196,7 @@ const getEmployeeStats = async (employeeId, month) => {
     workspaceGid,
     calculatedAt: new Date().toISOString(),
     source: "asana_live",
+    cache: tasks.cache || null,
     ...result,
   };
 };

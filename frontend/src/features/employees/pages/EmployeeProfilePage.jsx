@@ -152,7 +152,7 @@ const EmployeeProfilePage = () => {
   const isActive = selectedEmployee?.status === "active";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6"><h1>Employee details</h1>
       <div className="flex items-center justify-between">
         <Link
           to="/employees"

@@ -43,6 +43,10 @@ const errorHandler = require(
 );
 
 const app = express();
+const performanceMonitoring = require('./utils/performance');
+const { invalidateAfterMutation } = require('./utils/readCache');
+app.use(performanceMonitoring.middleware);
+app.use(invalidateAfterMutation);
 
 // Trust Render / reverse-proxy headers for secure cookies & rate limiting.
 app.set("trust proxy", 1);

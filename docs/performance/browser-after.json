@@ -1,0 +1,68 @@
+{
+  "conditions": "Isolated browser fixture; synthetic endpoint delays, no CPU/network throttling; full document first load then SPA navigation; no production services",
+  "observations": [
+    {
+      "name": "initial dashboard",
+      "shellMs": 655,
+      "goalsMs": 746,
+      "attendanceMs": 904,
+      "AsanaMs": 1566,
+      "WESMs": 2071,
+      "requests": {
+        "auth": 1,
+        "goal-plans": 1,
+        "wes": 1,
+        "asana-stats": 1,
+        "attendance": 1
+      }
+    },
+    {
+      "name": "navigate to Task Performance",
+      "durationMs": 48,
+      "AsanaRequests": 0
+    },
+    {
+      "name": "navigate to WES",
+      "durationMs": 47,
+      "wesRequests": 0
+    },
+    {
+      "name": "return to dashboard",
+      "shellMs": 8,
+      "goalsMs": 8,
+      "AsanaMs": 8,
+      "WESMs": 8,
+      "attendanceMs": 9,
+      "requests": {
+        "auth": 0,
+        "goal-plans": 0,
+        "wes": 0,
+        "asana-stats": 0,
+        "attendance": 0
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "transient failure retains task summary and labels refresh error",
+      "passed": true
+    },
+    {
+      "name": "Asana rapid month switching retains latest selected period",
+      "passed": true
+    },
+    {
+      "name": "WES rapid month switching retains latest selected period",
+      "passed": true
+    },
+    {
+      "name": "Asana rapid employee switching retains latest employee",
+      "passed": true
+    },
+    {
+      "name": "WES rapid employee switching retains latest employee",
+      "passed": true
+    }
+  ],
+  "issues": []
+}

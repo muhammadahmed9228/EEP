@@ -2,6 +2,8 @@
 const ApiError = require('../../utils/ApiError');
 const upstream = require('../../integrations/attendance/attendance.client');
 const v = require('./attendance.validation');
+const { ReadCache } = require('../../utils/readCache');
+const individualCache = new ReadCache({ name: 'attendance.individual', maxEntries: 100, maxBytes: 8 * 1024 * 1024 });
 const companyEmail = email => typeof email === 'string' && /^[^\s@]+@9xero\.com$/.test(email.trim().toLowerCase());
 const norm = email => String(email || '').trim().toLowerCase();
 const localDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
@@ -12,7 +14,8 @@ async function target(id) { v.id(id); const user = await User.findById(id).selec
 function ensureOwned(rows, email) { if (rows.some(r => r.email !== email)) throw new ApiError(502, 'Attendance service returned records for an unexpected identity'); return rows; }
 async function individual(user, month) {
   v.month(month); const email = assertIdentity(user); const until = upstream.deadline();
-  const [monthly, result, todayRows] = await Promise.all([
+  const result = await individualCache.read(JSON.stringify([String(user._id), email, month, localDate()]), async () => {
+  const [monthly, summaryResult, todayRows] = await Promise.all([
     upstream.request('/monthly', { email, month }, until),
     upstream.request('/summary', { email, month }, until),
     upstream.allPages('/today', { email }, until),
@@ -21,7 +24,9 @@ async function individual(user, month) {
   if (records.some(r => !r.date.startsWith(month + '-'))) throw new ApiError(502, 'Attendance service returned records outside the requested month');
   const today = ensureOwned(todayRows, email);
   if (today.length > 1 || today.some(r => r.date !== localDate())) throw new ApiError(502, 'Attendance service returned invalid today records');
-  return { employee: employeeDTO(user), month, records, summary: upstream.summary(result), today: today[0] || null, retrievedAt: new Date().toISOString() };
+  return { records, summary: upstream.summary(summaryResult), today: today[0] || null };
+  }, { ttlMs: 20000 });
+  return { employee: employeeDTO(user), month, ...result.value, retrievedAt: result.cache.retrievedAt, cache: result.cache };
 }
 async function getMine(actor, month) { return individual(actor, month); }
 async function getEmployee(id, month) { return individual(await target(id), month); }
@@ -60,7 +65,7 @@ async function daily(query) {
   const date = v.date(query.date || localDate()), filters = v.filters(query), until = upstream.deadline();
   const [users, records] = await Promise.all([directory(), upstream.allPages('/daily',{date},until)]);
   const merged = merge(users,records,date,filters), total=merged.rows.length, start=(filters.page-1)*filters.limit;
-  return {date, records:merged.rows.slice(start,start+filters.limit), summary:merged.summary, unknownExternalRecords:merged.unknownExternalRecords, pagination:{page:filters.page,limit:filters.limit,total,totalPages:Math.ceil(total/filters.limit)}, retrievedAt:new Date().toISOString()};
+  return {date, records:merged.rows.slice(start,start+filters.limit), summary:merged.summary, unknownExternalRecords:merged.unknownExternalRecords, pagination:{page:filters.page,limit:filters.limit,total,totalPages:Math.ceil(total/filters.limit)}, retrievedAt:records.cache?.retrievedAt || new Date().toISOString(), cache:records.cache || null};
 }
 async function report(query, forExport = false) {
   const from = v.date(query.from), to = v.date(query.to), count = v.range(from,to), filters = v.filters(query), users = await directory(), until = upstream.deadline();
@@ -73,7 +78,9 @@ async function report(query, forExport = false) {
   if (query.employeeId) rows=rows.filter(r=>r.employee.id===query.employeeId);
   if (rows.length > 50000) throw new ApiError(400,'Report is too large; narrow the date range or filters');
   const total=rows.length, start=(filters.page-1)*filters.limit;
-  return {from,to,records:forExport?rows:rows.slice(start,start+filters.limit),pagination:{page:filters.page,limit:filters.limit,total,totalPages:Math.ceil(total/filters.limit)},retrievedAt:new Date().toISOString()};
+  const snapshots = results.map(result => result.cache).filter(Boolean);
+  const cache = snapshots.length ? {status:snapshots.some(snapshot=>snapshot.status==='hit')?'hit':'miss',retrievedAt:new Date(Math.min(...snapshots.map(snapshot=>Date.parse(snapshot.retrievedAt)))).toISOString(),staleUntil:new Date(Math.min(...snapshots.map(snapshot=>Date.parse(snapshot.staleUntil)))).toISOString()} : null;
+  return {from,to,records:forExport?rows:rows.slice(start,start+filters.limit),pagination:{page:filters.page,limit:filters.limit,total,totalPages:Math.ceil(total/filters.limit)},retrievedAt:cache?.retrievedAt || new Date().toISOString(),cache};
 }
 function csv(rows) {
   const columns = [['Name',r=>r.employee.name],['Email',r=>r.employee.email],['Department',r=>r.employee.department],['Designation',r=>r.employee.designation],['Account status',r=>r.employee.status],['Date',r=>r.date],['Check in',r=>r.record?.checkInTime],['Check out',r=>r.record?.checkOutTime],['Attendance status',r=>r.record?.attendanceStatus || (r.identityStatus === 'invalid_email' ? 'Attendance Not Linked' : 'No Record')],['Work status',r=>r.record?.workStatus],['Late',r=>r.record?.isLate],['Early checkout',r=>r.record?.offTime],['Working minutes',r=>r.record?.totalWorkingMinutes]];

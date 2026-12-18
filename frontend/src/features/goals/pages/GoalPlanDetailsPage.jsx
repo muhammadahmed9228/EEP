@@ -129,7 +129,7 @@ const GoalPlanDetailsPage = () => {
   const isApproved = selectedPlan.status === "approved";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6"><h1>Goal plan</h1>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <Link
           to={isReviewer ? "/goals/approvals" : "/goals/my"}

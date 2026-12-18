@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -59,12 +60,13 @@ const SettingsPage = () => {
         </p>
       </div>
 
+      <nav aria-label="Settings sections" className="flex flex-wrap gap-4 border-b border-slate-200 pb-3 text-sm"><span className="font-semibold">Integrations</span><Link className="text-slate-500 hover:text-slate-900" to="/profile/me">My profile</Link><Link className="text-slate-500 hover:text-slate-900" to="/profile/me?security=1">Password & security</Link></nav>
       {/* Asana Integration Card */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 bg-slate-50/50 px-5 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-rose-500 to-orange-500 text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
                 <svg
                   viewBox="0 0 24 24"
                   fill="currentColor"

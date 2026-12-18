@@ -29,9 +29,9 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div className="auth-workspace"><aside className="auth-story"><span className="brand-mark">9X</span><p className="ui-eyebrow mt-10">9Xero People</p><h2 className="mt-4 max-w-sm text-4xl font-medium leading-tight tracking-tight">A little more clarity.<br/>Every working day.</h2><p className="mt-5 max-w-xs text-sm leading-6 text-slate-500">Your people, attendance and performance in one workspace.</p><p className="mt-auto pt-16 text-xs text-slate-400">The employee experience at 9Xero.</p></aside><section className="auth-form">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="mx-auto h-12 w-12 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-lg tracking-tight">
+        <div className="mx-auto h-12 w-12 rounded-xl bg-[#FFD600] text-slate-900 flex items-center justify-center font-bold text-lg tracking-tight">
           9X
         </div>
         <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
@@ -75,7 +75,7 @@ const LoginPage = () => {
               <div className="relative">
                 <Mail className="h-4 w-4 text-slate-400 left-3 top-1/2 -translate-y-1/2 absolute pointer-events-none" />
                 <input
-                  id="login-email"
+                  id="login-email" autoComplete="username"
                   type="email"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
@@ -96,7 +96,7 @@ const LoginPage = () => {
               <div className="relative">
                 <Lock className="h-4 w-4 text-slate-400 left-3 top-1/2 -translate-y-1/2 absolute pointer-events-none" />
                 <input
-                  id="login-password"
+                  id="login-password" autoComplete="current-password"
                   type="password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
@@ -110,7 +110,7 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer"
+              className="w-full ui-button ui-button-primary px-4 py-2.5 text-sm font-medium hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer"
             >
               {loading ? "Signing in..." : "Sign in with Email"}
             </button>
@@ -174,7 +174,7 @@ const LoginPage = () => {
           </div>
         </div>
       </div>
-    </div>
+    </section></div>
   );
 };
 

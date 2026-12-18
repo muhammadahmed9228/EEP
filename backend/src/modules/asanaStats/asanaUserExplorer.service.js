@@ -31,11 +31,11 @@ const getWorkspaceGid = () => {
   return gid;
 };
 
-const getUsers = async () => {
+const getUsers = async ({ authoritative = false } = {}) => {
   const workspaceGid = getWorkspaceGid();
 
   const asanaUsers = await getWorkspaceUsers(
-    workspaceGid
+    workspaceGid, { force: authoritative }
   );
 
   const gids = asanaUsers.map((u) => String(u.gid));
@@ -78,6 +78,7 @@ const getUsers = async () => {
 
   return {
     workspaceGid,
+    cache: asanaUsers.cache || null,
     total: users.length,
     linked: users.filter((u) => u.linked).length,
     notLinked: users.filter((u) => !u.linked).length,
@@ -98,7 +99,7 @@ const getUserStats = async (asanaUserGid, month) => {
   const workspaceGid = getWorkspaceGid();
 
   // Security: only allow members of our configured workspace.
-  const members = await getUsers();
+  const members = await getUsers({ authoritative: true });
 
   const member = members.users.find(
     (u) => u.asanaUserGid === asanaUserGid
@@ -128,6 +129,7 @@ const getUserStats = async (asanaUserGid, month) => {
     tasks: result.tasks,
     noDeadlineTasks: result.noDeadlineTasks,
     report: result.report,
+    cache: tasks.cache || null,
   };
 };
 

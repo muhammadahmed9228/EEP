@@ -1,3 +1,4 @@
+import { weightedReportedProgress } from "../../../shared/utils/performance";
 import { Link } from "react-router-dom";
 import {
   Calendar,
@@ -38,12 +39,7 @@ const GoalPlanCard = ({
   const StatusIcon = statusMeta.icon;
   const goals = plan.goals || [];
 
-  const avgProgress = goals.length
-    ? Math.round(
-        goals.reduce((sum, g) => sum + (Number(g.progressPct) || 0), 0) /
-          goals.length
-      )
-    : 0;
+  const avgProgress = weightedReportedProgress(goals);
 
   const employeeInfo =
     typeof plan.employee === "object" && plan.employee !== null
@@ -135,7 +131,7 @@ const GoalPlanCard = ({
           <span>
             {goals.length} {goals.length === 1 ? "Goal" : "Goals"} in Plan
           </span>
-          <span>Average Reported Progress: {avgProgress}%</span>
+          <span>Weighted reported progress: {avgProgress}%</span>
         </div>
 
         <details open={statusKey === "pending" && showEmployee ? true : undefined}>
