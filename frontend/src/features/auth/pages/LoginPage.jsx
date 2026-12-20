@@ -49,7 +49,7 @@ const LoginPage = () => {
               Sign in to your account
             </h2>
             <p className="text-xs text-slate-500">
-              Use your 9Xero work email and password, or Google
+              Use your HR-approved email and password, or Google
             </p>
           </div>
 
@@ -70,7 +70,7 @@ const LoginPage = () => {
                 htmlFor="login-email"
                 className="block text-xs font-medium text-slate-700 mb-1"
               >
-                Work Email
+                Email
               </label>
               <div className="relative">
                 <Mail className="h-4 w-4 text-slate-400 left-3 top-1/2 -translate-y-1/2 absolute pointer-events-none" />
@@ -79,7 +79,7 @@ const LoginPage = () => {
                   type="email"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="name@9xero.com"
+                  placeholder="name@example.com"
                   required
                   className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
                 />
@@ -168,7 +168,7 @@ const LoginPage = () => {
           <div className="pt-4 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-500">
             <ShieldCheck className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
             <p>
-              First time signing in with a <code>@9xero.com</code> email? Ask HR
+              First time signing in? Ask HR
               or the CEO for your one-time invite link to set your password.
             </p>
           </div>

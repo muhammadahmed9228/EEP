@@ -23,6 +23,9 @@ const errorHandler = (err, req, res, next) => {
   res.status(statusCode).json({
     success: false,
     message,
+    ...(statusCode === 429 && Number.isSafeInteger(error.retryAfterSeconds) && {
+      retryAfterSeconds: error.retryAfterSeconds, proofCooldown: error.proofCooldown === true,
+    }),
     ...(!isProduction && { stack: error.stack }),
   });
 };

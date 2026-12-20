@@ -1,385 +1,109 @@
-import { useState, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-toastify";
-import {
-  RefreshCw,
-  AlertCircle,
-  CheckCircle2,
-  Users,
-  UserPlus,
-  AlertTriangle,
-} from "lucide-react";
-import Modal from "../../../shared/components/Modal";
-import ConfirmDialog from "../../../shared/components/ConfirmDialog";
-import {
-  getAsanaWorkspacesThunk,
-  previewAsanaThunk,
-  syncAsanaThunk,
-  importAndSyncAsanaThunk,
-  clearAsanaPreview,
-} from "../employeeSlice";
+import { useEffect, useMemo, useState } from 'react';
+import Modal from '../../../shared/components/Modal';
+import api from '../../../shared/services/api';
 
-const AsanaSyncPanel = ({ isOpen, onClose, onSyncSuccess }) => {
-  const dispatch = useDispatch();
-  const {
-    asanaWorkspaces,
-    asanaPreview,
-    asanaSyncResult,
-    asanaLoading,
-    actionError,
-  } = useSelector((state) => state.employees);
+const labels = { linked: 'Linked', needs_review: 'Review email match', unlinked: 'Unlinked', missing_email: 'Email unavailable', conflict: 'Conflict detected', unavailable: 'Unavailable', excluded: 'Excluded' };
+const summaries = { linked: 'Linked', newCompany: 'New company email', newPersonal: 'New personal email', unlinked: 'Unlinked', conflicts: 'Conflicts', review: 'Needs review', unavailable: 'Unavailable', missingEmail: 'No email', excluded: 'Excluded' };
+const base = '/employees/asana/workspaces';
 
-  const [selectedWorkspace, setSelectedWorkspace] = useState("");
-  const [includeGuests, setIncludeGuests] = useState(false);
-  const [confirmMode, setConfirmMode] = useState(null); // "sync" | "import_sync" | null
+async function loadDirectory(config) {
+  const employees = [];
+  for (let page = 1, pages = 1; page <= pages; page++) {
+    const { data } = await api.get('/employees', { ...config, params: { page, limit: 100 } });
+    employees.push(...data.data.employees);
+    pages = data.data.pagination.totalPages;
+  }
+  return employees;
+}
+
+function ReviewPanel({ onSyncSuccess, initialEmployeeId }) {
+  const [workspace, setWorkspace] = useState('');
+  const [employees, setEmployees] = useState([]);
+  const [preview, setPreview] = useState(null);
+  const [decisions, setDecisions] = useState({});
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('');
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState(null);
+  const [reviewing, setReviewing] = useState(false);
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
-    if (isOpen) {
-      dispatch(getAsanaWorkspacesThunk());
-    }
-  }, [isOpen, dispatch]);
+    const controller = new AbortController();
+    const config = { signal: controller.signal };
+    const load = async () => {
+      setBusy(true); setError('');
+      try {
+        const { data } = await api.get(base, config);
+        const gid = data.data.workspaces[0]?.gid;
+        if (!gid) throw new Error('The configured workspace is unavailable');
+        setWorkspace(gid);
+        const [response, directory] = await Promise.all([
+          api.get(`${base}/${gid}/preview`, config),
+          loadDirectory(config),
+        ]);
+        if (!controller.signal.aborted) { setPreview(response.data.data); setEmployees(directory); }
+      } catch (failure) { if (!controller.signal.aborted) setError(failure.message); }
+      finally { if (!controller.signal.aborted) setBusy(false); }
+    };
+    load();
+    return () => controller.abort();
+  }, [refresh]);
 
-  const handleClose = () => {
-    if (asanaLoading) return;
-    setSelectedWorkspace("");
-    setIncludeGuests(false);
-    setConfirmMode(null);
-    dispatch(clearAsanaPreview());
-    onClose();
-  };
+  const employeesById = useMemo(() => new Map(employees.map(employee => [employee.id, employee])), [employees]);
+  const staged = Object.values(decisions).filter(decision => decision.action);
+  const missingInput = staged.some(decision => decision.action === 'link' && !employeesById.has(decision.employeeId) || decision.action === 'create' && !decision.loginEmail?.trim());
+  const rows = (preview?.users || []).filter(row => (!filter || row.status === filter) && `${row.name} ${row.email} ${row.asanaUserGid}`.toLowerCase().includes(search.trim().toLowerCase()));
+  function change(row, values) {
+    setReviewing(false);
+    setDecisions(previous => ({ ...previous, [row.asanaUserGid]: { ...previous[row.asanaUserGid], gid: row.asanaUserGid, ...values } }));
+  }
+  async function apply() {
+    setBusy(true); setError('');
+    try {
+      const payload = staged.map(decision => decision.action === 'link'
+        ? { ...decision, revision: employeesById.get(decision.employeeId).identityRevision || 0 } : decision);
+      const { data } = await api.post(`${base}/${workspace}/sync`, { previewId: preview.previewId, decisions: payload });
+      setResult(data.data); setDecisions({}); setReviewing(false);
+      onSyncSuccess?.();
+      const [response, directory] = await Promise.all([api.get(`${base}/${workspace}/preview`), loadDirectory()]);
+      setPreview(response.data.data);
+      setEmployees(directory);
+    } catch (failure) { setError(failure.message || 'Could not apply review'); }
+    finally { setBusy(false); }
+  }
 
-  const handleWorkspaceChange = async (e) => {
-    const gid = e.target.value;
-    setSelectedWorkspace(gid);
-    dispatch(clearAsanaPreview());
+  return <div className="space-y-4">
+    {!preview && busy && <p role="status" className="text-sm text-slate-500">Loading workspace memberships…</p>}
+    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    {error && <button type="button" disabled={busy} className="ui-button" onClick={() => { setDecisions({}); setReviewing(false); setRefresh(value => value + 1); }}>Refresh preview</button>}
+    {result && <p role="status" className="text-sm text-emerald-800">Created {result.created}, linked {result.linked}, excluded {result.excluded}, included {result.included}, already applied {result.skipped}.</p>}
+    {preview && <>
+      <p className="text-sm"><strong>{preview.total}</strong> workspace memberships discovered. Choose the accounts and actions you have reviewed.</p>
+      <dl className="flex flex-wrap gap-x-5 gap-y-2 border-y border-slate-200 py-3 text-xs">{Object.entries(summaries).map(([key, label]) => <div key={key} className="flex gap-1"><dt>{label}</dt><dd className="font-semibold">{preview.counts[key]}</dd></div>)}</dl>
+      {!preview.previewId && <p className="text-sm text-slate-500">Preview only. Identity management is disabled.</p>}
+      <div className="flex flex-wrap gap-2"><input aria-label="Search Asana accounts" type="search" className="ui-field" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search Asana accounts"/><select aria-label="Account filter" className="ui-field" value={filter} onChange={event => setFilter(event.target.value)}><option value="">All statuses</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+      <div className="overflow-x-auto sm:max-h-[42vh] sm:overflow-auto rounded-lg border border-slate-200"><table role="table" className="responsive-records w-full text-left"><thead role="rowgroup" className="bg-slate-50"><tr role="row"><th role="columnheader" scope="col" className="p-3">Asana account</th><th role="columnheader" scope="col" className="p-3">Status</th><th role="columnheader" scope="col" className="p-3">Review action</th></tr></thead><tbody role="rowgroup" className="divide-y divide-slate-100">
+        {rows.map(row => {
+          const decision = decisions[row.asanaUserGid] || {};
+          const target = row.status === 'conflict' ? '' : row.mongoUserId || initialEmployeeId || row.suggestedEmployeeId || '';
+          const label = row.name || row.asanaUserGid;
+          return <tr role="row" key={row.asanaUserGid}><td role="cell" className="record-main p-3"><span className="block font-medium">{label}</span><span className="break-all text-xs text-slate-600">{row.email || 'Email unavailable'}</span></td><td role="cell" data-label="Status" className="p-3">{labels[row.status]}{row.isGuest === true && <span className="block text-xs text-slate-500">Asana guest</span>}{row.emailChanged && <span className="block text-xs text-amber-800">Asana email changed</span>}</td><td role="cell" className="record-full space-y-2 p-3">
+            {row.active && preview.previewId && <select disabled={busy} aria-label={`Action for ${label}`} className="ui-field w-full" value={decision.action || ''} onChange={event => change(row, { action: event.target.value, employeeId: target, loginEmail: '' })}>
+              <option value="">No change</option>{row.status === 'excluded' ? <option value="include">Include in review</option> : <><option value="link">Link or refresh existing employee</option>{row.status === 'unlinked' && <option value="create">Create employee without access</option>}<option value="exclude">Exclude from sync</option></>}
+            </select>}
+            {decision.action === 'link' && <select disabled={busy} aria-label={`Employee for ${label}`} className="ui-field w-full" value={decision.employeeId} onChange={event => change(row, { employeeId: event.target.value })}><option value="">Choose employee</option>{employees.map(employee => <option key={employee.id} value={employee.id}>{employee.name} ({employee.email})</option>)}</select>}
+            {decision.action === 'create' && <input disabled={busy} type="email" className="ui-field w-full" aria-label={`EEP login email for ${label}`} placeholder="Approved employee email" value={decision.loginEmail} onChange={event => change(row, { loginEmail: event.target.value })}/>}
+          </td></tr>;
+        })}
+      </tbody></table>{!rows.length && <p className="p-3 text-sm text-slate-500">No matching Asana accounts.</p>}</div>
+      {reviewing && <ul className="max-h-36 space-y-1 overflow-auto rounded-lg border border-slate-200 p-3 text-sm">{staged.map(decision => <li key={decision.gid}>{preview.users.find(row => row.asanaUserGid === decision.gid)?.name || decision.gid} / {decision.action}{decision.employeeId && decision.action === 'link' && ` / ${employeesById.get(decision.employeeId)?.name}`}</li>)}</ul>}
+      <div className="flex justify-end"><button type="button" className="ui-button ui-button-primary" disabled={busy || !staged.length || staged.length > 50 || missingInput} onClick={() => reviewing ? apply() : setReviewing(true)}>{busy ? 'Working…' : reviewing ? 'Apply reviewed decisions' : `Review ${staged.length} decisions`}</button></div>
+    </>}
+  </div>;
+}
 
-    if (gid) {
-      await dispatch(previewAsanaThunk({ workspaceGid: gid, includeGuests }));
-    }
-  };
-
-  const handleIncludeGuestsChange = async (e) => {
-    const checked = e.target.checked;
-    setIncludeGuests(checked);
-    if (selectedWorkspace) {
-      dispatch(clearAsanaPreview());
-      await dispatch(
-        previewAsanaThunk({ workspaceGid: selectedWorkspace, includeGuests: checked })
-      );
-    }
-  };
-
-  const handleConfirmAction = async () => {
-    if (!selectedWorkspace || !confirmMode) return;
-
-    const isImportAndSync = confirmMode === "import_sync";
-    const thunk = isImportAndSync ? importAndSyncAsanaThunk : syncAsanaThunk;
-    const result = await dispatch(
-      thunk({ workspaceGid: selectedWorkspace, includeGuests })
-    );
-    setConfirmMode(null);
-
-    if (thunk.fulfilled.match(result)) {
-      toast.success(
-        isImportAndSync
-          ? "Asana workspace members added and synchronized."
-          : "Asana workspace synchronized successfully."
-      );
-      if (onSyncSuccess) onSyncSuccess();
-      await dispatch(
-        previewAsanaThunk({ workspaceGid: selectedWorkspace, includeGuests })
-      );
-    } else {
-      toast.error(result.payload || "Asana synchronization failed.");
-    }
-  };
-
-  const previewUsers = Array.isArray(asanaPreview?.users)
-    ? asanaPreview.users
-    : [];
-
-  const matched = Array.isArray(asanaPreview?.matched)
-    ? asanaPreview.matched
-    : previewUsers.filter((u) => u.matchStatus === "matched");
-
-  const unmatched = Array.isArray(asanaPreview?.unmatched)
-    ? asanaPreview.unmatched
-    : previewUsers.filter((u) => u.matchStatus === "not_found");
-
-  const missingEmail = previewUsers.filter(
-    (u) => u.matchStatus === "missing_email"
-  );
-
-  const inactiveUsers = previewUsers.filter(
-    (u) => u.matchStatus === "inactive"
-  );
-
-  const conflicts = Array.isArray(asanaPreview?.conflicts)
-    ? asanaPreview.conflicts
-    : previewUsers.filter((u) => u.matchStatus === "conflict");
-
-  const canSyncExisting = Boolean(
-    selectedWorkspace && asanaPreview && !asanaLoading
-  );
-  const canAddAndSync = Boolean(
-    selectedWorkspace &&
-      asanaPreview &&
-      !asanaLoading
-  );
-
-  return (
-    <>
-      <Modal
-        isOpen={isOpen}
-        onClose={handleClose}
-        title="Asana Workspace Synchronization"
-        size="lg"
-      >
-        <div className="space-y-5">
-          <p className="text-xs text-slate-600">
-            Synchronize active users from the configured company workspace. Existing roles are preserved.
-            Departed members are marked Unlinked; portal access is preserved.
-          </p>
-
-          {/* Workspace Selector */}
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Select Asana Workspace
-            </label>
-            <select
-              value={selectedWorkspace}
-              onChange={handleWorkspaceChange}
-              disabled={asanaLoading}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 disabled:bg-slate-100"
-            >
-              <option value="">-- Choose a workspace --</option>
-              {asanaWorkspaces.map((ws) => {
-                const gid = ws.gid || ws.id;
-                return (
-                  <option key={gid} value={gid}>
-                    {ws.name} ({gid})
-                  </option>
-                );
-              })}
-            </select>
-
-            <label className="mt-2.5 inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={includeGuests}
-                onChange={handleIncludeGuestsChange}
-                disabled={asanaLoading}
-                className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
-              />
-              <span>
-                Include external Asana guests (unchecked = active company members only)
-              </span>
-            </label>
-          </div>
-
-          {actionError && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-            >
-              <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
-              <span>{actionError}</span>
-            </div>
-          )}
-
-          {asanaLoading && (
-            <p className="text-sm text-slate-600 font-medium">
-              Communicating with Asana...
-            </p>
-          )}
-
-          {/* Preview Breakdown */}
-          {asanaPreview && !asanaLoading && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 flex items-center gap-2.5">
-                  <Users className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <div>
-                    <p className="text-xs text-emerald-700">Matched</p>
-                    <p className="text-base font-bold text-emerald-900">
-                      {matched.length}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-sky-200 bg-sky-50 p-3 flex items-center gap-2.5">
-                  <UserPlus className="h-4 w-4 text-sky-600 shrink-0" />
-                  <div>
-                    <p className="text-xs text-sky-700">New in Asana</p>
-                    <p className="text-base font-bold text-sky-900">
-                      {unmatched.length}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 flex items-center gap-2.5">
-                  <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
-                  <div>
-                    <p className="text-xs text-amber-700">
-                      Conflicts / No Email
-                    </p>
-                    <p className="text-base font-bold text-amber-900">
-                      {conflicts.length + missingEmail.length}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {unmatched.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-slate-700">
-                    New Asana Members to Add ({unmatched.length})
-                  </p>
-                  <div className="border border-sky-200 rounded-lg max-h-40 overflow-y-auto divide-y divide-slate-100 text-xs">
-                    {unmatched.map((item, idx) => (
-                      <div
-                        key={item.asanaUserGid || idx}
-                        className="px-3 py-2 flex items-center justify-between bg-sky-50/30"
-                      >
-                        <span className="font-medium text-slate-900">
-                          {item.name}
-                        </span>
-                        <span className="text-slate-500">{item.email}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {matched.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-slate-700">
-                    Matched Existing Users ({matched.length})
-                  </p>
-                  <div className="border border-slate-200 rounded-lg max-h-40 overflow-y-auto divide-y divide-slate-100 text-xs">
-                    {matched.map((item, idx) => (
-                      <div
-                        key={item.asanaUserGid || idx}
-                        className="px-3 py-2 flex items-center justify-between"
-                      >
-                        <span className="font-medium text-slate-900">
-                          {item.name || item.employee?.name}
-                        </span>
-                        <span className="text-slate-500">
-                          {item.email || item.employee?.email}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {conflicts.length > 0 && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-1">
-                  <p className="text-xs font-semibold text-amber-800">
-                    Conflicts ({conflicts.length})
-                  </p>
-                  <ul className="list-disc list-inside text-xs text-amber-700 space-y-1 max-h-28 overflow-y-auto">
-                    {conflicts.map((c, idx) => (
-                      <li key={c.asanaUserGid || idx}>
-                        {c.email || c.name}:{" "}
-                        {c.reason ||
-                          c.message ||
-                          "Linked to a different Asana user"}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {missingEmail.length > 0 && (
-                <p className="text-[11px] text-slate-500">
-                  {missingEmail.length} Asana user(s) have no email address and
-                  will be skipped.
-                </p>
-              )}
-
-              {inactiveUsers.length > 0 && (
-                <p className="text-[11px] text-slate-500">
-                  {inactiveUsers.length} inactive employee(s) in 9Xero People
-                  will be skipped (only active employees are synced).
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Sync Result */}
-          {asanaSyncResult && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 flex items-start gap-2.5 text-xs text-emerald-800">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">Synchronization Complete</p>
-                <p className="mt-0.5">
-                  {`Created ${asanaSyncResult.created ?? 0}, updated ${asanaSyncResult.updated ?? 0}, unlinked ${asanaSyncResult.unlinked ?? 0}. Errors: ${asanaSyncResult.errors?.length ?? 0}.`}
-                  {asanaSyncResult.skipped > 0
-                    ? ` (${asanaSyncResult.skipped} skipped)`
-                    : ""}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Footer Actions */}
-          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={asanaLoading}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
-            >
-              Close
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setConfirmMode("sync")}
-              disabled={!canSyncExisting}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
-            >
-              <RefreshCw className="h-4 w-4" />
-              Sync Workspace
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setConfirmMode("import_sync")}
-              disabled={!canAddAndSync}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
-            >
-              <UserPlus className="h-4 w-4" />
-              Add &amp; Sync All
-            </button>
-          </div>
-        </div>
-      </Modal>
-
-      <ConfirmDialog
-        isOpen={Boolean(confirmMode)}
-        onClose={() => setConfirmMode(null)}
-        onConfirm={handleConfirmAction}
-        title={
-          confirmMode === "import_sync"
-            ? "Confirm Add & Sync All"
-            : "Confirm Asana Synchronization"
-        }
-        message={
-          confirmMode === "import_sync"
-                ? `Add ${unmatched.length} active employee(s), update ${matched.length} existing employee(s), and unlink ${asanaPreview?.unlinked ?? 0} departed members?`
-            : `Create or update active workspace members and unlink ${asanaPreview?.unlinked ?? 0} departed members?`
-        }
-        confirmLabel={
-          confirmMode === "import_sync" ? "Add & Sync All" : "Confirm Sync"
-        }
-        variant="primary"
-        loading={asanaLoading}
-      />
-    </>
-  );
-};
-
-export default AsanaSyncPanel;
+export default function AsanaSyncPanel({ isOpen, onClose, onSyncSuccess, initialEmployeeId }) {
+  return <Modal isOpen={isOpen} onClose={onClose} size="xl" title="Review Asana accounts">{isOpen && <ReviewPanel onSyncSuccess={onSyncSuccess} initialEmployeeId={initialEmployeeId}/>}</Modal>;
+}

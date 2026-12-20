@@ -1,3 +1,4 @@
+import Disclosure from '../../../shared/components/Disclosure';
 import { PageHeader, Button } from "../../../shared/components/DesignSystem";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -73,7 +74,7 @@ const GoalApprovalsPage = () => {
       <PageHeader eyebrow="Performance / Review queue" title="Goal approvals" description="Review each employee's goals, weighting and feedback before approving." actions={<><Button onClick={()=>updatePlansFilters({status:"pending"})}>Awaiting review</Button><Link className="ui-button" to="/goals/library">Goal library</Link></>}/>
 
       {/* Filters */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+      <Disclosure desktopOpen title="Plan filters" className="min-w-0"><div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
         <select
           value={filters.type}
           onChange={(e) => updatePlansFilters({ type: e.target.value })}
@@ -115,7 +116,7 @@ const GoalApprovalsPage = () => {
             Reset
           </button>
         )}
-      </div>
+      </div></Disclosure>
 
       {loading && !plans.length ? (
         <div className="bg-white border border-slate-200 rounded-xl p-8">
@@ -142,7 +143,7 @@ const GoalApprovalsPage = () => {
           </p>
         </div>
       ) : (
-        <div className="ui-panel overflow-x-auto"><table className="w-full text-left"><thead className="bg-slate-50 text-slate-500"><tr>{['Employee','Period','Plan','Status','Submitted',''].map((label,i)=><th key={i} className="px-4 py-3">{label}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{plans.map(plan=><tr key={plan.id||plan._id}><td className="px-4 py-3"><div className="flex items-center gap-3"><EmployeeAvatar name={plan.employee?.name}/><div><span className="block font-medium">{plan.employee?.name||'Employee'}</span><span className="text-xs text-slate-500">{plan.employee?.department||plan.employee?.email}</span></div></div></td><td className="whitespace-nowrap px-4 py-3">{plan.period}</td><td className="px-4 py-3 capitalize">{plan.type}</td><td className="px-4 py-3 capitalize">{plan.status==='pending'?'Awaiting review':plan.status}</td><td className="whitespace-nowrap px-4 py-3 text-slate-500">{plan.createdAt?new Date(plan.createdAt).toLocaleDateString():'Unavailable'}</td><td className="px-4 py-3">{plan.status==='pending'?<button className="ui-button ui-button-primary" onClick={()=>handleOpenReview(plan)}>Review plan</button>:<Link className="text-sm underline" to={'/goals/plans/'+(plan.id||plan._id)}>View plan</Link>}</td></tr>)}</tbody></table></div>
+        <div className="ui-panel overflow-x-auto"><table role="table" className="responsive-records w-full text-left"><thead role="rowgroup" className="bg-slate-50 text-slate-500"><tr role="row">{['Employee','Period','Plan','Status','Submitted',''].map((label,i)=><th role="columnheader" key={i} className="px-4 py-3">{label}</th>)}</tr></thead><tbody role="rowgroup" className="divide-y divide-slate-100">{plans.map(plan=><tr role="row" key={plan.id||plan._id}><td role="cell" className="record-main px-4 py-3"><div className="flex items-center gap-3"><EmployeeAvatar name={plan.employee?.name}/><div><span className="block font-medium">{plan.employee?.name||'Employee'}</span><span className="text-xs text-slate-500">{plan.employee?.department||plan.employee?.email}</span></div></div></td><td role="cell" data-label="Period" className="whitespace-nowrap px-4 py-3">{plan.period}</td><td role="cell" data-label="Plan" className="px-4 py-3 capitalize">{plan.type}</td><td role="cell" data-label="Status" className="px-4 py-3 capitalize">{plan.status==='pending'?'Awaiting review':plan.status}</td><td role="cell" data-label="Submitted" className="whitespace-nowrap px-4 py-3 text-slate-500">{plan.createdAt?new Date(plan.createdAt).toLocaleDateString():'Unavailable'}</td><td role="cell" className="record-full px-4 py-3">{plan.status==='pending'?<button className="ui-button ui-button-primary" onClick={()=>handleOpenReview(plan)}>Review plan</button>:<Link className="text-sm underline" to={'/goals/plans/'+(plan.id||plan._id)}>View plan</Link>}</td></tr>)}</tbody></table></div>
       )}
 
       <Pagination

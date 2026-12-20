@@ -33,7 +33,7 @@ const ConfirmDialog = ({
           <p className="text-sm text-slate-600 leading-relaxed">{message}</p>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 sm:gap-3">
           <button
             type="button"
             onClick={onClose}

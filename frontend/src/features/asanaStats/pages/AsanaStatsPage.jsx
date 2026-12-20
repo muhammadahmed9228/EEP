@@ -153,7 +153,7 @@ const AsanaStatsPage = () => {
             Task Performance
           </h1>
 
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
             {canSelectEmployee
               ? "Choose an employee and month, then review tasks that need attention."
               : "Review your deadlines and open tasks in Asana to update them."}
@@ -185,7 +185,7 @@ const AsanaStatsPage = () => {
         <div
           role="group"
           aria-label="Asana statistics views"
-          className="flex gap-2 border-b border-slate-200"
+          className="workspace-tabs"
         >
           <button
             type="button"
@@ -251,7 +251,7 @@ const AsanaStatsPage = () => {
             </div>
 
             {canSelectEmployee && (
-              <div className="min-w-[240px] max-w-sm flex-1">
+              <div className="min-w-0 sm:min-w-[240px] max-w-sm flex-1">
                 <label
                   htmlFor="asana-stats-employee"
                   className="mb-1 block text-xs font-medium text-slate-700"

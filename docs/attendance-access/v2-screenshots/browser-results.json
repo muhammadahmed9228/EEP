@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "HR explicitly reviews and confirms a canonical Gmail approval",
+    "Mobile admin page has no document overflow",
+    "HR sees pending verification and cannot advance replacement",
+    "Rate limited resend displays a cooldown without blocking verification",
+    "Employee verifies their own reserved mailbox with the fixture API",
+    "CEO can review replacement after fresh verification"
+  ],
+  "exceptions": [],
+  "synthetic": true
+}

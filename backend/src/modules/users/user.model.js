@@ -87,6 +87,17 @@ const userSchema = new mongoose.Schema(
     },
 
     attendanceIdentityEmail: { type: String, default: null, trim: true, lowercase: true },
+    attendanceEmployeeId: { type: String },
+    companyEmail: { type: String, trim: true, lowercase: true },
+    personalEmail: { type: String, trim: true, lowercase: true },
+    asanaEmail: { type: String, trim: true, lowercase: true },
+    pendingLoginEmail: { type: String, trim: true, lowercase: true },
+    pendingLoginExpiresAt: Date,
+    loginEmailVerifiedAt: Date,
+    identityRevision: { type: Number, default: 0 },
+    identityManaged: { type: Boolean, default: false },
+    eepAccessApproved: { type: Boolean, default: true },
+    attendanceIdentityReviewedAt: Date,
     attendanceIdentityReviewRequired: { type: Boolean, default: false },
     attendanceAccessRevision: { type: Number, default: 0 },
 

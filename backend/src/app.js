@@ -120,6 +120,7 @@ app.use("/api/v1/asana-stats", asanaStatsRoutes);
 app.use("/api/v1/wes", wesRoutes);
 app.use("/api/v1/attendance", attendanceRoutes);
 app.use("/api/v1/attendance-access", attendanceAccessRoutes);
+app.use('/api/v1/attendance-identity', require('./modules/attendanceAccess/attendance-identity.routes'));
 app.use("/api/v1/asana-oauth", asanaOAuthRoutes);
 
 

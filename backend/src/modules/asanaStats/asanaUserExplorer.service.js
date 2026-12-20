@@ -1,6 +1,7 @@
 
 const User = require("../users/user.model");
 const ApiError = require("../../utils/ApiError");
+const { enabled } = require('../employees/employee.identity');
 
 const {
   getWorkspaceUsers,
@@ -56,7 +57,7 @@ const getUsers = async ({ authoritative = false } = {}) => {
   );
 
   const users = asanaUsers
-    .filter((u) => !u.isGuest)
+    .filter((u) => !u.isGuest || (enabled() && links.has(String(u.gid))))
     .map((u) => {
       const linked = links.get(String(u.gid));
 
