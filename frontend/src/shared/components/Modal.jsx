@@ -13,6 +13,23 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', d
     if (!isOpen && node.open) node.close();
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen || !window.visualViewport) return;
+    const viewport = window.visualViewport;
+    const node = ref.current;
+    const sync = () => {
+      node.style.setProperty('--dialog-height', `${viewport.height}px`);
+      node.style.setProperty('--dialog-top', `${viewport.offsetTop}px`);
+    };
+    sync();
+    viewport.addEventListener('resize', sync);
+    viewport.addEventListener('scroll', sync);
+    return () => {
+      viewport.removeEventListener('resize', sync);
+      viewport.removeEventListener('scroll', sync);
+    };
+  }, [isOpen]);
+
   const dismissBackdrop = (event) => {
     if (event.target !== ref.current) return;
     const bounds = ref.current.getBoundingClientRect();
@@ -27,18 +44,22 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', d
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className={position + ' overflow-y-auto border border-slate-200 bg-white p-0 text-slate-900 shadow-xl'}
+      className={`${position} workspace-dialog ${drawer ? 'workspace-drawer' : ['lg','xl'].includes(size) ? 'workspace-dialog-large' : 'workspace-sheet'} overflow-y-auto overscroll-contain border border-slate-200 bg-white p-0 text-slate-900 shadow-xl`}
       onCancel={(event) => { event.preventDefault(); onClose(); }}
-      onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); onClose(); } }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        event.preventDefault();
+        onClose();
+      }}
       onClick={dismissBackdrop}
     >
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4">
-        <h2 id={titleId} className="text-base font-semibold">{title}</h2>
-        <button type="button" className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close dialog" onClick={onClose}>
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 py-3 sm:px-5 sm:py-4">
+        <h2 id={titleId} className="min-w-0 break-words text-base font-semibold">{title}</h2>
+        <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded text-slate-500 hover:bg-slate-100 sm:h-8 sm:w-8" aria-label="Close dialog" onClick={onClose}>
           <X className="h-4 w-4" />
         </button>
       </header>
-      {isOpen && <div className="p-5">{children}</div>}
+      {isOpen && <div className="workspace-dialog-body p-3 sm:p-5">{children}</div>}
     </dialog>
   );
 }

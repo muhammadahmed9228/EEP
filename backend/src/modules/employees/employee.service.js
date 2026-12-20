@@ -10,6 +10,7 @@ const escapeRegex = (value) =>
 const toEmployeeDTO = (user) => ({
   ...accessState(user),
   id: user._id.toString(),
+  identityRevision: user.identityRevision || 0,
   employeeId: user.employeeId || null,
   name: user.name,
   email: user.email,

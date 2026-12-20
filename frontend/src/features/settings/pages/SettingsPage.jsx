@@ -1,3 +1,4 @@
+import Disclosure from '../../../shared/components/Disclosure';
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -152,7 +153,7 @@ const SettingsPage = () => {
 
               {/* Connection Details */}
               {isConnected && isOAuth && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Disclosure desktopOpen title="Connection details" className="min-w-0"><div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {status.asanaUser && (
                     <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                       <span className="block text-[11px] font-medium text-slate-500 uppercase tracking-wide">
@@ -217,7 +218,7 @@ const SettingsPage = () => {
                       </span>
                     </div>
                   )}
-                </div>
+                </div></Disclosure>
               )}
 
               {/* Error */}

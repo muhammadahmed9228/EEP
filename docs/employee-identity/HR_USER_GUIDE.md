@@ -1,0 +1,7 @@
+# HR guide
+
+Open **People → People tools → Sync Asana**. Review the workspace counts and filter by status or search. Asana guests can be employees or external collaborators. Choose **Link or refresh existing employee**, **Create employee without access**, or **Exclude from sync**. Choose an employee explicitly if the match is ambiguous. A missing Asana email can still be linked by GID after you confirm the person outside the app. Select **Review** and then **Apply reviewed decisions**. Apply accepts up to 50 reviewed rows. Refresh an expired or changed preview before trying again.
+
+Open a person's profile and find **Linked accounts** to see separate EEP, Asana and Attendance identities. Use **Edit identity** to set contact addresses, review the existing Attendance address or stage a new EEP login. An existing Attendance address remains bound to that person. For a reviewed personal Attendance address, wait for the separate v2 rollout.
+
+A newly created Asana employee needs **Approve EEP access** before sign-in or password invitation. An externally linked account does not change the existing access decision. Share password invites through a trusted private channel. To replace a verified Google login, review the existing Attendance binding, stage the new address and have the employee sign in using that Google mailbox within 24 hours. Use **Identity history** to review prior People decisions.

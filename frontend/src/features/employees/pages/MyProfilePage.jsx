@@ -107,7 +107,7 @@ const MyProfilePage = () => {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             My Profile
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
             View your account details, Asana sync status, and schedule.
           </p>
         </div>
@@ -205,7 +205,7 @@ const MyProfilePage = () => {
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-2 border-t border-slate-100">
+          <div className="workspace-form-actions flex justify-end gap-3 pt-2 border-t border-slate-100">
             <button
               type="button"
               onClick={() => setPasswordOpen(false)}

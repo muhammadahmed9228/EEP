@@ -90,7 +90,7 @@ const WesPage = () => {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Work Efficiency Score (WES)
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
             {canSelectEmployee
               ? "Review provisional monthly efficiency scores across employees based on Asana timeliness and approved monthly goals."
               : "View your provisional monthly efficiency score and performance breakdown."}
@@ -130,7 +130,7 @@ const WesPage = () => {
         </div>
 
         {canSelectEmployee && (
-          <div className="min-w-[240px] flex-1 max-w-sm">
+          <div className="min-w-0 sm:min-w-[240px] flex-1 max-w-sm">
             <label
               htmlFor="wes-employee-select"
               className="block text-xs font-medium text-slate-700 mb-1"

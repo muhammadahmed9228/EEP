@@ -1,3 +1,4 @@
+import Disclosure from '../../../shared/components/Disclosure';
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
@@ -69,14 +70,14 @@ export default function DashboardPage() {
 
   return <div className="space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <div><h1 className="text-2xl font-bold text-slate-900">Dashboard</h1><p className="mt-1 text-sm text-slate-500">{manage?"Company operations and individual performance.":`Good to see you, ${user?.name?.split(" ")[0]}. Here is where you stand.`}</p></div>
-      <div className="flex items-center gap-3"><span className="text-xs text-slate-500">{lastRefreshedAt ? `Last checked ${new Date(lastRefreshedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : loading ? "Checking data…" : "Not refreshed"}</span><button type="button" disabled={loading} onClick={refreshDashboard} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />Refresh</button></div>
+      <div><h1 className="text-2xl font-bold text-slate-900">Dashboard</h1><p className="mt-1 hidden text-sm sm:block text-slate-500">{manage?"Company operations and individual performance.":`Good to see you, ${user?.name?.split(" ")[0]}. Here is where you stand.`}</p></div>
+      <div className="flex min-w-0 flex-wrap items-center gap-2"><span className="hidden text-xs sm:inline text-slate-500">{lastRefreshedAt ? `Last checked ${new Date(lastRefreshedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : loading ? "Checking data…" : "Not refreshed"}</span><button type="button" disabled={loading} onClick={refreshDashboard} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />Refresh</button></div>
     </header>
     <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
       <label className="text-xs text-slate-500">Month<input type="month" value={month} onChange={(e) => changeMonth(e.target.value)} className="mt-1 block rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900" /></label>
       {manage && <>
         <label className="text-xs text-slate-500">Find employee<input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, email or ID" className="mt-1 block rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900" /></label>
-        <label className="min-w-56 flex-1 text-xs text-slate-500">Viewing<select value={selectedEmployeeId || "me"} disabled={directoryLoading} onChange={(e) => selectEmployee(e.target.value, e.target.value === "me" ? user : directory.find((emp) => String(emp.id || emp._id) === e.target.value))} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"><option value="me">My overview ({user?.name})</option>{options.map((e) => <option key={e.id || e._id} value={e.id || e._id}>{e.name}{e.department ? ` · ${e.department}` : ""}</option>)}{selectedEmployeeId !== "me" && !options.some((e) => String(e.id || e._id) === selectedEmployeeId) && <option value={selectedEmployeeId}>{profile?.name || "Selected employee"}</option>}</select></label>
+        <label className="w-full min-w-0 flex-1 basis-full text-xs sm:basis-56 text-slate-500">Viewing<select value={selectedEmployeeId || "me"} disabled={directoryLoading} onChange={(e) => selectEmployee(e.target.value, e.target.value === "me" ? user : directory.find((emp) => String(emp.id || emp._id) === e.target.value))} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"><option value="me">My overview ({user?.name})</option>{options.map((e) => <option key={e.id || e._id} value={e.id || e._id}>{e.name}{e.department ? ` · ${e.department}` : ""}</option>)}{selectedEmployeeId !== "me" && !options.some((e) => String(e.id || e._id) === selectedEmployeeId) && <option value={selectedEmployeeId}>{profile?.name || "Selected employee"}</option>}</select></label>
       </>}
       {!self && <p className="w-full text-xs text-slate-500">Viewing {profile?.name || "selected employee"} · {month}</p>}
       {directoryError && <p role="alert" className="w-full text-xs text-amber-800">{directoryError}</p>}
@@ -96,15 +97,14 @@ export default function DashboardPage() {
     <nav aria-label="Dashboard shortcuts" className="flex flex-wrap gap-x-6 gap-y-3 rounded-xl border border-slate-200 bg-white p-4">
       <SmallLink to={goalTo}>{manage ? "Review goal plans" : "My goals"}</SmallLink><SmallLink to="/asana-stats" onClick={goAsana}>Asana tasks</SmallLink><SmallLink to="/attendance" onClick={goAttendance}>Attendance</SmallLink><SmallLink to="/wes" onClick={goWes}>WES details</SmallLink>{manage && <SmallLink to="/employees">Manage employees</SmallLink>}
     </nav>
-    <details className="rounded-xl border border-slate-200 bg-white p-4">
-      <summary className="cursor-pointer text-sm font-semibold text-slate-700">Monthly breakdown</summary>
+    <Disclosure title="Monthly breakdown" className="rounded-xl border border-slate-200 bg-white px-3 sm:px-4">
       <div className="mt-4 grid gap-5 md:grid-cols-2">
         <section><h3 className="text-sm font-medium">Approved goals</h3>{plan ? <ul className="mt-2 space-y-2">{plan.goals.map((g) => <li key={g.templateId} className="flex justify-between gap-3 text-xs text-slate-600"><span>{g.title}</span><span className="shrink-0">{g.progressPct}% · weight {g.weight}%</span></li>)}</ul> : <p className="mt-2 text-xs text-slate-500">{goals.error || "No approved monthly plan available."}</p>}</section>
         <section><h3 className="text-sm font-medium">Asana tasks</h3><p className="mt-2 text-xs text-slate-500">{taskSummary ? `${taskSummary.completed} completed · ${taskSummary.overdue} overdue · ${taskSummary.pending} pending · ${taskSummary.withoutDeadline} undated across all months` : asana.error || "No task summary available."}</p></section>
         <section><h3 className="text-sm font-medium">Attendance records</h3><p className="mt-2 text-xs text-slate-500">{attendanceSummary ? (manage ? `${attendanceSummary.checkedIn} checked in | ${attendanceSummary.checkedOut} checked out | ${attendanceSummary.noRecord} no record today` : `${attendanceSummary.lateDays} late | ${attendanceSummary.incompleteDays} incomplete | ${attendanceSummary.totalWorkingHours} hours. Today: ${formatTime(attendanceToday?.checkInTime)} / ${formatTime(attendanceToday?.checkOutTime)}`) : attendance.error || "No attendance summary available."}</p></section>
         <section><h3 className="text-sm font-medium">WES calculation</h3><p className="mt-2 text-xs text-slate-500">{score != null ? `Asana ${wes.data.asanaScore}% × 50% + goals ${wes.data.goalScore}% × 50% = ${score}%` : wes.error || wes.data?.reason || "Not available."}</p></section>
       </div>
-    </details>
+    </Disclosure>
     <p className="text-xs text-slate-500">Live monthly overview, not a finalized performance review. Asana includes only tasks visible to the company connection. Missing attendance records are not counted as absences. Detail pages may have their own month and employee filters.</p>
   </div>;
 }

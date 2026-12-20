@@ -56,8 +56,8 @@ const getWorkspaces = async () => {
   return response.data || [];
 };
 
-const getWorkspaceUsers = async (workspaceGid, { includeInactive = false } = {}) => {
-  const client = await getClient();
+const getWorkspaceUsers = async (workspaceGid, { includeInactive = false, httpClient } = {}) => {
+  const client = httpClient || await getClient();
   const users = [];
   const seenOffsets = new Set();
   let offset;
@@ -76,7 +76,10 @@ const getWorkspaceUsers = async (workspaceGid, { includeInactive = false } = {})
         }
       ), 'asana.memberships.page');
 
-      const memberships = data.data || [];
+      if (!Array.isArray(data?.data) || !Object.hasOwn(data, 'next_page') || (data.next_page !== null && (typeof data.next_page?.offset !== 'string' || !data.next_page.offset))) {
+        throw new ApiError(502, 'Incomplete Asana membership response');
+      }
+      const memberships = data.data;
 
       for (const m of memberships) {
         if (typeof m.is_active !== "boolean" || !m.user?.gid) {
@@ -90,14 +93,17 @@ const getWorkspaceUsers = async (workspaceGid, { includeInactive = false } = {})
           email: m.user.email || "",
           photo: m.user.photo || null,
           isActive: m.is_active,
-          isGuest: Boolean(m.is_guest),
-          isAdmin: Boolean(m.is_admin),
+          isGuest: typeof m.is_guest === 'boolean' ? m.is_guest : null,
+          isAdmin: typeof m.is_admin === 'boolean' ? m.is_admin : null,
         });
       }
 
       const next = data.next_page?.offset;
 
-      if (!next) return Array.from(new Map(users.map((u) => [u.gid, u])).values());
+      if (!next) {
+        if (new Set(users.map(user => user.gid)).size !== users.length) throw new ApiError(502, 'Duplicate Asana membership identifiers');
+        return users;
+      }
 
       if (seenOffsets.has(next)) {
         throw new ApiError(

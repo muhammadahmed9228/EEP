@@ -1,4 +1,5 @@
 import { GoogleLogin } from "@react-oauth/google";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -8,6 +9,17 @@ const GoogleLoginButton = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { loading } = useSelector((state) => state.auth);
+  const container = useRef(null);
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    const node = container.current;
+    const resize = () => setWidth(Math.min(320, Math.floor(node.clientWidth)));
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const handleSuccess = async (credentialResponse) => {
     const credential = credentialResponse?.credential;
@@ -32,17 +44,17 @@ const GoogleLoginButton = () => {
   };
 
   return (
-    <div className="flex flex-col items-center">
+    <div ref={container} className="flex w-full min-w-0 flex-col items-center">
       <div className={loading ? "pointer-events-none opacity-60" : ""}>
-        <GoogleLogin
+        {width > 0 && <GoogleLogin
           onSuccess={handleSuccess}
           onError={handleError}
           theme="outline"
           size="large"
           shape="rectangular"
           text="signin_with"
-          width="320"
-        />
+          width={String(width)}
+        />}
       </div>
     </div>
   );

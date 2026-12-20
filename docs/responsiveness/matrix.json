@@ -1,0 +1,1525 @@
+{
+  "widths": [
+    320,
+    360,
+    375,
+    390,
+    414,
+    768,
+    1024,
+    1440
+  ],
+  "cases": [
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/dashboard",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/employees",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/employees#attendance-v1",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/employees#attendance-v2",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/employees#audit",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/attendance",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/attendance#reports",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/attendance#results",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/goals/approvals",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/goals/library",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/asana-stats",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/wes",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/settings",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "employee",
+      "route": "/dashboard",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "employee",
+      "route": "/attendance",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "employee",
+      "route": "/goals/my",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "employee",
+      "route": "/goals/select",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "employee",
+      "route": "/profile/me",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "employee",
+      "route": "/goals/library",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "employee",
+      "route": "/asana-stats",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "employee",
+      "route": "/wes",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "employee",
+      "route": "/settings",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/dashboard",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/employees",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/employees#attendance-v1",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/employees#attendance-v2",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/employees#audit",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/attendance",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/attendance#reports",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/attendance#results",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/goals/approvals",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/goals/library",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/asana-stats",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/wes",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "admin",
+      "route": "/settings",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "employee",
+      "route": "/dashboard",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "employee",
+      "route": "/attendance",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "employee",
+      "route": "/goals/my",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "employee",
+      "route": "/goals/select",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "employee",
+      "route": "/profile/me",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "employee",
+      "route": "/goals/library",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "employee",
+      "route": "/asana-stats",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "employee",
+      "route": "/wes",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 360,
+      "role": "employee",
+      "route": "/settings",
+      "viewport": 360,
+      "page": 360,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/dashboard",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/employees",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/employees#attendance-v1",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/employees#attendance-v2",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/employees#audit",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/attendance",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/attendance#reports",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/attendance#results",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/goals/approvals",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/goals/library",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/asana-stats",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/wes",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "admin",
+      "route": "/settings",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "employee",
+      "route": "/dashboard",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "employee",
+      "route": "/attendance",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "employee",
+      "route": "/goals/my",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "employee",
+      "route": "/goals/select",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "employee",
+      "route": "/profile/me",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "employee",
+      "route": "/goals/library",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "employee",
+      "route": "/asana-stats",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "employee",
+      "route": "/wes",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 375,
+      "role": "employee",
+      "route": "/settings",
+      "viewport": 375,
+      "page": 375,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/dashboard",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/employees",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/employees#attendance-v1",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/employees#attendance-v2",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/employees#audit",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/attendance",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/attendance#reports",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/attendance#results",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/goals/approvals",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/goals/library",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/asana-stats",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/wes",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "route": "/settings",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "employee",
+      "route": "/dashboard",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "employee",
+      "route": "/attendance",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "employee",
+      "route": "/goals/my",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "employee",
+      "route": "/goals/select",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "employee",
+      "route": "/profile/me",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "employee",
+      "route": "/goals/library",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "employee",
+      "route": "/asana-stats",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "employee",
+      "route": "/wes",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 390,
+      "role": "employee",
+      "route": "/settings",
+      "viewport": 390,
+      "page": 390,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/dashboard",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/employees",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/employees#attendance-v1",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/employees#attendance-v2",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/employees#audit",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/attendance",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/attendance#reports",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/attendance#results",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/goals/approvals",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/employees/000000000000000000000001",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/goals/library",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/asana-stats",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/wes",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "superadmin",
+      "route": "/settings",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "employee",
+      "route": "/dashboard",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "employee",
+      "route": "/attendance",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "employee",
+      "route": "/goals/my",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "employee",
+      "route": "/goals/select",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "employee",
+      "route": "/profile/me",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "employee",
+      "route": "/goals/library",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "employee",
+      "route": "/asana-stats",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "employee",
+      "route": "/wes",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 414,
+      "role": "employee",
+      "route": "/settings",
+      "viewport": 414,
+      "page": 414,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/dashboard",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/employees",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/employees#attendance-v1",
+      "viewport": 768,
+      "page": 768,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/employees#attendance-v2",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/employees#audit",
+      "viewport": 768,
+      "page": 768,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/attendance",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/attendance#reports",
+      "viewport": 768,
+      "page": 768,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/attendance#results",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/goals/approvals",
+      "viewport": 768,
+      "page": 768,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "viewport": 768,
+      "page": 768,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/goals/library",
+      "viewport": 768,
+      "page": 768,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/asana-stats",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/wes",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "admin",
+      "route": "/settings",
+      "viewport": 768,
+      "page": 768,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "employee",
+      "route": "/dashboard",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "employee",
+      "route": "/attendance",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "employee",
+      "route": "/goals/my",
+      "viewport": 768,
+      "page": 768,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "employee",
+      "route": "/goals/select",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "employee",
+      "route": "/profile/me",
+      "viewport": 768,
+      "page": 768,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "employee",
+      "route": "/goals/library",
+      "viewport": 768,
+      "page": 768,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "employee",
+      "route": "/asana-stats",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "employee",
+      "route": "/wes",
+      "viewport": 753,
+      "page": 753,
+      "clipped": []
+    },
+    {
+      "width": 768,
+      "role": "employee",
+      "route": "/settings",
+      "viewport": 768,
+      "page": 768,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/dashboard",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/employees",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/employees#attendance-v1",
+      "viewport": 1024,
+      "page": 1024,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/employees#attendance-v2",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/employees#audit",
+      "viewport": 1024,
+      "page": 1024,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/attendance",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/attendance#reports",
+      "viewport": 1024,
+      "page": 1024,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/attendance#results",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/goals/approvals",
+      "viewport": 1024,
+      "page": 1024,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/employees/000000000000000000000001",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/goals/library",
+      "viewport": 1024,
+      "page": 1024,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/asana-stats",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/wes",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "superadmin",
+      "route": "/settings",
+      "viewport": 1024,
+      "page": 1024,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "employee",
+      "route": "/dashboard",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "employee",
+      "route": "/attendance",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "employee",
+      "route": "/goals/my",
+      "viewport": 1024,
+      "page": 1024,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "employee",
+      "route": "/goals/select",
+      "viewport": 1024,
+      "page": 1024,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "employee",
+      "route": "/profile/me",
+      "viewport": 1024,
+      "page": 1024,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "employee",
+      "route": "/goals/library",
+      "viewport": 1024,
+      "page": 1024,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "employee",
+      "route": "/asana-stats",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "employee",
+      "route": "/wes",
+      "viewport": 1009,
+      "page": 1009,
+      "clipped": []
+    },
+    {
+      "width": 1024,
+      "role": "employee",
+      "route": "/settings",
+      "viewport": 1024,
+      "page": 1024,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/dashboard",
+      "viewport": 1425,
+      "page": 1425,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/employees",
+      "viewport": 1425,
+      "page": 1425,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/employees#attendance-v1",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/employees#attendance-v2",
+      "viewport": 1425,
+      "page": 1425,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/employees#audit",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/attendance",
+      "viewport": 1425,
+      "page": 1425,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/attendance#reports",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/attendance#results",
+      "viewport": 1425,
+      "page": 1425,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/goals/approvals",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/employees/000000000000000000000001",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/goals/library",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/asana-stats",
+      "viewport": 1425,
+      "page": 1425,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/wes",
+      "viewport": 1425,
+      "page": 1425,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "admin",
+      "route": "/settings",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "employee",
+      "route": "/dashboard",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "employee",
+      "route": "/attendance",
+      "viewport": 1425,
+      "page": 1425,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "employee",
+      "route": "/goals/my",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "employee",
+      "route": "/goals/select",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "employee",
+      "route": "/profile/me",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "employee",
+      "route": "/goals/library",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "employee",
+      "route": "/asana-stats",
+      "viewport": 1425,
+      "page": 1425,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "employee",
+      "route": "/wes",
+      "viewport": 1425,
+      "page": 1425,
+      "clipped": []
+    },
+    {
+      "width": 1440,
+      "role": "employee",
+      "route": "/settings",
+      "viewport": 1440,
+      "page": 1440,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/goals/library#loading",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/goals/library#error",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "admin",
+      "route": "/goals/library#empty",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    },
+    {
+      "width": 320,
+      "role": "signed-out",
+      "route": "/login",
+      "viewport": 320,
+      "page": 320,
+      "clipped": []
+    }
+  ],
+  "interactions": [
+    "Mobile drawer opens by touch and returns to the page on Escape",
+    "Action menu fits a resized viewport and dismisses on outside touch",
+    "Row menu supports keyboard movement and restores focus to its trigger",
+    "Mobile form fits a keyboard-height viewport and its submit control is reachable"
+  ],
+  "issues": []
+}

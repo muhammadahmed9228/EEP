@@ -143,32 +143,31 @@ const EmployeesPage = () => {
   return (
     <div className="space-y-6">
       {/* Header & Top Actions */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             People
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
             Add people, set up access, and keep employee records up to date.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button type="button" onClick={refreshData} disabled={loading} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">Refresh</button>
-          <ActionMenu label="People tools" items={[{label:"Import CSV",onClick:()=>setCsvModalOpen(true)},{label:"Sync Asana",onClick:()=>setAsanaModalOpen(true)}]}/>
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-11 px-4 py-2 text-sm font-medium text-white sm:min-h-0 bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <UserPlus className="h-4 w-4" />
             Add Employee
           </button>
+          <ActionMenu label="People tools" items={[{label:"Refresh directory",disabled:loading,onClick:refreshData},{label:"Import CSV",onClick:()=>setCsvModalOpen(true)},{label:"Sync Asana",onClick:()=>setAsanaModalOpen(true)}]}/>
         </div>
       </div>
 
       {/* View Switcher: Directory vs Audit History */}
-      <div className="border-b border-slate-200 flex items-center gap-6">
+      <div className="workspace-tabs" role="group" aria-label="People sections">
         <button
           type="button"
           onClick={() => setActiveTab("directory")}

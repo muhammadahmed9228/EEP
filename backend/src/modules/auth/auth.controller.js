@@ -83,7 +83,8 @@ const changePassword = async (req, res) => {
   const user = await authService.changePassword(
     req.user._id,
     req.body?.currentPassword,
-    req.body?.newPassword
+    req.body?.newPassword,
+    req.user.sessionVersion
   );
 
   const token = signAccessToken(user);

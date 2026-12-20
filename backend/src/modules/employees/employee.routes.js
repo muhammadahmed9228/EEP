@@ -19,11 +19,24 @@ const managementRoutes = require(
 );
 
 const router = express.Router();
+const identity = require('./employee.identity.service');
 
 // All employee endpoints require authentication
 router.use(verifyAuth);
 
 router.use("/manage", managementRoutes);
+router.get('/:id/identity', authorize('admin', 'superadmin'), asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ success: true, data: await identity.getIdentity(req.params.id, req.user) });
+}));
+router.get('/:id/identity/attendance', authorize('admin', 'superadmin'), asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ success: true, data: await identity.getAttendanceAccess(req.params.id, req.user) });
+}));
+router.patch('/:id/identity', authorize('admin', 'superadmin'), asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ success: true, data: await identity.updateIdentity(req.params.id, req.user, req.body) });
+}));
 
 // Employee's own profile
 router.get(

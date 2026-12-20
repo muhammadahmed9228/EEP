@@ -4,6 +4,8 @@ const ApiError = require("../../utils/ApiError");
 const User = require("../users/user.model");
 const userService = require("../users/user.service");
 const crypto = require("crypto");
+const { approved, authoritativeGoogle } = require('../employees/employee.identity');
+const { confirmGoogleReplacement } = require('../employees/employee.identity.service');
 const {
   hashPassword,
   verifyPassword,
@@ -12,7 +14,7 @@ const {
 
 const loginWithDevEmail = async (email, secret) => {
   if (
-    process.env.NODE_ENV === "production" ||
+    process.env.NODE_ENV !== "development" ||
     process.env.DEV_TEST_LOGIN_ENABLED !== "true" ||
     !process.env.DEV_TEST_LOGIN_SECRET
   ) {
@@ -46,7 +48,7 @@ const loginWithDevEmail = async (email, secret) => {
     throw new ApiError(403, "Test user is not provisioned");
   }
 
-  if (user.status !== "active") {
+  if (!approved(user)) {
     throw new ApiError(403, "Test user is inactive");
   }
 
@@ -93,13 +95,15 @@ const loginWithGoogle = async (credential) => {
   const user = await userService.findByEmail(email);
 
   if (!user) {
+    const replacement = await confirmGoogleReplacement(email, payload);
+    if (replacement) return replacement;
     throw new ApiError(
       403,
       "Your account is not authorized to access this portal"
     );
   }
 
-  if (user.status !== "active") {
+  if (!approved(user)) {
     throw new ApiError(403, "Your account is inactive");
   }
 
@@ -110,19 +114,19 @@ const loginWithGoogle = async (credential) => {
     );
   }
 
-  // Bind verified Google identity on first sign-in.
-  if (!user.googleSub) {
-    user.googleSub = payload.sub;
+  if (!user.googleSub && !authoritativeGoogle(payload, email)) {
+    throw new ApiError(403, 'Use your EEP password or request an invitation from HR');
   }
-
-  if (payload.picture) {
-    user.picture = payload.picture;
-  }
-
-  user.lastLoginAt = new Date();
 
   try {
-    await user.save();
+    const sessionUser = await User.findOneAndUpdate({ _id: user._id, email, status: 'active', eepAccessApproved: { $ne: false },
+      $or: [{ googleSub: null }, { googleSub: payload.sub }],
+    }, { $set: { googleSub: payload.sub, lastLoginAt: new Date(),
+      ...(authoritativeGoogle(payload, email) ? { loginEmailVerifiedAt: user.loginEmailVerifiedAt || new Date() } : {}),
+      ...(payload.picture ? { picture: payload.picture } : {}),
+    } }, { new: true }).select('+sessionVersion');
+    if (!sessionUser) throw new ApiError(409, 'Login identity changed. Sign in again.');
+    return sessionUser;
   } catch (error) {
     if (error.code === 11000) {
       throw new ApiError(
@@ -133,13 +137,6 @@ const loginWithGoogle = async (credential) => {
     throw error;
   }
 
-  // sessionVersion is select:false in the schema.
-  // Reload it explicitly for session creation.
-  const sessionUser = await user.constructor
-    .findById(user._id)
-    .select("+sessionVersion");
-
-  return sessionUser;
 };
 
 const validatePasswordStrength = (password) => {
@@ -172,7 +169,7 @@ const loginWithPassword = async (email, password) => {
     throw new ApiError(401, "Invalid email or password");
   }
 
-  if (user.status !== "active") {
+  if (!approved(user)) {
     throw new ApiError(403, "Your account is inactive");
   }
 
@@ -215,25 +212,24 @@ const setPasswordWithToken = async (rawToken, password) => {
     );
   }
 
-  if (user.status !== "active") {
+  if (!approved(user)) {
     throw new ApiError(403, "Your account is inactive");
   }
 
-  user.passwordHash = await hashPassword(password);
-  user.inviteTokenHash = null;
-  user.inviteTokenExpiresAt = null;
-  user.sessionVersion += 1;
-  user.lastLoginAt = new Date();
-
-  await user.save();
-
-  return user;
+  const updated = await User.findOneAndUpdate({ _id: user._id, email: user.email, status: 'active', eepAccessApproved: { $ne: false },
+    inviteTokenHash: tokenHash, inviteTokenExpiresAt: { $gt: new Date() },
+  }, { $set: { passwordHash: await hashPassword(password), lastLoginAt: new Date() },
+    $unset: { inviteTokenHash: '', inviteTokenExpiresAt: '' }, $inc: { sessionVersion: 1 },
+  }, { new: true }).select('+sessionVersion');
+  if (!updated) throw new ApiError(409, 'Invitation changed. Request a new link.');
+  return updated;
 };
 
 const changePassword = async (
   actorId,
   currentPassword,
-  newPassword
+  newPassword,
+  expectedSessionVersion
 ) => {
   validatePasswordStrength(newPassword);
 
@@ -241,7 +237,7 @@ const changePassword = async (
     "+passwordHash +sessionVersion"
   );
 
-  if (!user || user.status !== "active") {
+  if (!approved(user) || user.sessionVersion !== expectedSessionVersion) {
     throw new ApiError(401, "Account unavailable");
   }
 
@@ -259,11 +255,12 @@ const changePassword = async (
     }
   }
 
-  user.passwordHash = await hashPassword(newPassword);
-  user.sessionVersion += 1;
-  await user.save();
-
-  return user;
+  const updated = await User.findOneAndUpdate({ _id: actorId, email: user.email, status: 'active', eepAccessApproved: { $ne: false },
+    passwordHash: user.passwordHash || null,
+    sessionVersion: user.sessionVersion === 0 ? { $in: [0, null] } : user.sessionVersion,
+  }, { $set: { passwordHash: await hashPassword(newPassword) }, $inc: { sessionVersion: 1 } }, { new: true }).select('+sessionVersion');
+  if (!updated) throw new ApiError(409, 'Credentials changed. Sign in again.');
+  return updated;
 };
 
 module.exports = {

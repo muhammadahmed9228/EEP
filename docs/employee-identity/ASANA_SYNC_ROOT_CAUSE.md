@@ -1,0 +1,11 @@
+# Missing Asana users
+
+The authorized read-only diagnostic used the portal's unexpired OAuth credential. It found 89 active memberships, including 48 guests. All 89 supplied an email and guest classification. EEP had 42 employee records with active matching GIDs, including one linked guest. No linked GID was unavailable in the sampled workspace. The optional domain filter was unset. No account identifiers, email addresses or tokens were logged.
+
+The old People modal opened with guest inclusion off. The sync service removed every API-classified guest in that mode, so default preview hid all 48 visible guests, including the already-linked guest. The other 47 visible guests were not linked in EEP. That count includes any external collaborators and does not establish their employment. The optional `ASANA_SYNC_EMAIL_DOMAIN` filter could hide personal addresses even when guest inclusion was on, but it was not a cause in the sampled configuration. Missing email could block the old apply path, but the sampled responses contained emails. Task Performance's workspace explorer also filtered guests separately.
+
+The revised People preview includes all visible memberships and identifies guests from `is_guest`. Missing or unknown optional fields are represented explicitly. Inactive and missing previously linked memberships are advisory. Apply rechecks active membership and the reviewed email/classification in a complete upstream snapshot before a bounded transaction. It processes only the selections an HR/CEO reviewer confirms. Persistent exclusions are scoped to workspace and Asana GID.
+
+Asana returns memberships visible to the configured credential; workspace data can differ from organization administration views. The diagnostic proves visibility for its sampled credential, not completeness across tenants, invitation states, or the organization. [Asana workspace memberships](https://developers.asana.com/reference/workspace-memberships) · [List workspace memberships](https://developers.asana.com/go/reference/getworkspacemembershipsforworkspace)
+
+Repeat with `node backend/scripts/asana-identity-diagnostic.cjs`. The script uses database reads and Asana GETs, disables automatic index creation, and skips token refresh.

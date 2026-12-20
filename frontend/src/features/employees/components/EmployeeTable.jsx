@@ -19,18 +19,18 @@ export default function EmployeeTable({ employees, loading, error, currentUserRo
 
   return <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] table-fixed text-left text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-          <tr>
-            <th className="w-[32%] px-4 py-3">Employee</th>
-            <th className="w-[9%] px-2 py-3">Role</th>
-            <th className="w-[15%] px-2 py-3">Login</th>
-            <th className="w-[11%] px-2 py-3">Asana</th>
-            <th className="w-[11%] px-2 py-3">Status</th>
-            <th className="w-[22%] px-3 py-3 text-right">Actions</th>
+      <table role="table" className="responsive-records w-full min-w-[640px] table-fixed text-left text-sm">
+        <thead role="rowgroup" className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+          <tr role="row">
+            <th role="columnheader" className="w-[32%] px-4 py-3">Employee</th>
+            <th role="columnheader" className="w-[9%] px-2 py-3">Role</th>
+            <th role="columnheader" className="w-[15%] px-2 py-3">Login</th>
+            <th role="columnheader" className="w-[11%] px-2 py-3">Asana</th>
+            <th role="columnheader" className="w-[11%] px-2 py-3">Status</th>
+            <th role="columnheader" className="w-[22%] px-3 py-3 text-right">Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody role="rowgroup" className="divide-y divide-slate-100">
           {employees.map((emp) => {
             const id = emp.id || emp._id;
             const self = String(id) === String(currentUserId);
@@ -44,8 +44,8 @@ export default function EmployeeTable({ employees, loading, error, currentUserRo
             const setupLabel = !active ? "Disabled" : ready ? "Ready" : emp.inviteStatus === "pending" ? "Invited" : emp.inviteStatus === "expired" ? "Invite expired" : "Not set up";
             const open = expandedId === id;
             return <Fragment key={id}>
-              <tr className={`transition-colors hover:bg-slate-50/70 ${open ? "bg-slate-50/70" : ""}`}>
-                <td className="px-4 py-3">
+              <tr role="row" className={`transition-colors hover:bg-slate-50/70 ${open ? "bg-slate-50/70" : ""}`}>
+                <td role="cell" className="record-main px-4 py-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <EmployeeAvatar name={emp.name} src={emp.picture}/>
                     <div className="min-w-0">
@@ -54,18 +54,18 @@ export default function EmployeeTable({ employees, loading, error, currentUserRo
                     </div>
                   </div>
                 </td>
-                <td className="px-2 py-3 text-xs text-slate-600">{roleName(emp.role)}</td>
-                <td className="px-2 py-3"><Badge tone={!active ? "neutral" : ready ? "green" : "amber"}>{setupLabel}</Badge></td>
-                <td className="px-2 py-3"><Badge tone={linked ? "green" : "neutral"}>{linked ? "Linked" : "Unlinked"}</Badge></td>
-                <td className="px-2 py-3"><Badge tone={active ? "green" : "red"}>{active ? "Active" : "Inactive"}</Badge></td>
-                <td className="px-3 py-3 text-right">
+                <td role="cell" data-label="Role" className="px-2 py-3 text-xs text-slate-600">{roleName(emp.role)}</td>
+                <td role="cell" data-label="Login" className="px-2 py-3"><Badge tone={!active ? "neutral" : ready ? "green" : "amber"}>{setupLabel}</Badge></td>
+                <td role="cell" data-label="Asana" className="px-2 py-3"><Badge tone={linked ? "green" : "neutral"}>{linked ? "Linked" : "Unlinked"}</Badge></td>
+                <td role="cell" data-label="Status" className="px-2 py-3"><Badge tone={active ? "green" : "red"}>{active ? "Active" : "Inactive"}</Badge></td>
+                <td role="cell" className="record-menu px-3 py-3 text-right">
                   <ActionMenu label={'Actions for '+emp.name} items={[
  manageable&&active&&onGenerateInvite&&{label:ready?'Reset password':'Invite employee',disabled:inviteBusy,onClick:()=>onGenerateInvite(emp)},
  editable&&{label:'Edit employee',onClick:()=>onEdit(emp)},toggleable&&{label:active?'Deactivate':'Activate',danger:active,onClick:()=>onToggleStatus(emp)},
  {label:open?'Hide details':'View details',onClick:()=>setExpandedId(open?null:id)}]}/>
                 </td>
               </tr>
-              {open && <tr id={`employee-details-${id}`}><td colSpan={6} className="bg-slate-50/70 px-5 py-4">
+              {open && <tr role="row" id={`employee-details-${id}`}><td role="cell" colSpan={6} className="bg-slate-50/70 px-5 py-4">
                 <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-xs lg:grid-cols-4">
                   {[
                     ["Department / title", [emp.department, emp.designation].filter(Boolean).join(" Â· ") || "Not provided"],

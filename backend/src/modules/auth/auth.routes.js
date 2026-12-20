@@ -16,8 +16,9 @@ router.post(
   authController.changePassword
 );
 
-// Explicitly disabled by the service in production. This is only for local testing.
-router.post("/dev-email", authController.devEmailLogin);
+if (process.env.NODE_ENV === "development" && process.env.DEV_TEST_LOGIN_ENABLED === "true") {
+  router.post("/dev-email", authController.devEmailLogin);
+}
 
 router.get(
   "/me",

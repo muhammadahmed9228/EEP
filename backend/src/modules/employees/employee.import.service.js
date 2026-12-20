@@ -214,6 +214,7 @@ const importEmployees = async (buffer, actor) => {
         const documents = result.ready.map(
           ({ data }) => ({
             ...data,
+            identityManaged: require('./employee.identity').enabled(),
             role: "employee",
             status: "active",
           })

@@ -10,6 +10,7 @@ const {
 } = require("./employee.management.validation");
 const attendanceAccess = require("../attendanceAccess/attendanceAccess.service");
 const { generateInviteToken } = require("../../utils/password");
+const { enabled } = require('./employee.identity');
 
 const toDTO = (user) => ({
   id: user._id.toString(),
@@ -119,6 +120,7 @@ const createEmployee = async (payload, actor) => {
         const [user] = await User.create(
           [{
             ...data,
+            identityManaged: enabled(),
             role: "employee",
             status: "active",
           }],
@@ -231,6 +233,8 @@ const updateStatus = async (id, status, actor) => {
         if (status === "inactive") {
           user.inviteTokenHash = null;
           user.inviteTokenExpiresAt = null;
+          user.pendingLoginEmail = undefined;
+          user.pendingLoginExpiresAt = undefined;
         }
 
         await user.save({ session });
@@ -275,6 +279,8 @@ const generateInviteLink = async (id, actor) => {
             "Cannot generate invite link for an inactive employee"
           );
         }
+
+        if (user.eepAccessApproved === false) throw new ApiError(409, 'Approve EEP access in Linked accounts before generating an invitation');
 
         const { rawToken, tokenHash } = generateInviteToken();
         const expiresAt = new Date(Date.now() + INVITE_TTL_MS);

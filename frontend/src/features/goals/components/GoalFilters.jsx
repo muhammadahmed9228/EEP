@@ -1,3 +1,4 @@
+import Disclosure from '../../../shared/components/Disclosure';
 import { useState, useEffect } from "react";
 import { Search, X } from "lucide-react";
 
@@ -28,14 +29,14 @@ const GoalFilters = ({
   );
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-      <div className="relative flex-1 max-w-md">
+    <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div className="relative min-w-0 flex-1 max-w-md">
         <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           type="text"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search goal title, KPI, or category..."
+          placeholder="Search goals"
           aria-label="Search goal templates"
           className="w-full pl-9 pr-8 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
         />
@@ -51,7 +52,7 @@ const GoalFilters = ({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <Disclosure desktopOpen title="Filters" className="min-w-0"><div className="flex flex-wrap items-center gap-3">
         <select
           value={filters.type}
           onChange={(e) => onFilterChange({ type: e.target.value })}
@@ -85,7 +86,7 @@ const GoalFilters = ({
             Reset
           </button>
         )}
-      </div>
+      </div></Disclosure>
     </div>
   );
 };

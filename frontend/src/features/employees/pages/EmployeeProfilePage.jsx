@@ -8,6 +8,7 @@ import Loader from "../../../shared/components/Loader";
 import Modal from "../../../shared/components/Modal";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import EmployeeDetails from "../components/EmployeeDetails";
+import EmployeeIdentity from '../components/EmployeeIdentity';
 import EmployeeForm from "../components/EmployeeForm";
 import InviteLinkModal from "../components/InviteLinkModal";
 import { generateEmployeeInviteLink } from "../services/employeeService";
@@ -177,6 +178,7 @@ const EmployeeProfilePage = () => {
         onGenerateInvite={handleGenerateInvite}
       />
 
+      {canEdit && <EmployeeIdentity key={selectedEmployee.id} employeeId={selectedEmployee.id}/>}
       <InviteLinkModal
         isOpen={Boolean(inviteData)}
         onClose={() => setInviteData(null)}

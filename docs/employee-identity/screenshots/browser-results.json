@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "HR sees separate login, Asana and Attendance accounts",
+    "Reviewed identity edit reaches fixture API once",
+    "Asana decision is previewed and explicitly applied",
+    "390px layout has no page overflow",
+    "Employee cannot open the People profile route"
+  ],
+  "exceptions": [],
+  "synthetic": true
+}

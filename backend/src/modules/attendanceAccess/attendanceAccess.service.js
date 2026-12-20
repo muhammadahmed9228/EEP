@@ -4,22 +4,21 @@ const Operation=require('./attendanceAccess.model');
 const client=require('../../integrations/attendance/attendance-management.client');
 const ApiError=require('../../utils/ApiError');
 const v=require('./attendanceAccess.validation');
-const company=email=>typeof email==='string'&&/^[^\s@]+@9xero\.com$/.test(email.trim().toLowerCase());
+const { company, attendanceIdentity, attendanceOwners } = require('../employees/employee.identity');
 const normalize=email=>String(email||'').trim().toLowerCase();
 const actorDTO=actor=>({userId:actor._id,name:actor.name,email:actor.email,role:actor.role});
 const openStates=['pending','uncertain'];
 const safeOperation=op=>({id:op._id,employee:String(op.employee),email:op.email,actor:op.actor,action:op.action,source:op.source,reason:op.reason,expectedVersion:op.expectedVersion,state:op.state,before:op.before,result:op.result,message:op.message,attempts:op.attempts,lastRetriedBy:op.lastRetriedBy,createdAt:op.createdAt,updatedAt:op.updatedAt});
 function classify(user,remote){
- const email=normalize(user.email);
- if(!company(email))return 'unlinked';
- if(user.attendanceIdentityConflict)return 'identity_review';
- if(user.attendanceIdentityReviewRequired || (user.attendanceIdentityEmail && user.attendanceIdentityEmail!==email))return 'identity_review';
+ if (user.attendanceIdentityConflict) return 'identity_review';
+ const identity = attendanceIdentity(user);
+ if (identity.status !== 'linked') return identity.status;
  if(!remote)return 'not_registered';
  return remote.status;
 }
 function allowed(user,remote,action){
  const status=classify(user,remote);
- if(['unlinked','identity_review'].includes(status))return false;
+ if(['unlinked','identity_review','pending_integration'].includes(status))return false;
  if(['approve','renew','activate'].includes(action)&&user.status!=='active')return false;
  if(action==='approve')return status==='not_registered'||(status==='pending_approval'&&remote?.active===true);
  if(action==='renew')return status==='revoked';
@@ -29,23 +28,30 @@ function allowed(user,remote,action){
  return false;
 }
 async function roster(){
+ if (require('../../integrations/attendance/attendance-v2.client').enabled()) return require('./attendance-v2.service').roster();
  client.config();
- const users=await User.find({}).select('name email employeeId department designation picture status role attendanceIdentityEmail attendanceIdentityReviewRequired').sort({name:1,_id:1}).limit(501).lean();
+ const users=await User.find({}).select('name email employeeId department designation picture status role attendanceIdentityEmail attendanceIdentityReviewRequired attendanceIdentityReviewedAt identityManaged').sort({name:1,_id:1}).limit(501).lean();
  if(users.length>500)throw new ApiError(503,'Attendance access directory exceeds the supported review limit');
- const emails=[...new Set(users.map(u=>normalize(u.email)).filter(company))];
- const counts=new Map();for(const u of users){const email=normalize(u.email);counts.set(email,(counts.get(email)||0)+1);}
+ const emails=[...new Set(users.map(u=>attendanceIdentity(u).email).filter(company))];
+ const counts=new Map();for(const u of users){const email=attendanceIdentity(u).email;counts.set(email,(counts.get(email)||0)+1);}
  const remote=await client.statuses(emails);
  const pending=await Operation.find({state:{$in:openStates}}).select('employee state action source').sort({createdAt:-1}).lean();
- const rows=users.map(u=>{const email=normalize(u.email),access=remote.get(email)||null,status=classify({...u,attendanceIdentityConflict:counts.get(email)>1},access);return {employee:{id:String(u._id),name:u.name,email:u.email,department:u.department||null,designation:u.designation||null,picture:u.picture||null,status:u.status,role:u.role},attendance:access,status,eligible:status!=='identity_review'&&allowed(u,access,'approve'),pending:pending.filter(p=>String(p.employee)===String(u._id)).map(p=>({id:p._id,state:p.state,action:p.action,source:p.source}))};});
+ const rows=users.map(u=>{const email=attendanceIdentity(u).email,access=attendanceIdentity(u).status==='linked'&&counts.get(email)===1?(remote.get(email)||null):null,status=classify({...u,attendanceIdentityConflict:counts.get(email)>1},access);return {employee:{id:String(u._id),name:u.name,email:u.email,department:u.department||null,designation:u.designation||null,picture:u.picture||null,status:u.status,role:u.role},attendance:access,status,eligible:status!=='identity_review'&&allowed(u,access,'approve'),pending:pending.filter(p=>String(p.employee)===String(u._id)).map(p=>({id:p._id,state:p.state,action:p.action,source:p.source}))};});
  return {rows,retrievedAt:new Date().toISOString()};
 }
 async function createManual(input,actor){
+ if (require('../../integrations/attendance/attendance-v2.client').enabled()) return require('./attendance-v2.service').create({ ...input, action: input.action === 'approve' ? 'authorize' : input.action }, actor);
  v.fields(input,['employeeId','action','expectedVersion','reason','requestId']);const employeeId=v.id(input.employeeId),action=v.action(input.action),version=v.version(input.expectedVersion),reason=v.reason(input.reason),requestId=v.operationId(input.requestId);
  const existing=await Operation.findById(requestId).lean();
  if(existing){if(String(existing.employee)!==employeeId||existing.action!==action||existing.reason!==reason||existing.expectedVersion!==version||String(existing.actor.userId)!==String(actor._id)||existing.source!=='manual')throw new ApiError(409,'Request ID is already associated with a different decision');return execute(requestId,actor);}
- client.config();const target=await User.findById(employeeId).lean();if(!target)throw new ApiError(404,'Employee not found');const email=normalize(target.email);if(!company(email))throw new ApiError(422,'Attendance identity is not linked');
+ client.config();const target=await User.findById(employeeId).lean();if(!target)throw new ApiError(404,'Employee not found');const email=attendanceIdentity(target).email;if(!company(email))throw new ApiError(422,'Attendance identity is not linked');
  const escaped=email.replace(/[.*+?^${}()|[\]\\]/g, c => String.fromCharCode(92)+c);
- const matches=await User.countDocuments({email:{$regex:'^'+escaped+'$',$options:'i'}});if(matches!==1)throw new ApiError(409,'Attendance identity is ambiguous; review employee accounts');
+ const pattern = { $regex: '^' + escaped + '$', $options: 'i' };
+ const matches = await User.countDocuments({ $or: [
+   { attendanceIdentityEmail: pattern },
+   { email: pattern, attendanceIdentityEmail: null, identityManaged: { $ne: true } },
+ ] });
+ if (matches !== 1) throw new ApiError(409, 'Attendance identity is ambiguous; review employee accounts');
  const statuses=await client.statuses([email]),remote=statuses.get(email)||null;
  if((remote?.accessVersion??0)!==version)throw new ApiError(409,'Attendance access changed; refresh and review the employee again');
  if(!allowed(target,remote,action))throw new ApiError(409,'This action is not available for the current employee and attendance status');
@@ -53,7 +59,7 @@ async function createManual(input,actor){
  if(action==='renew')payload.renewRevoked=true;
  if(!['approve','renew'].includes(action))payload.action=action;
  try{await mongoose.connection.transaction(async session=>{
-   const user=await User.findById(employeeId).session(session);if(!user||normalize(user.email)!==email||!allowed(user,remote,action))throw new ApiError(409,'Employee identity or eligibility changed; review again');
+   const user=await User.findById(employeeId).session(session);if(!user||attendanceIdentity(user).email!==email||!allowed(user,remote,action))throw new ApiError(409,'Employee identity or eligibility changed; review again');
    if(await Operation.exists({employee:user._id,state:{$in:openStates}}).session(session))throw new ApiError(409,'A prior attendance access operation must be resolved first');
    user.attendanceIdentityEmail=user.attendanceIdentityEmail||email;user.attendanceAccessRevision=(user.attendanceAccessRevision||0)+1;await user.save({session});
    await Operation.create([{_id:requestId,employee:user._id,email,actor:actorDTO(actor),action,source:'manual',reason,expectedVersion:version,before:remote,payload,state:'pending'}],{session});
@@ -62,6 +68,7 @@ async function createManual(input,actor){
 }
 async function execute(id,actor){
  v.operationId(id);let op=await Operation.findById(id);if(!op)throw new ApiError(404,'Operation not found');
+ if (op.contract === 2) return require('./attendance-v2.service').execute(id, actor);
  if(!openStates.includes(op.state))return safeOperation(op);
  op.lastRetriedBy=actorDTO(actor);
  if(op.source==='lifecycle'){
@@ -70,6 +77,10 @@ async function execute(id,actor){
    if(!op.payload){
      if(!company(op.email)){op.state='review';op.message='Attendance identity is not linked; review manually';await op.save();return safeOperation(op);}
      try{const statuses=await client.statuses([op.email]),remote=statuses.get(op.email)||null;
+       const owners = await User.find(attendanceOwners(op.email)).select('_id').limit(2).lean();
+       if (owners.length !== 1 || String(owners[0]._id) !== String(op.employee)) {
+         op.state = 'review'; op.message = 'Attendance ownership requires review'; await op.save(); return safeOperation(op);
+       }
        if(!remote||!remote.active){op.before=remote;op.result={outcome:remote?'already_inactive':'not_registered',employee:remote};op.state='completed';op.message=null;await op.save();return safeOperation(op);}
        const payload={email:op.email,action:'deactivate',expectedVersion:remote.accessVersion,requestId:op._id,reason:op.reason,actor:String(op.actor.email||op.actor.userId)};
        op=await Operation.findOneAndUpdate({_id:op._id,payload:null,state:'pending'},{$set:{before:remote,expectedVersion:remote.accessVersion,payload}},{new:true})||await Operation.findById(op._id);
@@ -95,7 +106,9 @@ async function execute(id,actor){
  return safeOperation(op);
 }
 async function createLifecycle(user,actor,session){
- const {randomUUID}=require('crypto');const email=normalize(user.attendanceIdentityEmail||user.email);
+ if (user.attendanceEmployeeId || require('../../integrations/attendance/attendance-v2.client').enabled()) return require('./attendance-v2.service').lifecycle(user,actor,session);
+ const {randomUUID}=require('crypto');const email=attendanceIdentity(user).email;
+ if (!email) return null;
  const [op]=await Operation.create([{_id:`eep-deactivate-${randomUUID()}`,employee:user._id,email,actor:actorDTO(actor),action:'deactivate',source:'lifecycle',reason:'EEP employee account deactivated',state:'pending'}],{session});return op._id;
 }
 async function history(query){const page=Number(query.page||1),limit=Number(query.limit||20);if(!Number.isInteger(page)||page<1||!Number.isInteger(limit)||limit<1||limit>100)throw new ApiError(400,'Invalid pagination');const filter={};if(query.employeeId)filter.employee=v.id(query.employeeId);const [items,total]=await Promise.all([Operation.find(filter).sort({createdAt:-1,_id:-1}).skip((page-1)*limit).limit(limit).lean(),Operation.countDocuments(filter)]);return {operations:items.map(safeOperation),pagination:{page,limit,total,totalPages:Math.ceil(total/limit)}};}

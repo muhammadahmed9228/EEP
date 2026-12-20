@@ -1,4 +1,5 @@
 import EmployeeAvatar from "../../../shared/components/EmployeeAvatar";
+import ActionMenu from "../../../shared/components/ActionMenu";
 import {
   BadgeCheck,
   Briefcase,
@@ -107,11 +108,11 @@ const EmployeeDetails = ({
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-      <div className="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <div className="p-3 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <EmployeeAvatar name={employee.name} src={employee.picture} size="h-16 w-16"/>
 
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <h2 className="text-xl font-bold text-slate-900">
                 {employee.name}
@@ -128,8 +129,8 @@ const EmployeeDetails = ({
               </span>
             </div>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
-              <Mail className="h-3.5 w-3.5" />
-              {employee.email}
+              <Mail className="h-3.5 w-3.5 shrink-0" />
+              <span className="min-w-0 break-all">{employee.email}</span>
             </p>
           </div>
         </div>
@@ -141,7 +142,7 @@ const EmployeeDetails = ({
                 type="button"
                 onClick={onGenerateInvite}
                 disabled={inviteLoading}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer"
+                className="hidden items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer md:inline-flex"
               >
                 <KeyRound className="h-4 w-4" />
                 {inviteLoading ? "Generating..." : "Invite / Reset Password"}
@@ -163,7 +164,7 @@ const EmployeeDetails = ({
               <button
                 type="button"
                 onClick={onToggleStatus}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+                className={`hidden items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer md:inline-flex ${
                   isActive
                     ? "text-red-600 bg-red-50 hover:bg-red-100 border border-red-200"
                     : "text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200"
@@ -182,16 +183,22 @@ const EmployeeDetails = ({
                 )}
               </button>
             )}
+            {((canInvite && isActive) || canToggleStatus) && <div className="md:hidden">
+              <ActionMenu label="Employee access actions" items={[
+                canInvite && isActive && {label:'Invite / Reset Password',disabled:inviteLoading,onClick:onGenerateInvite},
+                canToggleStatus && {label:isActive?'Deactivate':'Activate',danger:isActive,onClick:onToggleStatus},
+              ]}/>
+            </div>}
           </div>
         )}
       </div>
 
-      <details className="border-b border-slate-200 px-6 py-3 text-xs text-slate-500"><summary>Advanced integration details</summary><p className="mt-2 break-all">Asana user ID: {employee.asanaUserGid||"Not linked"}</p></details>
-      <dl className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <details className="border-b border-slate-200 px-3 sm:px-6 py-3 text-xs text-slate-500"><summary>Advanced integration details</summary><p className="mt-2 break-all">Asana user ID: {employee.asanaUserGid||"Not linked"}</p></details>
+      <dl className="p-3 sm:p-6 grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
         {fields.filter(field=>field.label!=="Asana User GID").map(({ label, value, icon: Icon, highlight }) => (
           <div
             key={label}
-            className="rounded-lg bg-slate-50 p-4 border border-slate-100"
+            className="min-w-0 rounded-lg bg-slate-50 p-2.5 sm:p-4 border border-slate-100"
           >
             <dt className="flex items-center gap-2 text-xs font-medium text-slate-500">
               <Icon className="h-3.5 w-3.5" />

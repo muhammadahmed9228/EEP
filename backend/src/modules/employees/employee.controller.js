@@ -48,6 +48,7 @@ const getAsanaWorkspaces = async (req, res) => {
 };
 
 const previewAsanaSync = async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   const workspaceGid = validateWorkspaceGid(
     req.params.workspaceGid
   );
@@ -55,7 +56,7 @@ const previewAsanaSync = async (req, res) => {
   const result =
     await employeeService.previewAsanaSync(
       workspaceGid,
-      { includeGuests: req.query.includeGuests === "true" }
+      { actor: req.user }
     );
 
   res.status(200).json({
@@ -73,7 +74,7 @@ const syncAsanaEmployees = async (req, res) => {
     await employeeService.syncAsanaEmployees(
       workspaceGid,
       req.user,
-      { includeGuests: req.body?.includeGuests === true }
+      req.body
     );
 
   res.status(200).json({
@@ -92,7 +93,7 @@ const importAndSyncAsanaEmployees = async (req, res) => {
     await employeeService.importAndSyncAsanaEmployees(
       workspaceGid,
       req.user,
-      { includeGuests: req.body?.includeGuests === true }
+      req.body
     );
 
   res.status(200).json({

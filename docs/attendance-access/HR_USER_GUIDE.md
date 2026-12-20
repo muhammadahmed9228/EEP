@@ -1,9 +1,5 @@
-﻿# HR user guide
+# Attendance access v2 HR guide
 
-Open Employees → Attendance Access. Refresh the roster and inspect EEP status, attendance status and OTP verification separately. An approved account awaiting OTP verification is authorized but has not completed verification. Filter and paginate the directory as needed.
+The new Attendance Access workspace shows the EEP employee ID, reviewed association, authorized email, email type and actual external access state. Review and confirm every mapping, authorization, lifecycle change and replacement. [Step-by-step reconciliation guide](../employee-identity/RECONCILIATION_GUIDE.md)
 
-To authorize: select eligible employees or use Authorize Eligible Employees for all eligible employees. Review names, email addresses, exclusions and counts, enter a reason and confirm. EEP submits batches of up to 20 in order and shows per-person results. Inactive EEP users, invalid identities, pending operations, revoked attendance accounts and disabled attendance accounts are not eligible for ordinary bulk authorization.
-
-Individual actions require confirmation and a reason. Renewing a revoked approval does not activate it: refresh and explicitly activate the approved inactive account as a second decision. Employees need a new OTP after activation. Historical attendance remains intact.
-
-If an operation is pending or uncertain, open Access history and use Retry same request; do not start a new decision until the earlier result is reconciled. A version conflict requires refresh and a new human review. If a portal account is deactivated and attendance synchronization fails, the EEP account remains inactive and a pending operation appears in history. Review and retry it. An invalid identity or flagged Asana email change requires administrator investigation; there is currently no in-product reconciliation tool.
+History and retry controls use EEP's durable requests. Retry the same uncertain operation after a timeout. A stale version needs refresh and a new review. Never release or reassign a retired or pending address. Unmapped records remain identity exceptions, while failed external reads produce explicit unavailable states. Company and personal mailboxes follow the same reviewed approval process once upstream Gmail capability is enabled.

@@ -1,6 +1,7 @@
 
 const User = require("../modules/users/user.model");
 const ApiError = require("../utils/ApiError");
+const { approved } = require('../modules/employees/employee.identity');
 const {
   COOKIE_NAME,
   verifyAccessToken,
@@ -28,7 +29,7 @@ const verifyAuth = async (req, res, next) => {
     const user = await User.findById(decoded.sub)
       .select("+sessionVersion");
 
-    if (!user || user.status !== "active") {
+    if (!approved(user)) {
       throw new ApiError(401, "Account unavailable");
     }
 

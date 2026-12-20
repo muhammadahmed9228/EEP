@@ -54,18 +54,18 @@ const AsanaTaskTable = ({ tasks = [] }) => {
       </div>
       {!matching.length && <p className="px-4 py-6 text-sm text-slate-500">No tasks match your search. Clear the search to see tasks again.</p>}
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <tr>
-              <th className="px-4 py-3.5">Task Name</th>
-              <th className="px-4 py-3.5">Due Date</th>
-              <th className="px-4 py-3.5">Completed Date</th>
-              <th className="px-4 py-3.5">Status</th>
-              <th className="px-4 py-3.5 text-right">Asana Link</th>
+        <table role="table" className="responsive-records min-w-full divide-y divide-slate-200 text-sm">
+          <thead role="rowgroup" className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr role="row">
+              <th role="columnheader" className="px-4 py-3.5">Task Name</th>
+              <th role="columnheader" className="px-4 py-3.5">Due Date</th>
+              <th role="columnheader" className="px-4 py-3.5">Completed Date</th>
+              <th role="columnheader" className="px-4 py-3.5">Status</th>
+              <th role="columnheader" className="px-4 py-3.5 text-right">Asana Link</th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-200 bg-white">
+          <tbody role="rowgroup" className="divide-y divide-slate-200 bg-white">
             {visible.map((task, idx) => {
               const statusKey = (task.status || "unknown").toLowerCase();
               const badgeClass =
@@ -73,25 +73,25 @@ const AsanaTaskTable = ({ tasks = [] }) => {
               const dueDate = task.dueDate || task.dueOn || task.dueAt;
 
               return (
-                <tr
+                <tr role="row"
                   key={task.gid || idx}
                   className="hover:bg-slate-50 transition-colors"
                 >
-                  <td className="px-4 py-3.5 font-medium text-slate-900">
+                  <td role="cell" className="record-main px-4 py-3.5 font-medium text-slate-900">
                     <div className="max-w-md truncate" title={task.name}>
                       {task.name || "Untitled Task"}
                     </div>
                   </td>
 
-                  <td className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
+                  <td role="cell" data-label="Due" className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
                     {formatDateValue(dueDate)}
                   </td>
 
-                  <td className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
+                  <td role="cell" data-label="Completed" className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
                     {task.completedAt ? formatDateValue(task.completedDate || task.completedAt) : "—"}
                   </td>
 
-                  <td className="px-4 py-3.5 whitespace-nowrap">
+                  <td role="cell" data-label="Status" className="px-4 py-3.5 whitespace-nowrap">
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium border ${badgeClass}`}
                     >
@@ -99,7 +99,7 @@ const AsanaTaskTable = ({ tasks = [] }) => {
                     </span>
                   </td>
 
-                  <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                  <td role="cell" className="record-full px-4 py-3.5 whitespace-nowrap text-right">
                     {task.url && /^https:\/\/(app\.)?asana\.com\//i.test(task.url) ? (
                       <a
                         href={task.url}

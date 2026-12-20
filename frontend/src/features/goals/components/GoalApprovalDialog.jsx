@@ -99,7 +99,7 @@ const GoalApprovalDialog = ({
         <Link className="inline-block text-xs underline underline-offset-4" to={`/goals/plans/${plan.id || plan._id}`}>Open full plan details</Link>
 
         {/* Decision Selector */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => {
@@ -170,7 +170,7 @@ const GoalApprovalDialog = ({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+        <div className="workspace-form-actions flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
           <button
             type="button"
             onClick={onClose}

@@ -53,33 +53,33 @@ const GoalTable = ({
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <tr>
-              <th className="px-4 py-3.5">Title</th>
-              <th className="px-4 py-3.5">Type</th>
-              <th className="px-4 py-3.5">KPI</th>
-              <th className="px-4 py-3.5">Target</th>
-              <th className="px-4 py-3.5">Category</th>
-              {canManage && <th className="px-4 py-3.5">Status</th>}
-              <th className="px-4 py-3.5 text-right">Actions</th>
+        <table role="table" className="responsive-records min-w-full divide-y divide-slate-200 text-sm">
+          <thead role="rowgroup" className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr role="row">
+              <th role="columnheader" className="px-4 py-3.5">Title</th>
+              <th role="columnheader" className="px-4 py-3.5">Type</th>
+              <th role="columnheader" className="px-4 py-3.5">KPI</th>
+              <th role="columnheader" className="px-4 py-3.5">Target</th>
+              <th role="columnheader" className="px-4 py-3.5">Category</th>
+              {canManage && <th role="columnheader" className="px-4 py-3.5">Status</th>}
+              <th role="columnheader" className="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-200 bg-white">
+          <tbody role="rowgroup" className="divide-y divide-slate-200 bg-white">
             {goals.map((goal) => {
               const goalId = goal.id || goal._id;
               const isArchived = goal.status === "archived";
 
               return (
-                <tr key={goalId} className="hover:bg-slate-50 transition-colors">
-                  <td className="px-4 py-3.5 font-medium text-slate-900">
+                <tr role="row" key={goalId} className="hover:bg-slate-50 transition-colors">
+                  <td role="cell" className="record-main px-4 py-3.5 font-medium text-slate-900">
                     <div className="max-w-xs truncate" title={goal.title}>
                       {goal.title}
                     </div>
                   </td>
 
-                  <td className="px-4 py-3.5 whitespace-nowrap">
+                  <td role="cell" data-label="Type" className="px-4 py-3.5 whitespace-nowrap">
                     <span
                       className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium capitalize ${
                         goal.type === "quarterly"
@@ -91,20 +91,20 @@ const GoalTable = ({
                     </span>
                   </td>
 
-                  <td className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
+                  <td role="cell" data-label="KPI" className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
                     {goal.kpi}
                   </td>
 
-                  <td className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
+                  <td role="cell" data-label="Target" className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
                     {goal.target}
                   </td>
 
-                  <td className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
+                  <td role="cell" data-label="Category" className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
                     {goal.category || "—"}
                   </td>
 
                   {canManage && (
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td role="cell" data-label="Status" className="px-4 py-3.5 whitespace-nowrap">
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
                           !isArchived
@@ -117,7 +117,7 @@ const GoalTable = ({
                     </td>
                   )}
 
-                  <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                  <td role="cell" className="record-menu px-4 py-3.5 whitespace-nowrap text-right">
                     <ActionMenu label={'Goal actions: '+goal.title} items={[{label:'View details',onClick:()=>onView(goal)},canManage&&{label:'Edit template',disabled:isArchived,onClick:()=>onEdit(goal)},canManage&&{label:isArchived?'Reactivate template':'Archive template',onClick:()=>onToggleStatus(goal)},canManage&&{label:'Delete template',danger:true,onClick:()=>onDelete(goal)}]}/>
                   </td>
                 </tr>

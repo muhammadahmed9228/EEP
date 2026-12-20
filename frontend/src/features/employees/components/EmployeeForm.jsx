@@ -187,7 +187,7 @@ const EmployeeForm = ({
         </p>
       )}
 
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+      <div className="workspace-form-actions flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
         <button
           type="button"
           onClick={onCancel}
