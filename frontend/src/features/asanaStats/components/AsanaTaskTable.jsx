@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Pagination from "../../../shared/components/Pagination";
 
 const TASK_STATUS_STYLES = {
@@ -29,7 +29,8 @@ const formatStatusLabel = (status) => {
 const AsanaTaskTable = ({ tasks = [] }) => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const matching = tasks.filter((task) => (task.name || "").toLowerCase().includes(search.trim().toLowerCase()));
+  const query = search.trim().toLowerCase();
+  const matching = useMemo(() => tasks.filter((task) => (task.name || "").toLowerCase().includes(query)), [tasks, query]);
   const totalPages = Math.ceil(matching.length / 20);
   const currentPage = Math.min(page, Math.max(1, totalPages));
   const visible = matching.slice((currentPage - 1) * 20, currentPage * 20);

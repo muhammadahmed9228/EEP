@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "Individual and filtered select-all checkboxes retain the correct count",
+    "HR explicitly reviews and confirms a canonical Gmail approval",
+    "Mobile admin page has no document overflow",
+    "HR sees pending verification and cannot advance replacement",
+    "Expired proof and expired change show separate recovery steps and block confirmation",
+    "Mobile own-attendance history keeps both locations separate and marks missing historical coordinates",
+    "Rate limited resend displays a cooldown without blocking verification",
+    "Employee verifies their own reserved mailbox with the fixture API",
+    "CEO can review replacement after fresh verification",
+    "Profile password toggle is accessible and preserves password fields"
+  ],
+  "exceptions": [],
+  "synthetic": true
+}

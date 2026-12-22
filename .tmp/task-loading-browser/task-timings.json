@@ -1,0 +1,11 @@
+{
+  "synthetic": true,
+  "statsDelayMs": 700,
+  "directoryPageDelayMs": 100,
+  "directoryPages": 5,
+  "firstDirectoryMs": 931,
+  "completeDirectoryMs": 1165,
+  "coldMs": 1545,
+  "warmMs": 15,
+  "statisticsRequests": 1
+}

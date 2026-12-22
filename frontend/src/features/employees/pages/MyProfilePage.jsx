@@ -1,3 +1,4 @@
+import PasswordInput from '../../../shared/components/PasswordInput';
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -166,8 +167,8 @@ const MyProfilePage = () => {
             <label className="block text-xs font-medium text-slate-700 mb-1">
               Current Password (leave blank if first time setting)
             </label>
-            <input
-              type="password"
+            <PasswordInput
+
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••••"
@@ -179,8 +180,8 @@ const MyProfilePage = () => {
             <label className="block text-xs font-medium text-slate-700 mb-1">
               New Password (min. 8 characters)
             </label>
-            <input
-              type="password"
+            <PasswordInput
+
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
@@ -194,8 +195,8 @@ const MyProfilePage = () => {
             <label className="block text-xs font-medium text-slate-700 mb-1">
               Confirm New Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
+
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required

@@ -1,0 +1,22 @@
+[
+  {
+    "mode": "before",
+    "synthetic": true,
+    "pages": 5,
+    "pageDelayMs": 60,
+    "requests": 5,
+    "maxConcurrent": 1,
+    "firstUsableMs": 321,
+    "completeMs": 321
+  },
+  {
+    "mode": "after",
+    "synthetic": true,
+    "pages": 5,
+    "pageDelayMs": 60,
+    "requests": 5,
+    "maxConcurrent": 2,
+    "firstUsableMs": 63,
+    "completeMs": 188
+  }
+]

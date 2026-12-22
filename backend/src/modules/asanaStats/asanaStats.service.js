@@ -31,15 +31,13 @@ const getDueDate = (task) =>
     ? dateFromParts(task.due_at)
     : task.due_on || null;
 
-const getTaskStatus = (task, today, now) => {
-  const dueDate = getDueDate(task);
+const getTaskStatus = (task, today, now, dueDate, completedDate) => {
 
   if (!dueDate) return "no_deadline";
 
   if (task.completed) {
     if (!task.completed_at) return "unknown";
 
-    const completedDate = dateFromParts(task.completed_at);
 
     // Due date without time: completion is allowed
     // through the end of the due date.
@@ -88,7 +86,8 @@ const calculateStats = (tasks, month, { now = new Date() } = {}) => {
 
     if (!dueDate.startsWith(month)) continue;
 
-    const status = getTaskStatus(task, today, now);
+    const completedDate = task.completed_at ? dateFromParts(task.completed_at) : null;
+    const status = getTaskStatus(task, today, now, dueDate, completedDate);
 
     summary.total++;
 
@@ -114,7 +113,7 @@ const calculateStats = (tasks, month, { now = new Date() } = {}) => {
       name: task.name,
       completed: Boolean(task.completed),
       completedAt: task.completed_at || null,
-      completedDate: task.completed_at ? dateFromParts(task.completed_at) : null,
+      completedDate,
       dueOn: task.due_on || null,
       dueAt: task.due_at || null,
       dueDate,

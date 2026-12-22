@@ -1,0 +1,46 @@
+{
+  "liveUpstream": true,
+  "scope": "PAT owner only; task client and calculation, excludes browser, EEP auth and MongoDB",
+  "runs": [
+    {
+      "phase": "cold",
+      "totalMs": 824,
+      "taskLoadMs": 824,
+      "calculationMs": 1,
+      "upstreamRequests": 1,
+      "upstreamMs": 822,
+      "visibleTasks": 18,
+      "monthlyTasks": 0
+    },
+    {
+      "phase": "warm",
+      "totalMs": 0,
+      "taskLoadMs": 0,
+      "calculationMs": 0,
+      "upstreamRequests": 0,
+      "upstreamMs": 0,
+      "visibleTasks": 18,
+      "monthlyTasks": 0
+    }
+  ],
+  "syntheticCalculation": {
+    "tasks": 1900,
+    "iterations": 30,
+    "totalMs": 1416,
+    "summary": {
+      "total": 1900,
+      "completed": 1900,
+      "onTime": 1900,
+      "delayed": 0,
+      "pending": 0,
+      "overdue": 0,
+      "completedLate": 0,
+      "unknown": 0,
+      "withoutDeadline": 0,
+      "completionPct": 100,
+      "onTimePct": 100,
+      "delayedPct": 0,
+      "pendingPct": 0
+    }
+  }
+}

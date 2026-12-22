@@ -125,6 +125,23 @@ Backup-And-Rehearse eep '<approved-source-host>' '<eep-db>' '<isolated-host>' '<
 
 On the isolated restores, compare HR-approved identity/ownership projections and run the staging smoke checks below. Restrict access and use mock mail or explicitly approved staging addresses. A matching archive manifest is a rehearsal gate, not proof every document is semantically correct.
 
+### Local replica set alternative
+
+For one guided session, run `powershell -ExecutionPolicy Bypass -File D:\EEP2\production-identity-setup.ps1`. Prepare the two existing backup profiles and matching write-authorized `attendance-migration.yml` and `eep-migration.yml` first. The guide displays the targets once, requests confirmation of stopped writers/encrypted storage, runs the backup and local rehearsal, then checks the production sources again. It requires the exact phrase `APPLY BOTH PRODUCTION MIGRATIONS` immediately before production apply. Press Enter at that prompt to finish with backups and rehearsal only. Activation instructions are printed after successful apply; Render flags require the separate coordinated HR activation steps below.
+
+Use a trusted Windows operator host with encrypted local storage under `C:\secure\eep-release`, MongoDB Database Tools, and a compatible `mongod.exe` on PATH. The local helper requires an available loopback port 37039 and checks the server major versions. It protects its new run folder with an operator-only ACL, authenticates the local replica set, and never starts the EEP or Attendance apps. Supply the existing `attendance-backup.yml` and `eep-backup.yml` files. No additional Atlas deployment is needed.
+
+```powershell
+Set-Location D:\EEP2
+# Stop both production writers first and verify the source host/database pairs.
+node backend/scripts/release-rehearsal.cjs rehearse
+# Separate approved window only. Supply verified attendance-migration.yml and
+# eep-migration.yml with write privileges on those same production databases.
+node backend/scripts/release-rehearsal.cjs apply 'C:\secure\eep-release\local-rehearsal-<run>\rehearsal.json'
+```
+
+The first command checks restored document counts and index definitions, runs both migrations solely on the restored databases, and checks the marker, required indexes and fingerprints of protected employee/attendance documents. It stops the loopback server and writes a receipt only after all checks pass. Protect the retained archive and local data files under the operator retention policy. The second command checks the receipt, archive checksums, current source manifests, protected document fingerprints and read-only dry runs before any migration writes. A changed source requires a fresh backup and rehearsal. If either production write fails, keep writers stopped and investigate. The helper never activates feature flags.
+
 ## 3. Migration commands
 
 Keep writers stopped. Populate `MONGO_URI` for Attendance and `EEP_IDENTITY_MIGRATION_URI` for EEP from protected, separate operator profiles. Use read-only principals for dry runs, then switch to the write-authorized migration accounts only for apply. Run `Assert-DbTarget $env:MONGO_URI <approved-attendance-host> <attendance-db>` or `Assert-DbTarget $env:EEP_IDENTITY_MIGRATION_URI <approved-eep-host> <eep-db>` immediately before **each** dry run and apply. When loading Attendance's operator profile set `DOTENV_CONFIG_PATH` to a verified nonexistent off-repo file and supply its required backend environment explicitly. Keep `GOOGLE_SHEETS_ENABLED=false`.

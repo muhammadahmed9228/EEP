@@ -1,3 +1,4 @@
+import Modal from '../../../shared/components/Modal';
 import Disclosure from '../../../shared/components/Disclosure';
 import { useEffect, useState } from 'react';
 import api from '../../../shared/services/api';
@@ -73,7 +74,7 @@ export default function AttendanceV2() {
   const [checked,setChecked] = useState([]);
   const [intent,setIntent] = useState(null), [outcome,setOutcome] = useState(null), [bulk,setBulk] = useState([]);
   const [proof,setProof] = useState(null), [proofError,setProofError] = useState(''), [proofRefresh,setProofRefresh] = useState(0);
-  async function load() { setBusy(true); try {setData((await api.get(base)).data.data);setError('');}catch(e){setError(e.message);}finally{setBusy(false);} }
+  async function load() { setBusy(true);setChecked([]);setIntent(null); try {setData((await api.get(base)).data.data);setChecked([]);setIntent(null);setError('');}catch(e){setError(e.message);}finally{setBusy(false);} }
   useEffect(()=>{load();},[]);
   const row = data?.rows.find(item=>item.employee.id===selected);
   const remote = action==='map' ? data?.identities?.find(item=>item.employeeId===remoteId) : row?.attendance;
@@ -128,17 +129,18 @@ export default function AttendanceV2() {
     </div>
     {error&&<p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
     <div className="flex flex-wrap items-center gap-3">
-      <input aria-label="Search Attendance identities" type="search" className="ui-field w-full sm:w-auto" placeholder="Search name or email" value={search} onChange={e=>setSearch(e.target.value)}/>
+      <input aria-label="Search Attendance identities" type="search" className="ui-field w-full sm:w-auto" placeholder="Search name or email" value={search} onChange={e=>{setSearch(e.target.value);setChecked([]);setBulk([]);}}/>
       {data?.capabilities&&<p className="text-xs text-slate-600">
         {data.capabilities.personalEmail ? 'Use a company email or personal Gmail.' : 'Personal Gmail is currently disabled. Use a company email.'}
       </p>}
     </div>
+    <div className="flex flex-wrap items-center gap-3 text-sm"><label><input type="checkbox" disabled={busy} checked={checked.length>0&&eligible.filter(item=>item.attendance&&(item.employee.name+' '+item.employee.email).toLowerCase().includes(search.toLowerCase())).every(item=>checked.includes(item.employee.id))} onChange={event=>{setChecked(event.target.checked?eligible.filter(item=>item.attendance&&(item.employee.name+' '+item.employee.email).toLowerCase().includes(search.toLowerCase())).map(item=>item.employee.id):[]);setBulk([]);}}/> Select eligible filtered employees</label><span>{checked.length} selected ? selection clears on search or refresh</span></div>
     <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
       <table role="table" className="responsive-records w-full text-left text-sm">
         <thead role="rowgroup" className="bg-slate-50 text-xs text-slate-600"><tr role="row">{['Select','Employee','Permanent association','Attendance email','Access','Review'].map(label=><th role="columnheader" scope="col" key={label} className="px-3 py-2.5">{label}</th>)}</tr></thead>
         <tbody role="rowgroup" className="divide-y divide-slate-100">
           {data?.rows.filter(item=>(item.employee.name+' '+item.employee.email).toLowerCase().includes(search.toLowerCase())).map(item=><tr role="row" key={item.employee.id}>
-            <td role="cell" data-label="Select" className="p-3"><input type="checkbox" aria-label={'Select '+item.employee.name} disabled={busy||!item.eligible||!item.attendance} checked={checked.includes(item.employee.id)} onChange={e=>setChecked(previous=>e.target.checked?[...previous,item.employee.id]:previous.filter(id=>id!==item.employee.id))}/></td>
+            <td role="cell" data-label="Select" className="p-3"><input type="checkbox" aria-label={'Select '+item.employee.name} disabled={busy||!item.eligible||!item.attendance||!!item.pending.length} checked={checked.includes(item.employee.id)} onChange={e=>{const value=e.target.checked;setChecked(previous=>value?[...new Set([...previous,item.employee.id])]:previous.filter(id=>id!==item.employee.id));setBulk([]);}}/></td>
             <td role="cell" className="record-main p-3"><span className="font-medium">{item.employee.name}</span><span className="block text-xs text-slate-500">{item.employee.id}</span></td>
             <td role="cell" data-label="Association" className="p-3"><AttendanceStatusBadge kind="access" value={item.reconciled?'Reviewed':item.attendance?'Review required':'Not linked'} tone={item.reconciled?'success':item.attendance?'warning':'neutral'}/></td>
             <td role="cell" data-label="Attendance email" className="p-3">
@@ -156,7 +158,7 @@ export default function AttendanceV2() {
         </tbody>
       </table>
     </div>
-    {row&&<section className="ui-panel space-y-4 p-4 sm:p-5">
+    <Modal isOpen={!!row} onClose={()=>{if(!busy){setSelected('');setIntent(null);}}} title={row?'Review '+row.employee.name:'Attendance review'} size="lg">{row&&<section className="space-y-4">
       <header className="space-y-1">
         <h3 className="text-base font-semibold">Review {row.employee.name}</h3>
         <p className="text-sm text-slate-600">Confirm who owns the Attendance history. Pending and retired addresses stay reserved to their owner.</p>
@@ -196,10 +198,10 @@ export default function AttendanceV2() {
           {intent?'Confirm reviewed action':'Review action'}
         </Button>
       </div>
-    </section>}
+    </section>}</Modal>
     {outcome&&<pre role="status" className="whitespace-pre-wrap break-all text-xs">{outcome.state} {outcome.message||''}</pre>}
     <Disclosure desktopOpen title="Bulk approvals" className="min-w-0"><label className="block text-sm">Bulk approval reason<input className="ui-field ml-2" value={reason} maxLength={500} onChange={e=>{setReason(e.target.value);setBulk([]);}}/></label>
-    <div className="flex flex-wrap gap-2"><button className="ui-button" disabled={busy||!checked.length||!reason.trim()} onClick={()=>setBulk(eligible.filter(item=>checked.includes(item.employee.id)&&item.attendance).slice(0,20).map(item=>({employeeId:item.employee.id,action:'authorize',email:item.attendance.email,expectedVersion:item.attendance.accessVersion,reason:reason.trim(),requestId:'eep-v2-bulk-'+crypto.randomUUID()})))}>Review eligible approvals</button>{bulk.length>0&&<><p className="text-xs">{bulk.map(item=>data.rows.find(row=>row.employee.id===item.employeeId)?.employee.name+' / '+item.employeeId+' / '+item.email).join('; ')}</p><button className="ui-button ui-button-primary" disabled={busy} onClick={bulkSend}>Confirm {bulk.length} approvals</button></>}</div></Disclosure>
+    <div className="flex flex-wrap gap-2"><button className="ui-button" disabled={busy||!checked.length||!reason.trim()} onClick={()=>setBulk(eligible.filter(item=>checked.includes(item.employee.id)&&item.attendance).map(item=>({employeeId:item.employee.id,action:'authorize',email:item.attendance.email,expectedVersion:item.attendance.accessVersion,reason:reason.trim(),requestId:'eep-v2-bulk-'+crypto.randomUUID()})))}>Review eligible approvals</button>{bulk.length>0&&<><p className="text-xs">{bulk.map(item=>data.rows.find(row=>row.employee.id===item.employeeId)?.employee.name+' / '+item.employeeId+' / '+item.email).join('; ')}</p><button className="ui-button ui-button-primary" disabled={busy} onClick={bulkSend}>Confirm {bulk.length} approvals</button></>}</div></Disclosure>
     <Disclosure title="Operation history"><History refresh={outcome}/></Disclosure>
   </section>;
 }

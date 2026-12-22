@@ -173,7 +173,7 @@ const authSlice = createSlice({
       })
       .addCase(fetchCurrentUserThunk.rejected, (state, action) => {
         state.loading = false;
-        state.user = null;
+        if (action.payload?.status === 401) state.user = null;
         state.initialized = true;
         state.error =
           action.payload?.status === 401

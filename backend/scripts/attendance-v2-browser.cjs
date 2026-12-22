@@ -50,7 +50,7 @@ app.post(base+'/attendance-identity/me/proof',(req,res)=>{
   if (req.body.requestCode) return res.status(429).json({success:false,message:'Wait before requesting another code.',retryAfterSeconds:60,proofCooldown:true});
   assert.equal(req.body.otp,'123456');proofVerified=true;ok(res,{verified:true,message:'Mailbox verified. Ask HR to confirm the replacement.'});
 });
-app.get(base+'/attendance/me',(_,res)=>ok(res,{employee,month:'2026-12',records:[],summary:{presentDays:0,totalWorkingHours:0},today:null}));
+app.get(base+'/attendance/me',(_,res)=>ok(res,{employee,month:'2026-12',records:[{recordId:'location-fixture',date:'2026-12-01',location:'24.123456,67.123456',checkOutLocation:'24.654321,67.654321',locationAccuracyMeters:0,checkOutAccuracyMeters:12,checkInAt:'2026-12-01T05:00:00Z',checkOutAt:'2026-12-01T13:00:00Z'},{recordId:'historical-fixture',date:'2026-12-02'}],summary:{presentDays:2,totalWorkingHours:0},today:null}));
 app.use(express.static(build));
 app.use((req, res) => req.path.startsWith('/api/') ? res.status(404).end() : res.sendFile(path.join(build, 'index.html')));
 
@@ -91,7 +91,15 @@ const server = app.listen(0, '127.0.0.1', async () => {
     await wait("document.querySelector('main')?.textContent.includes('Attendance identities and access')");
     await wait(contains('Use a company email or personal Gmail.'));
     await wait(buttonEnabled('Review'));
+    await js("document.querySelector('input[aria-label=\"Select Alex Example\"]').click()");
+    await wait(contains('1 selected'));
+    await js("document.querySelector('input[aria-label=\"Select Alex Example\"]').click()");
+    await wait(contains('0 selected'));
+    await js("[...document.querySelectorAll('label')].find(label=>label.textContent.includes('Select eligible filtered')).querySelector('input').click()");
+    await wait(contains('1 selected'));
+    checks.push('Individual and filtered select-all checkboxes retain the correct count');
     await click('Review');
+    assert.ok(await js("!!document.querySelector('dialog[open]')"));
     assert.equal(await js("document.querySelector('option[value=replace-confirm]').textContent"), 'Confirm verified email change');
     await js("const action=document.querySelector('[aria-label=\"Attendance action\"]');action.value='authorize';action.dispatchEvent(new Event('change',{bubbles:true}))");
     await js("const email=document.querySelector('input[type=email]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(email,'Alex+eep@gmail.com');email.dispatchEvent(new Event('input',{bubbles:true}));const reason=document.querySelector('textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(reason,'Reviewed synthetic employee');reason.dispatchEvent(new Event('input',{bubbles:true}));");
@@ -127,6 +135,11 @@ const server = app.listen(0, '127.0.0.1', async () => {
     await fetch(url+'/fixture-role?role=employee');
     await send('Page.navigate',{url:url+'/attendance'});
     await wait("document.querySelector('main')?.textContent.includes('Verify newalex@gmail.com')");
+    await wait("[...document.querySelectorAll('summary')].some(node=>node.textContent==='Location details')");
+    await js("[...document.querySelectorAll('summary')].filter(node=>node.textContent==='Location details').forEach(node=>node.click())");
+    assert.ok(await js("document.querySelector('main').textContent.includes('Latitude: 24.123456')&&document.querySelector('main').textContent.includes('Latitude: 24.654321')&&document.querySelector('main').textContent.includes('Accuracy: 0 m')&&document.querySelector('main').textContent.includes('Latitude: Not captured')"));
+    assert.ok(await js('document.documentElement.scrollWidth<=innerWidth'));
+    checks.push('Mobile own-attendance history keeps both locations separate and marks missing historical coordinates');
     await click('Send verification code');
     await wait("[...document.querySelectorAll('button')].some(b=>b.textContent.startsWith('Send again in')&&b.disabled)");
     checks.push('Rate limited resend displays a cooldown without blocking verification');
@@ -148,6 +161,13 @@ const server = app.listen(0, '127.0.0.1', async () => {
     await wait(contains('Mailbox verified'));
     await wait("[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Review action'&&!b.disabled)");
     checks.push('CEO can review replacement after fresh verification');
+    await send('Page.navigate',{url:url+'/profile/me?security=1'});
+    await wait("!!document.querySelector('input[type=password]')");
+    await js("document.querySelector('button[aria-label=\"Show password\"]').click()");
+    assert.ok(await js("!!document.querySelector('button[aria-label=\"Hide password\"][aria-pressed=true]')"));
+    await js("document.querySelector('button[aria-label=\"Hide password\"]').click()");
+    assert.ok(await js("!!document.querySelector('input[type=password]')"));
+    checks.push('Profile password toggle is accessible and preserves password fields');
     assert.deepEqual(exceptions, []);
     fs.writeFileSync(path.join(output, 'browser-results.json'), JSON.stringify({ checks, exceptions, synthetic: true }, null, 2));
     console.log(JSON.stringify({ passed: checks.length, exceptions: exceptions.length }));
