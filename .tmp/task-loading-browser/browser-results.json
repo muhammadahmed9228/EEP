@@ -1,8 +1,0 @@
-{
-  "checks": [
-    "Cold statistics use one request; first directory page is usable while remaining pages load",
-    "Warm SPA navigation restores statistics with no duplicate request"
-  ],
-  "exceptions": [],
-  "synthetic": true
-}
