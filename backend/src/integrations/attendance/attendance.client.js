@@ -30,7 +30,7 @@ function records(payload) {
   if (!Array.isArray(rows)) throw new ApiError(502, 'Attendance service returned an invalid record list');
   return rows.map(record => {
     if (!record || typeof record !== 'object' || typeof record.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(record.email.trim()) || typeof record.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(record.date) || !record.recordId) throw new ApiError(502, 'Attendance service returned an invalid record');
-    const fields = ['checkInTime','checkOutTime','attendanceStatus','workStatus','wifi','isLate','offTime','totalWorkingMinutes','updatedAt'];
+    const fields = ['checkInTime','checkOutTime','attendanceStatus','workStatus','wifi','isLate','offTime','totalWorkingMinutes','updatedAt','location','checkOutLocation','locationAccuracyMeters','checkOutAccuracyMeters','checkInAt','checkOutAt'];
     const result = { recordId: String(record.recordId), email: record.email.trim().toLowerCase(), date: record.date };
     for (const field of fields) {
       const value = record[field];

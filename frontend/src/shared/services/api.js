@@ -2,6 +2,16 @@ import axios from "axios";
 import { createReadStore, readKey } from './readStore';
 const reads = createReadStore();
 let sessionScope = '';
+let sessionEpoch = 0;
+let sessionListener = () => {};
+export const onSessionInvalidated = listener => { sessionListener = listener; };
+export const resetSession = (broadcast = false) => {
+  sessionEpoch++; sessionScope = ''; reads.clear();
+  if (broadcast) { try { localStorage.setItem('eep-session-event', JSON.stringify({at:Date.now(),nonce:Math.random()})); } catch { /* Storage may be unavailable; local invalidation still applies. */ } }
+};
+if (typeof window !== 'undefined') window.addEventListener('storage', event => {
+  if (event.key === 'eep-session-event') { resetSession(); sessionListener(); }
+});
 const scopedKey = (url, params) => sessionScope + ':' + readKey(url, params);
 export const clearReadCache = () => reads.clear();
 
@@ -11,19 +21,23 @@ const api = axios.create({
   timeout: 15000,
 });
 
+api.interceptors.request.use(config => { config.sessionEpoch = sessionEpoch; return config; });
 api.interceptors.response.use(
   (response) => {
+    if (response.config.sessionEpoch !== sessionEpoch) return Promise.reject({status:null,staleSession:true,message:'Session changed. Please retry.'});
     if (!['get', 'head', 'options'].includes(response.config.method)) reads.clear();
+    if (/^\/auth\/(login|google|set-password|dev-email)$/.test(response.config.url)) resetSession(true);
     if (/^\/auth\/(me|login|google|set-password|dev-email)$/.test(response.config.url)) {
       const user = response.data?.data?.user;
       const nextScope = user ? JSON.stringify([user.id || user._id, user.role]) : '';
-      if (sessionScope !== nextScope) { sessionScope = nextScope; reads.clear(); }
+      if (sessionScope !== nextScope) { sessionEpoch++; sessionScope = nextScope; reads.clear(); }
     }
     return response;
   },
   (error) => {
     const status = error.response?.status;
-    if (status === 401 || status === 403) reads.clear();
+    if (error.config?.sessionEpoch !== sessionEpoch) return Promise.reject({status:null,staleSession:true,message:'Session changed. Please retry.'});
+    if (status === 401 && !/^\/auth\/(login|google|set-password|dev-email)$/.test(error.config?.url || '')) { resetSession(true); sessionListener(); }
     const message =
       error.response?.data?.message ||
       (error.code === "ECONNABORTED"

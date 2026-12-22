@@ -1,3 +1,4 @@
+import { loadTaskDirectory } from '../services/taskDirectory';
 import DataFreshness from "../../../shared/components/DataFreshness";
 
 import { useEffect, useState } from "react";
@@ -70,22 +71,10 @@ const AsanaStatsPage = () => {
       setDirectoryError("");
 
       try {
-        const directory = [];
-        let page = 1;
-        let totalPages = 1;
-        do {
-        const res = await fetchEmployees({
-          page,
-          limit: 100,
-          status: "active",
+        await loadTaskDirectory(page => fetchEmployees({page,limit:100,status:'active'}), {
+          isActive: () => active,
+          onProgress: directory => { if (active) setEmployeesList(directory); },
         });
-        directory.push(...(res.data?.employees || []));
-        totalPages = res.data?.pagination?.totalPages || 1;
-        page++;
-        } while (active && page <= totalPages);
-        if (active) {
-          setEmployeesList(directory);
-        }
       } catch {
         if (active) {
           setEmployeesList([]);
@@ -265,7 +254,8 @@ const AsanaStatsPage = () => {
                   onChange={(e) =>
                     changeEmployee(e.target.value)
                   }
-                  disabled={employeesLoading}
+                  disabled={employeesLoading && !employeesList.length}
+                  aria-busy={employeesLoading}
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
                 >
                   <option value="me">

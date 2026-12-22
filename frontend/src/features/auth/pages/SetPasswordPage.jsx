@@ -1,3 +1,4 @@
+import PasswordInput from '../../../shared/components/PasswordInput';
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -89,9 +90,9 @@ const SetPasswordPage = () => {
                 </label>
                 <div className="relative">
                   <Lock className="h-4 w-4 text-slate-400 left-3 top-1/2 -translate-y-1/2 absolute pointer-events-none" />
-                  <input
+                  <PasswordInput
                     id="new-password"
-                    type="password"
+
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
@@ -111,9 +112,9 @@ const SetPasswordPage = () => {
                 </label>
                 <div className="relative">
                   <Lock className="h-4 w-4 text-slate-400 left-3 top-1/2 -translate-y-1/2 absolute pointer-events-none" />
-                  <input
+                  <PasswordInput
                     id="confirm-password"
-                    type="password"
+
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
