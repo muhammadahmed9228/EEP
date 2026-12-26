@@ -1,16 +1,30 @@
-import Disclosure from '../../../shared/components/Disclosure';
-import { PageHeader, Button } from "../../../shared/components/DesignSystem";
+import { Button, EmptyState, ErrorState, PageHeader, Segmented, StatusBadge, TableSkeleton } from "../../../shared/components/DesignSystem";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import WeightBar, { weightShade } from "../components/WeightBar";
 import EmployeeAvatar from "../../../shared/components/EmployeeAvatar";
 import useGoalPlans from "../hooks/useGoalPlans";
 
 import GoalApprovalDialog from "../components/GoalApprovalDialog";
 import Pagination from "../../../shared/components/Pagination";
-import Loader from "../../../shared/components/Loader";
 import { decideGoalPlanThunk, clearGoalErrors } from "../goalSlice";
+import { planStatus } from "../goalStatus";
+
+const statusOptions = [
+  { value: "pending", label: "Pending" },
+  { value: "approved", label: "Approved" },
+  { value: "rejected", label: "Changes requested" },
+  { value: "", label: "All" },
+];
+
+const emptyStates = {
+  pending: ["Nothing is waiting for review", "New and resubmitted plans appear here as soon as an employee sends them."],
+  approved: ["No approved plans yet", "Plans you approve are listed here and start counting toward WES."],
+  rejected: ["No plans need changes", "Plans you send back stay here until the employee resubmits them."],
+  "": ["No goal plans yet", "Employees create plans from the Goal Library. Check that it has at least 3 monthly templates."],
+};
 
 const GoalApprovalsPage = () => {
   const dispatch = useDispatch();
@@ -25,19 +39,16 @@ const GoalApprovalsPage = () => {
     loadAllPlans,
     updatePlansFilters,
     changePlansPage,
-    resetPlansFilters,
   } = useGoalPlans({ mode: "all", autoFetch: false });
 
   const [queueReady,setQueueReady]=useState(false);
   useEffect(()=>{updatePlansFilters({status:"pending"});setQueueReady(true);},[updatePlansFilters]);
   useEffect(()=>{if(queueReady)loadAllPlans();},[queueReady,loadAllPlans,filters.type,filters.status,filters.period,pagination.page,pagination.limit]);
   const [reviewingPlan, setReviewingPlan] = useState(null);
-  const [initialDecision, setInitialDecision] = useState("approved");
 
-  const handleOpenReview = (plan, decision = "approved") => {
+  const handleOpenReview = (plan) => {
     dispatch(clearGoalErrors());
     setReviewingPlan(plan);
-    setInitialDecision(decision);
   };
 
   const handleCloseReview = () => {
@@ -58,7 +69,7 @@ const GoalApprovalsPage = () => {
       toast.success(
         payload.decision === "approved"
           ? "Goal plan approved."
-          : "Goal plan rejected with feedback."
+          : "Goal plan sent back with your feedback."
       );
       setReviewingPlan(null);
       loadAllPlans();
@@ -67,97 +78,110 @@ const GoalApprovalsPage = () => {
     }
   };
 
-  const hasFilters = Boolean(filters.type || filters.status || filters.period);
+  const hasFilters = Boolean(filters.type || filters.period);
+  const clearFilters = () => updatePlansFilters({ type: "", period: "" });
+  const [emptyTitle, emptyText] = emptyStates[filters.status] || emptyStates[""];
 
   return (
-    <div className="space-y-6">
-      <PageHeader eyebrow="Performance / Review queue" title="Goal approvals" description="Review each employee's goals, weighting and feedback before approving." actions={<><Button onClick={()=>updatePlansFilters({status:"pending"})}>Awaiting review</Button><Link className="ui-button" to="/goals/library">Goal library</Link></>}/>
-
-      {/* Filters */}
-      <Disclosure desktopOpen title="Plan filters" className="min-w-0"><div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
-        <select
-          value={filters.type}
-          onChange={(e) => updatePlansFilters({ type: e.target.value })}
-          aria-label="Filter by plan type"
-          className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900"
-        >
-          <option value="">All Plan Types</option>
-          <option value="monthly">Monthly</option>
-          <option value="quarterly">Quarterly</option>
-        </select>
-
-        <select
-          value={filters.status}
-          onChange={(e) => updatePlansFilters({ status: e.target.value })}
-          aria-label="Filter by plan status"
-          className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900"
-        >
-          <option value="">All Statuses</option>
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-        </select>
-
-        <input
-          type="text"
-          value={filters.period}
-          onChange={(e) => updatePlansFilters({ period: e.target.value.trim() })}
-          placeholder="Period (e.g., 2026-11 or 2026-Q4)"
-          aria-label="Filter by reporting period"
-          className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 sm:w-64"
-        />
-
-        {hasFilters && (
-          <button
-            type="button"
-            onClick={resetPlansFilters}
-            className="px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-          >
-            Reset
-          </button>
-        )}
-      </div></Disclosure>
-
-      {loading && !plans.length ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-8">
-          <Loader label="Loading employee goal plans..." />
-        </div>
-      ) : error && !plans.length ? (
-        <div className="bg-white border border-red-200 rounded-xl p-6 text-center space-y-3">
-          <p className="text-sm text-red-600 font-medium">{error}</p>
-          <button
-            type="button"
-            onClick={() => loadAllPlans()}
-            className="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 cursor-pointer"
-          >
-            Try Again
-          </button>
-        </div>
-      ) : !plans.length ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-1">
-          <p className="text-sm font-semibold text-slate-900">
-            No goal plans match these filters
-          </p>
-          <p className="text-xs text-slate-500">
-            Employee goal submissions will appear here for review.
-          </p>
-        </div>
-      ) : (
-        <div className="ui-panel overflow-x-auto"><table role="table" className="responsive-records w-full text-left"><thead role="rowgroup" className="bg-slate-50 text-slate-500"><tr role="row">{['Employee','Period','Plan','Status','Submitted',''].map((label,i)=><th role="columnheader" key={i} className="px-4 py-3">{label}</th>)}</tr></thead><tbody role="rowgroup" className="divide-y divide-slate-100">{plans.map(plan=><tr role="row" key={plan.id||plan._id}><td role="cell" className="record-main px-4 py-3"><div className="flex items-center gap-3"><EmployeeAvatar name={plan.employee?.name}/><div><span className="block font-medium">{plan.employee?.name||'Employee'}</span><span className="text-xs text-slate-500">{plan.employee?.department||plan.employee?.email}</span></div></div></td><td role="cell" data-label="Period" className="whitespace-nowrap px-4 py-3">{plan.period}</td><td role="cell" data-label="Plan" className="px-4 py-3 capitalize">{plan.type}</td><td role="cell" data-label="Status" className="px-4 py-3 capitalize">{plan.status==='pending'?'Awaiting review':plan.status}</td><td role="cell" data-label="Submitted" className="whitespace-nowrap px-4 py-3 text-slate-500">{plan.createdAt?new Date(plan.createdAt).toLocaleDateString():'Unavailable'}</td><td role="cell" className="record-full px-4 py-3">{plan.status==='pending'?<button className="ui-button ui-button-primary" onClick={()=>handleOpenReview(plan)}>Review plan</button>:<Link className="text-sm underline" to={'/goals/plans/'+(plan.id||plan._id)}>View plan</Link>}</td></tr>)}</tbody></table></div>
-      )}
-
-      <Pagination
-        page={pagination.page}
-        totalPages={pagination.totalPages}
-        total={pagination.total}
-        limit={pagination.limit}
-        onPageChange={changePlansPage}
+    <div className="space-y-5">
+      <PageHeader
+        title="Goal approvals"
+        description="Check each plan's goals and weights, then approve it or ask for changes. Approved monthly plans count toward WES."
+        actions={<Link className="ui-button" to="/goals/library">Goal library</Link>}
       />
+
+      <div className="ui-panel" aria-busy={loading}>
+        <div className="ui-toolbar">
+          <Segmented label="Plan status" value={filters.status} onChange={(status) => updatePlansFilters({ status })} options={statusOptions.map((option) => (option.value === filters.status && !loading && !error ? { ...option, count: pagination.total } : option))} />
+          <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+            {hasFilters && <Button variant="ghost" onClick={clearFilters}>Clear filters</Button>}
+            <select value={filters.type} onChange={(e) => updatePlansFilters({ type: e.target.value })} aria-label="Filter by plan type" className="ui-field">
+              <option value="">All plan types</option>
+              <option value="monthly">Monthly</option>
+              <option value="quarterly">Quarterly</option>
+            </select>
+            <input type="text" value={filters.period} onChange={(e) => updatePlansFilters({ period: e.target.value.trim() })} placeholder="2026-12 or 2026-Q4" aria-label="Filter by reporting period" className="ui-field w-44" />
+          </div>
+        </div>
+
+        {(loading || !queueReady) && !plans.length ? (
+          <TableSkeleton label="Loading goal plans" />
+        ) : error && !plans.length ? (
+          <ErrorState title="Goal plans could not load" message={error} onRetry={loadAllPlans} />
+        ) : !plans.length ? (
+          hasFilters
+            ? <EmptyState title="No plans match these filters" action={<Button onClick={clearFilters}>Clear filters</Button>}>Try another plan type or period.</EmptyState>
+            : <EmptyState title={emptyTitle}>{emptyText}</EmptyState>
+        ) : (
+          <table role="table" className="ui-table responsive-records md:table-fixed">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" className="w-[22%] xl:w-[26%]">Employee</th>
+                <th role="columnheader" className="w-[12%] xl:w-[13%]">Period</th>
+                <th role="columnheader">Goals and weights</th>
+                <th role="columnheader" className="w-[21%] xl:w-[16%]">Status</th>
+                <th role="columnheader" className="w-32"><span className="sr-only">Action</span></th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {plans.map((plan) => {
+                const id = plan.id || plan._id;
+                const date = plan.status === "pending" ? plan.createdAt : plan.reviewedAt;
+                return (
+                  <tr role="row" key={id}>
+                    <td role="cell" className="record-main">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <EmployeeAvatar name={plan.employee?.name} size="h-9 w-9" />
+                        <div className="min-w-0">
+                          <span className="cell-title block truncate">{plan.employee?.name || "Employee"}</span>
+                          <span className="block truncate text-xs text-slate-500">{plan.employee?.department || plan.employee?.email}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td role="cell" data-label="Period"><span className="font-semibold">{plan.period}</span><span className="block text-xs text-slate-500 capitalize">{plan.type}</span></td>
+                    <td role="cell" data-label="Goals and weights" className="record-full">
+                      <WeightBar goals={plan.goals} />
+                      <ul className="mt-2 space-y-1 text-[12.5px] text-slate-600">
+                        {(plan.goals || []).map((goal, index) => (
+                          <li key={goal.templateId || index} className="flex items-center gap-2">
+                            <i aria-hidden="true" className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: weightShade(index) }} />
+                            <span className="w-9 shrink-0 font-semibold text-slate-900 tabular-nums">{goal.weight}%</span>
+                            <span className="min-w-0 truncate" title={goal.title}>{goal.title}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                    <td role="cell" data-label="Status">
+                      <StatusBadge {...planStatus(plan.status)} />
+                      {date && <span className="block text-xs text-slate-500">{plan.status === "pending" ? "Submitted" : "Reviewed"} {new Date(date).toLocaleDateString([], { month: "short", day: "numeric" })}</span>}
+                    </td>
+                    <td role="cell" className="record-full text-right">
+                      {plan.status === "pending"
+                        ? <Button onClick={() => handleOpenReview(plan)}>Review plan</Button>
+                        : <Link className="ui-link" to={"/goals/plans/" + id}>View plan</Link>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+
+        {plans.length > 0 && (
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            limit={pagination.limit}
+            loading={loading}
+            onPageChange={changePlansPage}
+          />
+        )}
+      </div>
 
       <GoalApprovalDialog
         isOpen={Boolean(reviewingPlan)}
         plan={reviewingPlan}
-        initialDecision={initialDecision}
         onClose={handleCloseReview}
         onSubmit={handleDecisionSubmit}
         loading={actionLoading}

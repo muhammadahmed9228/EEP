@@ -1,13 +1,14 @@
 import { useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import { Plus, ListChecks } from "lucide-react";
+import { Plus } from "lucide-react";
 import { ROLES } from "../../../shared/constants/roles";
 import useGoalLibrary from "../hooks/useGoalLibrary";
 import GoalFilters from "../components/GoalFilters";
 import GoalTable from "../components/GoalTable";
 import GoalTemplateForm from "../components/GoalTemplateForm";
+import { Button, PageHeader } from "../../../shared/components/DesignSystem";
 import Modal from "../../../shared/components/Modal";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import Pagination from "../../../shared/components/Pagination";
@@ -21,7 +22,6 @@ import {
 
 const GoalLibraryPage = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
   const { actionError } = useSelector((state) => state.goals);
 
@@ -138,79 +138,49 @@ const GoalLibraryPage = () => {
   const isArchiving = statusTarget?.status !== "archived";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Goal Library
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {canManage
-              ? "Create reusable goals for employees to choose from."
-              : "Choose goals from this library to build your plan."}
-          </p>
-        </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Goal Library"
+        description={
+          canManage
+            ? "Goals employees can choose from. A monthly plan uses 3 goals whose weights add up to 100%. A quarterly plan uses 1 goal at 100%."
+            : "Goals you can build a plan from. A monthly plan uses 3 goals whose weights add up to 100%. A quarterly plan uses 1 goal at 100%."
+        }
+        actions={
+          <>
+            <Link className="ui-button" to={canManage ? "/goals/approvals" : "/goals/my"}>{canManage ? "Review employee plans" : "View my plans"}</Link>
+            {isEmployee && <Link className="ui-button ui-button-primary" to="/goals/select">Select Goals</Link>}
+            {canManage && <Button variant="primary" onClick={handleOpenCreate}><Plus className="h-4 w-4" />New Goal Template</Button>}
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {isEmployee && (
-            <button
-              type="button"
-              onClick={() => navigate("/goals/select")}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <ListChecks className="h-4 w-4" />
-              Select Goals
-            </button>
-          )}
-
-          {canManage && (
-            <button
-              type="button"
-              onClick={handleOpenCreate}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              New Goal Template
-            </button>
-          )}
-        </div>
+      <div className="ui-panel">
+        <GoalFilters filters={filters} onFilterChange={updateFilters} onReset={resetFilters} showStatusFilter={canManage} />
+        <GoalTable
+          goals={goals}
+          loading={loading}
+          error={error}
+          canManage={canManage}
+          filtered={Boolean(filters.search || filters.type || (canManage && filters.status))}
+          onView={setViewingTemplate}
+          onEdit={handleOpenEdit}
+          onDelete={setDeleteTarget}
+          onToggleStatus={setStatusTarget}
+          onRetry={loadLibrary}
+          onReset={resetFilters}
+          onCreate={handleOpenCreate}
+        />
+        {!loading && !error && (
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            limit={pagination.limit}
+            onPageChange={changePage}
+          />
+        )}
       </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
-        <p>{canManage
-          ? "Start here: publish at least 3 monthly goals or 1 quarterly goal. Employees choose goals; you review their plans."
-          : "Monthly: choose 3 goals. Quarterly: choose 1. Submit your plan, then update progress after approval."}</p>
-        <button type="button" onClick={() => navigate(canManage ? "/goals/approvals" : "/goals/my")} className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-900">
-          {canManage ? "Review employee plans" : "View my plans"}
-        </button>
-      </div>
-
-      <GoalFilters
-        filters={filters}
-        onFilterChange={updateFilters}
-        onReset={resetFilters}
-        showStatusFilter={canManage}
-      />
-
-      <GoalTable
-        goals={goals}
-        loading={loading}
-        error={error}
-        canManage={canManage}
-        onView={(tpl) => setViewingTemplate(tpl)}
-        onEdit={handleOpenEdit}
-        onDelete={setDeleteTarget}
-        onToggleStatus={(tpl) => setStatusTarget(tpl)}
-        onRetry={loadLibrary}
-      />
-
-      <Pagination
-        page={pagination.page}
-        totalPages={pagination.totalPages}
-        total={pagination.total}
-        limit={pagination.limit}
-        onPageChange={changePage}
-      />
 
       {/* Create / Edit Template Modal */}
       <Modal
@@ -238,46 +208,23 @@ const GoalLibraryPage = () => {
         {viewingTemplate && (
           <div className="space-y-4 text-sm">
             <div>
-              <h3 className="text-base font-bold text-slate-900">
-                {viewingTemplate.title}
-              </h3>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <span className="inline-flex rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 capitalize">
-                  {viewingTemplate.type}
-                </span>
-                {canManage && (
-                  <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 capitalize">
-                    {viewingTemplate.status || "active"}
-                  </span>
-                )}
-                {viewingTemplate.category && (
-                  <span className="inline-flex rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                    {viewingTemplate.category}
-                  </span>
-                )}
-              </div>
+              <h3 className="text-base font-semibold">{viewingTemplate.title}</h3>
+              {viewingTemplate.description && <p className="mt-1 whitespace-pre-wrap text-slate-600">{viewingTemplate.description}</p>}
             </div>
-
-            {viewingTemplate.description && (
-              <p className="text-slate-600 leading-relaxed">
-                {viewingTemplate.description}
-              </p>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-              <div className="rounded-lg bg-slate-50 p-3">
-                <span className="text-xs text-slate-500 block">KPI</span>
-                <span className="font-semibold text-slate-900">
-                  {viewingTemplate.kpi}
-                </span>
-              </div>
-              <div className="rounded-lg bg-slate-50 p-3">
-                <span className="text-xs text-slate-500 block">Target</span>
-                <span className="font-semibold text-slate-900">
-                  {viewingTemplate.target}
-                </span>
-              </div>
-            </div>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-slate-200 pt-4">
+              {[
+                ["Measured by", viewingTemplate.kpi],
+                ["Target", viewingTemplate.target],
+                ["Plan type", viewingTemplate.type === "quarterly" ? "Quarterly" : "Monthly"],
+                ["Category", viewingTemplate.category || "Uncategorised"],
+                canManage && ["Status", viewingTemplate.status === "archived" ? "Archived" : "Active"],
+              ].filter(Boolean).map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs text-slate-500">{label}</dt>
+                  <dd className="font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         )}
       </Modal>

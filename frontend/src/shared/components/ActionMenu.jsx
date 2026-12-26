@@ -6,7 +6,7 @@ const inset = 8;
 const gap = 6;
 const entries = node => [...(node?.querySelectorAll('button:not(:disabled)') || [])];
 
-export default function ActionMenu({ label = 'Actions', items, children }) {
+export default function ActionMenu({ label = 'Actions', items, header, className = '', children }) {
   const [open, setOpen] = useState(false);
   const button = useRef(null);
   const menu = useRef(null);
@@ -101,7 +101,7 @@ export default function ActionMenu({ label = 'Actions', items, children }) {
   }
 
   return <>
-    <button ref={button} type="button" className="ui-button shrink-0" aria-label={label} aria-haspopup="menu" aria-expanded={open}
+    <button ref={button} type="button" className={`ui-button shrink-0 ${children ? '' : 'ui-button-ghost ui-button-icon'} ${className}`} aria-label={label} aria-haspopup="menu" aria-expanded={open}
       aria-controls={open ? id : undefined} onClick={()=>{ focusLast.current = false; setOpen(value=>!value); }}
       onKeyDown={event=>{
         if (['ArrowDown','ArrowUp'].includes(event.key)) {
@@ -118,9 +118,10 @@ export default function ActionMenu({ label = 'Actions', items, children }) {
     </button>
     {open&&createPortal(
       <div id={id} ref={menu} role="menu" aria-label={label} onKeyDown={onKeyDown} style={{visibility:'hidden'}}
-        className="action-popover fixed z-[90] w-max overflow-y-auto overscroll-contain rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+        className="action-popover fixed z-[90] w-max overflow-y-auto overscroll-contain rounded-lg border border-slate-200 bg-white p-1">
+        {header&&<div className="mb-1 border-b border-slate-200 px-2.5 pt-1.5 pb-2.5">{header}</div>}
         {items.filter(Boolean).map((item,i)=><button type="button" role="menuitem" key={i} disabled={item.disabled}
-          className={`flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm break-words hover:bg-slate-100 disabled:opacity-40 ${item.danger?'text-red-700':'text-slate-700'}`}
+          className={`flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-left text-sm break-words disabled:opacity-40 ${item.danger?'text-red-700 hover:bg-red-50':'text-slate-700 hover:bg-slate-100'}`}
           onClick={()=>{ close(); item.onClick(); }}>{item.label}</button>)}
       </div>, button.current?.closest('dialog[open]') || document.body
     )}

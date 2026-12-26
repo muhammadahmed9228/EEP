@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getAuditLogsThunk, setAuditActionFilter, setAuditFilters, setAuditPage } from "../employeeSlice";
 import Pagination from "../../../shared/components/Pagination";
-import Loader from "../../../shared/components/Loader";
+import { RefreshCw } from "lucide-react";
+import { Button, EmptyState, ErrorState, Field, TableSkeleton } from "../../../shared/components/DesignSystem";
 
 const label = (v = "") => v.toLowerCase().replaceAll("_", " ");
+const sentence = (v) => label(v).replace(/^./, (c) => c.toUpperCase());
 const text = (v) => v == null || v === "" ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v);
 
 export default function AuditHistoryTable() {
@@ -24,38 +26,61 @@ export default function AuditHistoryTable() {
     dispatch(setAuditActionFilter(""));
     dispatch(setAuditFilters({ search: "", from: "", to: "" }));
   };
-  return <div className="space-y-4">
-    <form onSubmit={apply} className="rounded-xl border bg-white p-4 space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h3 className="font-semibold">Activity audit history</h3><p className="text-xs text-slate-500">All recorded employee, goal and attendance events. Use Next to see older records.</p></div>
-        <button type="button" disabled={auditLoading} onClick={() => dispatch(getAuditLogsThunk())} className="rounded-lg border px-3 py-2 text-sm">Refresh</button>
-      </div>
-      <Disclosure desktopOpen title="Audit filters" className="min-w-0"><div className="flex flex-wrap items-end gap-3 text-xs text-slate-600">
-        <label>Search<input value={search} maxLength={100} onChange={(e) => setSearch(e.target.value)} placeholder="Actor name, email or action" className="mt-1 block rounded-lg border px-3 py-2 text-sm" /></label>
-        <label>Action<select value={action} onChange={(e) => dispatch(setAuditActionFilter(e.target.value))} className="mt-1 block rounded-lg border px-3 py-2 text-sm"><option value="">All actions</option>{auditActions.map((a) => <option key={a} value={a}>{label(a)}</option>)}</select></label>
-        <label>From<input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="mt-1 block rounded-lg border px-3 py-2 text-sm" /></label>
-        <label>To<input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="mt-1 block rounded-lg border px-3 py-2 text-sm" /></label>
-        <button className="rounded-lg bg-slate-900 px-3 py-2 text-sm text-white">Apply</button>
-        <button type="button" onClick={clear} className="rounded-lg border px-3 py-2 text-sm">Clear</button>
-      </div></Disclosure>
-    </form>
-    {auditLoading ? <Loader label="Loading audit history..." /> : error ? <div role="alert" className="rounded-xl border bg-white p-4 text-red-700">{error}</div> : !auditLogs.length ? <p className="rounded-xl border bg-white p-8 text-center text-sm">No recorded activity matches these filters.</p> :
-      <div className="overflow-x-auto rounded-xl border bg-white"><table role="table" className="responsive-records min-w-full divide-y text-sm">
-        <thead role="rowgroup" className="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr role="row">{["Action", "Performed by", "Affected record", "Time (local)", "Details"].map((v) => <th role="columnheader" key={v} className="px-4 py-3">{v}</th>)}</tr></thead>
-        <tbody role="rowgroup" className="divide-y">{auditLogs.map((log) => <tr role="row" key={log._id || log.id} className="align-top">
-          <td role="cell" className="record-main px-4 py-3"><p className="font-medium capitalize">{label(log.metadata?.event || log.action)}</p><p className="text-xs text-slate-500">{log.action}</p></td>
-          <td role="cell" data-label="Performed by" className="px-4 py-3"><p>{log.actor?.name || log.actor?.email || "Unknown actor"}</p><p className="text-xs text-slate-500">{log.actor?.email}</p><p className="text-xs capitalize text-slate-500">{log.actor?.role}</p></td>
-          <td role="cell" data-label="Affected record" className="px-4 py-3"><p>{log.target?.label || (log.target?.id ? log.target.model : "Batch operation")}</p><p className="text-xs text-slate-500">{log.target?.email}</p><p className="break-all text-xs text-slate-400">{log.target?.model} {text(log.target?.id)}</p></td>
-          <td role="cell" data-label="Time" className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{log.createdAt ? new Date(log.createdAt).toLocaleString() : "—"}</td>
-          <td role="cell" className="record-full min-w-64 max-w-lg px-4 py-3"><p className="text-xs text-slate-600">{log.changes?.length ? `${log.changes.length} field(s) changed` : log.metadata?.event ? label(log.metadata.event) : Object.keys(log.metadata || {}).length ? "Event details recorded" : "No field changes recorded"}</p>
-            <details className="mt-2"><summary className="cursor-pointer text-xs font-medium">View details</summary><dl className="mt-2 space-y-2 break-words text-xs">
-              {(log.changes || []).map((c, i) => <div key={i}><dt className="font-semibold">{c.field}</dt><dd>{text(c.oldValue)} → {text(c.newValue)}</dd></div>)}
-              {Object.entries(log.metadata || {}).map(([key, value]) => <div key={key}><dt className="font-semibold capitalize">{label(key)}</dt><dd>{text(value)}</dd></div>)}
-              <div><dt className="font-semibold">Audit record ID</dt><dd>{log._id || log.id}</dd></div>
-            </dl></details>
-          </td>
-        </tr>)}</tbody>
-      </table></div>}
-    <Pagination page={page.page} totalPages={page.totalPages} total={page.total} limit={page.limit} onPageChange={(p) => dispatch(setAuditPage(p))} />
-  </div>;
+  const filtered = Boolean(action || filters.search || filters.from || filters.to);
+  const summary = (log) => log.changes?.length
+    ? `${log.changes.length} ${log.changes.length === 1 ? "field" : "fields"} changed`
+    : log.metadata?.event ? label(log.metadata.event)
+      : Object.keys(log.metadata || {}).length ? "Event details recorded" : "No field changes recorded";
+
+  return (
+    <div className="ui-panel" aria-busy={auditLoading}>
+      <form onSubmit={apply} className="ui-toolbar !items-end">
+        <Field label="Search" className="w-full sm:w-56"><input value={search} maxLength={100} onChange={(e) => setSearch(e.target.value)} placeholder="Person, email or action" className="ui-field w-full" /></Field>
+        <Disclosure desktopOpen title="Audit filters" className="w-full sm:w-auto">
+          <div className="flex flex-wrap items-end gap-2">
+            <Field label="Action"><select value={action} onChange={(e) => dispatch(setAuditActionFilter(e.target.value))} className="ui-field"><option value="">All actions</option>{auditActions.map((a) => <option key={a} value={a}>{sentence(a)}</option>)}</select></Field>
+            <Field label="From"><input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="ui-field" /></Field>
+            <Field label="To"><input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="ui-field" /></Field>
+          </div>
+        </Disclosure>
+        <Button type="submit">Apply</Button>
+        {(filtered || search || from || to) && <Button variant="ghost" onClick={clear}>Clear</Button>}
+        <Button variant="ghost" className="ui-button-icon sm:ml-auto" disabled={auditLoading} onClick={() => dispatch(getAuditLogsThunk())} aria-label="Refresh audit history" title="Refresh audit history"><RefreshCw className={`h-3.5 w-3.5 ${auditLoading ? "animate-spin" : ""}`} /></Button>
+      </form>
+      {auditLoading && !auditLogs.length ? (
+        <TableSkeleton label="Loading audit history" />
+      ) : error ? (
+        <ErrorState title="Audit history could not load" message={error} onRetry={() => dispatch(getAuditLogsThunk())} />
+      ) : !auditLogs.length ? (
+        <EmptyState title={filtered ? "No activity matches these filters" : "No activity recorded yet"} action={filtered && <Button onClick={clear}>Clear filters</Button>}>{filtered ? "Widen the dates or choose another action." : "Employee, goal and attendance changes are listed here as they happen."}</EmptyState>
+      ) : (
+        <table role="table" className="ui-table responsive-records md:table-fixed">
+          <thead role="rowgroup"><tr role="row">{["What happened", "Done by", "Affected", "When"].map((v) => <th role="columnheader" key={v} className={v === "When" ? "w-[17%]" : ""}>{v}</th>)}</tr></thead>
+          <tbody role="rowgroup">
+            {auditLogs.map((log) => (
+              <tr role="row" key={log._id || log.id} className="*:!align-top">
+                <td role="cell" className="record-main">
+                  <p className="font-medium">{sentence(log.metadata?.event || log.action)}</p>
+                  <details className="text-xs text-slate-500">
+                    <summary>{summary(log)}</summary>
+                    <dl className="mt-2 space-y-1.5 break-words text-slate-700">
+                      {(log.changes || []).map((c, i) => <div key={i}><dt className="font-medium">{c.field}</dt><dd>{text(c.oldValue)} → {text(c.newValue)}</dd></div>)}
+                      {Object.entries(log.metadata || {}).map(([key, value]) => <div key={key}><dt className="font-medium">{sentence(key)}</dt><dd>{text(value)}</dd></div>)}
+                      <div><dt className="font-medium">Event</dt><dd>{log.action}</dd></div>
+                      <div><dt className="font-medium">Record</dt><dd>{log.target?.model} {text(log.target?.id)}</dd></div>
+                      <div><dt className="font-medium">Audit ID</dt><dd>{log._id || log.id}</dd></div>
+                    </dl>
+                  </details>
+                </td>
+                <td role="cell" data-label="Done by"><p className="truncate">{log.actor?.name || log.actor?.email || "Unknown"}</p><p className="truncate text-xs text-slate-500" title={log.actor?.email}>{log.actor?.email}</p></td>
+                <td role="cell" data-label="Affected"><p className="truncate">{log.target?.label || (log.target?.id ? log.target.model : "Batch operation")}</p><p className="truncate text-xs text-slate-500" title={log.target?.email}>{log.target?.email}</p></td>
+                <td role="cell" data-label="When">{log.createdAt ? new Date(log.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {!error && auditLogs.length > 0 && <Pagination page={page.page} totalPages={page.totalPages} total={page.total} limit={page.limit} loading={auditLoading} onPageChange={(p) => dispatch(setAuditPage(p))} />}
+    </div>
+  );
 }

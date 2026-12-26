@@ -3,11 +3,7 @@ import DataFreshness from "../../../shared/components/DataFreshness";
 
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import {
-  RefreshCw,
-  AlertCircle,
-  Calendar,
-} from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
 import { ROLES } from "../../../shared/constants/roles";
 import { fetchEmployees } from "../../employees/services/employeeService";
@@ -20,7 +16,7 @@ import AsanaTaskTable from "../components/AsanaTaskTable";
 import AsanaUnlinkedNotice from "../components/AsanaUnlinkedNotice";
 import AsanaUserExplorer from "../components/AsanaUserExplorer";
 
-import { Skeleton } from "../../../shared/components/DesignSystem";
+import { Button, EmptyState, ErrorState, Field, Metric, Notice, PageControls, PageHeader, TableSkeleton, Tabs } from "../../../shared/components/DesignSystem";
 
 const AsanaStatsPage = () => {
   const { user } = useSelector((state) => state.auth);
@@ -35,8 +31,6 @@ const AsanaStatsPage = () => {
     month,
     selectedEmployeeId,
     employee,
-    source,
-    calculatedAt,
     summary,
     stats,
     tasks,
@@ -46,7 +40,6 @@ const AsanaStatsPage = () => {
     taskStatusFilter,
     loading,
     error,
-    errorStatus,
     isAsanaUnlinked,
     loadStats,
     changeMonth,
@@ -133,296 +126,90 @@ const AsanaStatsPage = () => {
     selectedEmployeeMeta?.name ||
     (selectedEmployeeId === "me" ? user?.name : null);
 
+  const context = [employee?.department, employee?.employeeId, employee?.email].filter(Boolean).join(" · ");
+  const noTasks = (
+    <EmptyState title={`No tasks due in ${month}`}>
+      Only tasks visible to the company Asana connection are counted. Try another month, or ask HR to check the connection's project access.
+    </EmptyState>
+  );
+
   return (
-    <div className="space-y-6">
-      {/* Page header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Task Performance
-          </h1>
-
-          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
-            {canSelectEmployee
-              ? "Choose an employee and month, then review tasks that need attention."
-              : "Review your deadlines and open tasks in Asana to update them."}
-          </p>
-        </div>
-
-        {activeTab === "employees" && (
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={loading}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 self-start rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-50 sm:self-auto"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${
-                loading ? "animate-spin" : ""
-              }`}
-            />
-
-            <span>
-              {loading ? "Refreshing..." : "Refresh"}
-            </span>
-          </button>
+    <div className="space-y-5">
+      <PageHeader
+        title="Task Performance"
+        description="How Asana tasks due this month were delivered. The on-time rate is half of WES."
+        actions={activeTab === "employees" && (
+          <Button onClick={handleRefresh} disabled={loading}><RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />Refresh</Button>
         )}
-      </div>
+      >
+        {canSelectEmployee && <Tabs label="Asana statistics views" value={activeTab} onChange={setActiveTab} items={[["employees", "Employee statistics"], ["explorer", "Asana workspace users"]]} />}
+      </PageHeader>
 
-      {/* HR/CEO tabs */}
-      {canSelectEmployee && (
-        <div
-          role="group"
-          aria-label="Asana statistics views"
-          className="workspace-tabs"
-        >
-          <button
-            type="button"
-            onClick={() => setActiveTab("employees")}
-            aria-pressed={activeTab === "employees"}
-            className={`border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
-              activeTab === "employees"
-                ? "border-slate-900 text-slate-900"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            Employee Statistics
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("explorer")}
-            aria-pressed={activeTab === "explorer"}
-            className={`border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
-              activeTab === "explorer"
-                ? "border-slate-900 text-slate-900"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            Asana User Explorer
-          </button>
-        </div>
-      )}
-
-      {/* Explorer view */}
       {activeTab === "explorer" && canSelectEmployee ? (
-        <AsanaUserExplorer
-          month={month}
-          onMonthChange={changeMonth}
-        />
+        <AsanaUserExplorer month={month} onMonthChange={changeMonth} />
       ) : (
-        /* Existing Employee Statistics view */
-        <div className="space-y-6">
-          {directoryError && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{directoryError}</p>}
-          {/* Month & Employee Controls */}
-          <div className="flex flex-col flex-wrap items-stretch gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-end">
-            <div>
-              <label
-                htmlFor="asana-stats-month"
-                className="mb-1 block text-xs font-medium text-slate-700"
-              >
-                Reporting Month
-              </label>
+        <>
+          {directoryError && <Notice tone="warning">{directoryError}</Notice>}
 
-              <div className="relative">
-                <Calendar
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                />
+          <PageControls status={summary && !isAsanaUnlinked && <DataFreshness data={stats} loading={loading} error={error} />}>
+              <Field label="Month">
+                <input id="asana-stats-month" type="month" value={month} onChange={(e) => changeMonth(e.target.value)} className="ui-field" />
+              </Field>
+              {canSelectEmployee && (
+                <Field label="Employee" className="w-full sm:w-72">
+                  <select id="asana-stats-employee" value={selectedEmployeeId} onChange={(e) => changeEmployee(e.target.value)} disabled={employeesLoading && !employeesList.length} aria-busy={employeesLoading} className="ui-field w-full">
+                    <option value="me">My statistics ({user?.name || "Me"})</option>
+                    {employeesList.map((emp) => {
+                      const empId = emp.id || emp._id;
+                      if (String(empId) === String(user?.id || user?._id)) return null;
+                      return <option key={empId} value={empId}>{emp.name}{emp.department ? ` · ${emp.department}` : ""}</option>;
+                    })}
+                    {selectedEmployeeId !== "me" && !employeesList.some((emp) => String(emp.id || emp._id) === String(selectedEmployeeId)) && <option value={selectedEmployeeId}>Selected employee</option>}
+                  </select>
+                </Field>
+              )}
+          </PageControls>
 
-                <input
-                  id="asana-stats-month"
-                  type="month"
-                  value={month}
-                  onChange={(e) => changeMonth(e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-              </div>
-            </div>
-
-            {canSelectEmployee && (
-              <div className="min-w-0 sm:min-w-[240px] max-w-sm flex-1">
-                <label
-                  htmlFor="asana-stats-employee"
-                  className="mb-1 block text-xs font-medium text-slate-700"
-                >
-                  Employee
-                </label>
-
-                <select
-                  id="asana-stats-employee"
-                  value={selectedEmployeeId}
-                  onChange={(e) =>
-                    changeEmployee(e.target.value)
-                  }
-                  disabled={employeesLoading && !employeesList.length}
-                  aria-busy={employeesLoading}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-                >
-                  <option value="me">
-                    My Statistics ({user?.name || "Me"})
-                  </option>
-
-                  {employeesList.map((emp) => {
-                    if (String(emp.id || emp._id) === String(user?.id || user?._id)) return null;
-                    const empId = emp.id || emp._id;
-
-                    return (
-                      <option key={empId} value={empId}>
-                        {emp.name}
-                        {emp.employeeId
-                          ? ` (${emp.employeeId})`
-                          : ""}
-                        {emp.department
-                          ? ` — ${emp.department}`
-                          : ""}
-                      </option>
-                    );
-                  })}
-
-                  {selectedEmployeeId !== "me" &&
-                    !employeesList.some(
-                      (emp) =>
-                        String(emp.id || emp._id) ===
-                        String(selectedEmployeeId)
-                    ) && (
-                      <option value={selectedEmployeeId}>
-                        Selected Employee
-                      </option>
-                    )}
-                </select>
-              </div>
-            )}
-          </div>
-
-          {/* Employee & Sync Metadata */}
-          {employee && !isAsanaUnlinked && !loading && (
-            <div className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 sm:flex-row sm:items-center">
-              <div>
-                <span className="font-semibold text-slate-900">
-                  {employee.name}
-                </span>
-
-                {employee.email
-                  ? ` · ${employee.email}`
-                  : ""}
-
-                {employee.employeeId
-                  ? ` · ${employee.employeeId}`
-                  : ""}
-
-                {employee.department
-                  ? ` · ${employee.department}`
-                  : ""}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 text-slate-500">
-                {source && (
-                  <span>
-                    Source:{" "}
-                    <strong className="text-slate-700">
-                      {source === "asana_live" ? "Asana" : source}
-                    </strong>
-                  </span>
-                )}
-
-                {calculatedAt && (
-                  <span>
-                    Updated:{" "}
-                    <strong className="text-slate-700">
-                      {new Date(
-                        calculatedAt
-                      ).toLocaleString()}
-                    </strong>
-                  </span>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Employee statistics states */}
           {loading && !summary ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-10">
-              <div className="space-y-3" role="status" aria-label="Loading Task Performance"><Skeleton className="h-8 w-48"/><Skeleton className="h-40 w-full"/></div>
+            <div className="space-y-5">
+              <div className="metric-strip">{["Due this month", "Completed", "On time", "Delayed", "Pending"].map((label) => <Metric key={label} label={label} loading />)}</div>
+              <div className="ui-panel"><TableSkeleton label="Loading Task Performance" /></div>
             </div>
           ) : isAsanaUnlinked ? (
-            <AsanaUnlinkedNotice
-              message={error}
-              employeeName={targetEmployeeName}
-              canManage={canSelectEmployee}
-            />
+            <AsanaUnlinkedNotice message={error} employeeName={targetEmployeeName} canManage={canSelectEmployee} />
           ) : error && !summary ? (
-            <div
-              role="alert"
-              className="flex flex-col justify-between gap-4 rounded-xl border border-red-200 bg-white p-6 sm:flex-row sm:items-center"
-            >
-              <div className="flex items-start gap-3">
-                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-
-                <div>
-                  <p className="text-sm font-semibold text-red-800">
-                    {errorStatus
-                      ? `Error ${errorStatus}`
-                      : "Unable to load stats"}
-                  </p>
-
-                  <p className="mt-0.5 text-sm text-red-700">
-                    {error}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleRefresh}
-                className="shrink-0 cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-              >
-                Retry
-              </button>
-            </div>
+            <div className="ui-panel"><ErrorState title="Task statistics could not load" message={error} onRetry={handleRefresh} /></div>
           ) : !summary ? (
-            <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-10 text-center">
-              <p className="text-sm font-semibold text-slate-900">
-                No Asana statistics available for {month}
-              </p>
-
-              <p className="text-xs text-slate-500">
-                Select another reporting month or click Refresh.
-              </p>
-            </div>
+            <div className="ui-panel"><EmptyState title={`No Asana statistics for ${month}`} action={<Button onClick={handleRefresh}>Refresh</Button>}>Choose another month, or refresh to check again.</EmptyState></div>
           ) : (
-            <div className="space-y-6">
-              <DataFreshness data={stats} loading={loading} error={error} />
+            <>
+              {employee && !loading && (
+                <p className="text-sm text-slate-600"><span className="mr-1.5 text-lg font-semibold tracking-tight text-slate-900">{employee.name}</span>{" "}{context && <span className="inline-block max-w-full break-words">{context}</span>}</p>
+              )}
               <AsanaSummaryCards summary={summary} />
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
-                <p>{summary.overdue > 0 ? `${summary.overdue} overdue task(s). Open them in Asana to review deadlines or update progress.` : summary.total === 0 ? "No visible tasks are due in this month. Try another month or ask HR to check the Asana connection’s project access." : "Review upcoming deadlines and keep task progress updated in Asana."}</p>
-                {summary.overdue > 0 && <button type="button" onClick={() => changeTaskStatusFilter("overdue")} className="shrink-0 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-700">Show overdue</button>}
-              </div>
-
-              <AsanaTaskFilters
-                statusFilter={taskStatusFilter}
-                onStatusChange={changeTaskStatusFilter}
-                totalCount={tasks.length}
-                filteredCount={filteredTasks.length}
+              <AsanaTaskTable
+                key={`${selectedEmployeeId}-${month}-${taskStatusFilter}`}
+                tasks={filteredTasks}
+                toolbar={<AsanaTaskFilters tasks={tasks} statusFilter={taskStatusFilter} onStatusChange={changeTaskStatusFilter} />}
+                empty={tasks.length ? <EmptyState title="No tasks with this status" action={<Button onClick={() => changeTaskStatusFilter("all")}>Show all tasks</Button>} /> : noTasks}
               />
 
-              <AsanaTaskTable key={`${selectedEmployeeId}-${month}-${taskStatusFilter}`} tasks={filteredTasks} />
+              {noDeadlineTasks.length > 0 && (
+                <details>
+                  <summary>{noDeadlineTasks.length} {noDeadlineTasks.length === 1 ? "task has" : "tasks have"} no deadline and {noDeadlineTasks.length === 1 ? "is" : "are"} not counted</summary>
+                  <p className="my-2 text-sm text-slate-500">These come from all months. Add a due date in Asana, then refresh, to count them in the right month.</p>
+                  <AsanaTaskTable tasks={noDeadlineTasks} />
+                </details>
+              )}
 
-              {noDeadlineTasks.length > 0 && <details className="rounded-xl border border-slate-200 bg-white p-4">
-                <summary className="cursor-pointer text-sm font-medium text-slate-700">Tasks without deadlines ({noDeadlineTasks.length}) — excluded from monthly scores</summary>
-                <p className="my-3 text-xs text-slate-500">These are visible assigned tasks across all months. Add a due date in Asana, then refresh to include them in the appropriate month.</p>
-                <AsanaTaskTable tasks={noDeadlineTasks} />
-              </details>}
-
-              <p className="text-xs text-slate-500">
-                Statistics reflect tasks due in {month},
-                excluding tasks without deadlines. These are
-                live Asana metrics, not finalized WES scores.
-              </p>
-              <details className="text-xs text-slate-500"><summary className="cursor-pointer">How these statistics work</summary><p className="mt-2">Only tasks visible to the company Asana connection are included. Zero does not prove the employee has no tasks. Reports use {report?.timezone || "the configured timezone"}; statuses reflect the latest fetch, not a historical month-end snapshot. Delayed combines overdue and completed-late tasks. Monthly percentages use all tasks due that month. Update tasks in Asana, then refresh here. WES also requires an approved monthly goal plan.</p></details>
-            </div>
+              <details className="text-sm text-slate-500">
+                <summary>How this is calculated</summary>
+                <p className="mt-2 max-w-[80ch]">Percentages use every task due in the month. Delayed combines overdue tasks and tasks finished late. Statuses reflect the latest fetch in {report?.timezone || "the configured timezone"}, not a month-end snapshot. Only tasks visible to the company Asana connection are included, so zero does not prove someone has no tasks. WES also needs an approved monthly goal plan.</p>
+              </details>
+            </>
           )}
-        </div>
+        </>
       )}
     </div>
   );

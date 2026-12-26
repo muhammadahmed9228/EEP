@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../../shared/services/api';
+import { Button } from '../../../shared/components/DesignSystem';
 export default function AttendanceIdentityProof() {
   const [data,setData]=useState(null),[code,setCode]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const [sendAfter,setSendAfter]=useState(0),[verifyAfter,setVerifyAfter]=useState(0),[now,setNow]=useState(Date.now);
@@ -36,16 +37,24 @@ export default function AttendanceIdentityProof() {
   if(!data)return null;
   const sendWait=Math.max(0,Math.ceil((sendAfter-now)/1000));
   const verifyWait=Math.max(0,Math.ceil((verifyAfter-now)/1000));
-  return <section className="ui-panel space-y-3 p-4">
-    <h2 className="font-semibold">Your Attendance identity</h2>
-    <p className="text-sm">{data.email} / {data.status.replaceAll('_',' ')}</p>
-    {data.pendingEmail&&!verified&&<>
-      <p className="break-words text-sm">Verify {data.pendingEmail} by {new Date(data.pendingEmailExpiresAt).toLocaleString()}. Enter the latest code, then ask HR to confirm the change.</p>
-      <p className="text-xs text-slate-600">If your code expires, request a new one. If the email change deadline passes, ask HR to start a new request.</p>
-      <button className="ui-button" disabled={busy||sendWait>0} onClick={()=>submit(true)}>{sendWait ? `Send again in ${sendWait}s` : 'Send verification code'}</button>
-      <label className="block text-sm">Verification code<input className="ui-field ml-2" autoComplete="one-time-code" inputMode="numeric" maxLength={6} value={code} onChange={e=>setCode(e.target.value)}/></label>
-      <button className="ui-button ui-button-primary" disabled={busy||verifyWait>0||!/^\d{6}$/.test(code)} onClick={()=>submit(false)}>{verifyWait ? `Verify again in ${verifyWait}s` : 'Verify mailbox'}</button>
-    </>}
-    {message&&<p role="status" className="text-sm">{message}</p>}
+  const status=data.status.replaceAll('_',' ');
+  if(!data.pendingEmail)return <p className="break-words text-xs text-slate-500">Your Attendance identity: {data.email}, {status}</p>;
+  return <section className="ui-panel">
+    <div className="ui-panel-header">
+      <h2 className="ui-section-title">Confirm your new Attendance email</h2>
+      <p className="break-words text-xs text-slate-500">Current: {data.email}, {status}</p>
+    </div>
+    <div className="space-y-3 p-[18px] text-sm">
+      {!verified&&<>
+        <p className="max-w-[80ch] break-words">Verify {data.pendingEmail} by {new Date(data.pendingEmailExpiresAt).toLocaleString()}. Enter the latest code, then ask HR to confirm the change.</p>
+        <div className="flex flex-wrap items-end gap-2">
+          <Button disabled={busy||sendWait>0} onClick={()=>submit(true)}>{sendWait ? `Send again in ${sendWait}s` : 'Send verification code'}</Button>
+          <label><span className="ui-label">Verification code</span><input className="ui-field w-32 tabular-nums" autoComplete="one-time-code" inputMode="numeric" maxLength={6} value={code} onChange={e=>setCode(e.target.value)}/></label>
+          <Button variant="primary" disabled={busy||verifyWait>0||!/^\d{6}$/.test(code)} onClick={()=>submit(false)}>{verifyWait ? `Verify again in ${verifyWait}s` : 'Verify mailbox'}</Button>
+        </div>
+        <p className="text-xs text-slate-500">If your code expires, request a new one. If the deadline passes, ask HR to start a new request.</p>
+      </>}
+      {message&&<p role="status">{message}</p>}
+    </div>
   </section>;
 }

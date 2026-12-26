@@ -15,6 +15,8 @@ import AttendanceAccess from "../components/AttendanceAccess";
 import InviteLinkModal from "../components/InviteLinkModal";
 import { generateEmployeeInviteLink } from "../services/employeeService";
 import Modal from "../../../shared/components/Modal";
+import { Button, PageHeader, Tabs } from "../../../shared/components/DesignSystem";
+import Disclosure from "../../../shared/components/Disclosure";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import Pagination from "../../../shared/components/Pagination";
 import {
@@ -24,6 +26,13 @@ import {
   getAuditLogsThunk,
   clearEmployeeErrors,
 } from "../employeeSlice";
+
+const setupSteps = [
+  ["Add them", "Add one employee, import a CSV, or sync the company Asana workspace."],
+  ["Give them a way in", "Check their email, department and ID. Use the row menu to generate a private password setup link, or let them use their approved Google account."],
+  ["Confirm access", "Check the Sign-in column. Asana linking is separate from portal access."],
+  ["When someone leaves", "Deactivate their account to end their sessions and cancel outstanding invites. Their history stays available."],
+];
 
 const EmployeesPage = () => {
   const dispatch = useDispatch();
@@ -141,97 +150,73 @@ const EmployeesPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header & Top Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            People
-          </h1>
-          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
-            Add people, set up access, and keep employee records up to date.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleOpenCreate}
-            className="inline-flex items-center gap-2 min-h-11 px-4 py-2 text-sm font-medium text-white sm:min-h-0 bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-          >
-            <UserPlus className="h-4 w-4" />
-            Add Employee
-          </button>
-          <ActionMenu label="People tools" items={[{label:"Refresh directory",disabled:loading,onClick:refreshData},{label:"Import CSV",onClick:()=>setCsvModalOpen(true)},{label:"Sync Asana",onClick:()=>setAsanaModalOpen(true)}]}/>
-        </div>
-      </div>
-
-      {/* View Switcher: Directory vs Audit History */}
-      <div className="workspace-tabs" role="group" aria-label="People sections">
-        <button
-          type="button"
-          onClick={() => setActiveTab("directory")}
-          className={`pb-3 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
-            activeTab === "directory"
-              ? "border-slate-900 text-slate-900"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          Directory
-        </button>
-
-        <button type="button" onClick={() => setActiveTab("attendance-access")} className={`pb-3 text-sm font-medium border-b-2 transition-colors ${activeTab === "attendance-access" ? "border-slate-900 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}>Attendance Access</button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("audit")}
-          className={`pb-3 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
-            activeTab === "audit"
-              ? "border-slate-900 text-slate-900"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          Audit History
-        </button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="People"
+        description="Add people, set up access and keep employee records up to date."
+        actions={
+          <>
+            <ActionMenu label="People tools" className="!border-slate-300 !bg-white" items={[{label:"Refresh directory",disabled:loading,onClick:refreshData},{label:"Import CSV",onClick:()=>setCsvModalOpen(true)},{label:"Sync Asana",onClick:()=>setAsanaModalOpen(true)}]}/>
+            <Button variant="primary" onClick={handleOpenCreate}>
+              <UserPlus className="h-4 w-4" />
+              Add Employee
+            </Button>
+          </>
+        }
+      >
+        <Tabs
+          label="People sections"
+          value={activeTab}
+          onChange={setActiveTab}
+          items={[["directory", "Directory"], ["attendance-access", "Attendance Access"], ["audit", "Audit History"]]}
+        />
+      </PageHeader>
 
       {activeTab === "directory" ? (
         <div className="space-y-4">
-          <details className="px-1 text-slate-500">
-            <summary className="cursor-pointer text-xs font-medium">Need help getting started?</summary>
-            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-600">
-              <li>Add one employee, import a CSV, or sync the company Asana workspace.</li>
-              <li>Check their email, department and ID. Use the key icon to generate a private password setup link, or let them sign in with their approved Google account.</li>
-              <li>Check Login setup and Last sign-in. Asana linking is separate from portal access.</li>
-              <li>When someone leaves, deactivate their account to revoke sessions and outstanding invites. Their history stays available.</li>
+          <div className="ui-panel">
+            <EmployeeFilters filters={filters} onFilterChange={updateFilters} onReset={resetFilters}>
+              {!loading && !error && pagination.total > 0 && <p className="text-sm font-semibold text-slate-900 tabular-nums">{pagination.total} {pagination.total === 1 ? "person" : "people"}</p>}
+              {directoryCache && <DataFreshness data={{ clientCache: directoryCache }} loading={loading} error={error} />}
+            </EmployeeFilters>
+
+            <EmployeeTable
+              employees={employees}
+              loading={loading}
+              error={error}
+              filtered={Boolean(filters.search || filters.role || filters.status)}
+              currentUserRole={user?.role}
+              currentUserId={user?.id || user?._id}
+              onEdit={handleOpenEdit}
+              onGenerateInvite={setInviteTarget}
+              inviteBusy={inviteBusy}
+              onToggleStatus={(emp) => setStatusTarget(emp)}
+              onRetry={loadEmployees}
+              onReset={resetFilters}
+              onCreate={handleOpenCreate}
+            />
+
+            {!loading && !error && (
+              <Pagination
+                page={pagination.page}
+                totalPages={pagination.totalPages}
+                total={pagination.total}
+                limit={pagination.limit}
+                onPageChange={changePage}
+              />
+            )}
+          </div>
+
+          <Disclosure title="How to set someone up" className="rounded-[10px] border border-slate-300 bg-slate-100 px-[18px]">
+            <ol className="grid gap-x-8 gap-y-4 border-t border-slate-300 pt-4 pb-5 text-sm sm:grid-cols-2 xl:grid-cols-4">
+              {setupSteps.map(([title, text], index) => (
+                <li key={title} className="flex gap-3">
+                  <span aria-hidden="true" className="text-lg leading-6 font-semibold text-slate-500 tabular-nums">{index + 1}</span>
+                  <div><p className="font-semibold text-slate-900">{title}</p><p className="mt-0.5 text-slate-600">{text}</p></div>
+                </li>
+              ))}
             </ol>
-          </details>
-          {directoryCache && <DataFreshness data={{ clientCache: directoryCache }} loading={loading} error={error} />}
-          <EmployeeFilters
-            filters={filters}
-            onFilterChange={updateFilters}
-            onReset={resetFilters}
-          />
-
-          <EmployeeTable
-            employees={employees}
-            loading={loading}
-            error={error}
-            currentUserRole={user?.role}
-            currentUserId={user?.id || user?._id}
-            onEdit={handleOpenEdit}
-            onGenerateInvite={setInviteTarget}
-            inviteBusy={inviteBusy}
-            onToggleStatus={(emp) => setStatusTarget(emp)}
-            onRetry={loadEmployees}
-          />
-
-          <Pagination
-            page={pagination.page}
-            totalPages={pagination.totalPages}
-            total={pagination.total}
-            limit={pagination.limit}
-            onPageChange={changePage}
-          />
+          </Disclosure>
         </div>
       ) : activeTab === "attendance-access" ? (
         <AttendanceAccess />

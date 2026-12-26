@@ -24,7 +24,7 @@ import { ROLES } from "../shared/constants/roles";
 const AppRouter = () => {
   return (
     <BrowserRouter>
-      <Suspense fallback={<div className="px-6 py-8 text-sm text-slate-500" role="status">Loading page...</div>}>
+      <Suspense fallback={<div className="px-7 py-6 text-sm text-slate-500" role="status">Loading</div>}>
       <Routes>
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<LoginPage />} />

@@ -1,19 +1,103 @@
-﻿import {Clock3,Monitor,ArrowDownToLine,ArrowUpFromLine} from 'lucide-react';
-import AttendanceStatusBadge from './AttendanceStatusBadge';
+import { useMemo, useState } from 'react';
 import EmployeeAvatar from '../../../shared/components/EmployeeAvatar';
+import { EmptyState, Metric } from '../../../shared/components/DesignSystem';
 import AttendanceCalendar from './AttendanceCalendar';
+import AttendanceStatusBadge from './AttendanceStatusBadge';
 import AttendanceTable from './AttendanceTable';
-import {duration,formatTime} from './formatAttendance';
-import {yes,panel,control} from './attendanceUI';
-import {useState} from 'react';
-export default function EmployeeAttendance({data,month,onMonth,manage,directory,employeeId,onEmployee}){
- const [selected,setSelected]=useState('');const [search,setSearch]=useState('');const [sort,setSort]=useState('newest');
- const e=data?.employee;const s=data?.summary;const r=data?.today;const list=(data?.records||[]).slice().sort((a,b)=>sort==='newest'?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
- return <div className="space-y-4">{manage&&<div className={`${panel} flex flex-wrap items-end gap-3 p-4`}><label className="min-w-0 basis-full flex-1 sm:basis-44 text-xs font-medium text-slate-500">Find employee<input className={`${control} mt-1 w-full`} placeholder="Search name or email" value={search} onChange={ev=>setSearch(ev.target.value)}/></label><label className="min-w-0 basis-full flex-1 sm:basis-52 text-xs font-medium text-slate-500">Employee<select className={`${control} mt-1 w-full`} value={employeeId} onChange={ev=>{onEmployee(ev.target.value);setSelected('');}}><option value="me">My attendance</option>{directory.filter(x=>`${x.name} ${x.email}`.toLowerCase().includes(search.toLowerCase())).map(x=><option key={x.id} value={x.id}>{x.name} · {x.status}</option>)}{employeeId!=='me'&&!directory.some(x=>x.id===employeeId&&`${x.name} ${x.email}`.toLowerCase().includes(search.toLowerCase()))&&<option value={employeeId}>{e?.name||'Selected employee'}</option>}</select></label></div>}
- {e&&<div className={`${panel} flex flex-wrap items-center gap-4 p-4`}><EmployeeAvatar name={e.name} src={e.picture} size="h-12 w-12"/><div className="min-w-0 flex-1"><h2 className="truncate font-semibold text-slate-900">{e.name}</h2><p className="truncate text-xs text-slate-500">{e.email} · {e.department||'Department not set'} · {e.designation||'Role not set'}</p></div>{manage&&<AttendanceStatusBadge value={e.status}/>}</div>}
- {data&&<><div className="grid gap-4 xl:grid-cols-3"><section className={`${panel} p-3 sm:p-5 xl:col-span-2`}><div className="flex items-start justify-between gap-2"><div><p className="text-xs font-medium text-slate-500">TODAY'S ATTENDANCE</p><h2 className="mt-1 text-lg font-semibold text-slate-900">{r?'Your day at a glance':'No record yet'}</h2></div><AttendanceStatusBadge value={r?.attendanceStatus||(r?'Status unavailable':'No Record')}/></div>{r?<div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">{[['Check-in',formatTime(r.checkInTime),ArrowDownToLine],['Check-out',formatTime(r.checkOutTime),ArrowUpFromLine],['Working time',duration(r.totalWorkingMinutes),Clock3],['Work mode',r.workStatus||'—',Monitor]].map(([k,v,Icon])=><div key={k}><p className="flex items-center gap-1.5 text-xs text-slate-400"><Icon className="h-3.5 w-3.5"/>{k}</p><p className="mt-1.5 text-sm font-semibold text-slate-800">{v}</p></div>)}</div>:<p className="mt-4 text-sm text-slate-500">A missing record does not mean absence.</p>}<div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">{yes(r?.isLate)&&<AttendanceStatusBadge value="Late"/>}{yes(r?.offTime)&&<AttendanceStatusBadge value="Early checkout"/>}<span>Mark attendance in the 9Xero Attendance Chrome Extension.</span></div></section>
- <section className={`${panel} p-3 sm:p-5`}><p className="text-xs font-medium text-slate-500">MONTHLY WORKING HOURS</p><p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{s?.totalWorkingHours??'—'} <span className="text-sm font-normal text-slate-400">hrs</span></p><p className="mt-1 text-xs text-slate-500">{s?.presentDays??'—'} recorded days this month</p><div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-4 text-xs">{[['Completed',s?.completedDays],['Incomplete',s?.incompleteDays],['Late arrivals',s?.lateDays],['Early checkout',s?.earlyCheckoutDays],['On-site',s?.onSiteDays],['Work from home',s?.workFromHomeDays]].map(([k,v])=><div key={k} className="flex justify-between gap-2"><span className="text-slate-500">{k}</span><strong className="text-slate-800">{v??'—'}</strong></div>)}</div></section></div>
- <AttendanceCalendar month={month} onMonth={value=>{onMonth(value);setSelected('');}} records={data.records} selected={selected} onSelect={setSelected}/>
- <section className={`${panel} overflow-hidden`}><div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-5 sm:py-4"><div><h2 className="text-sm font-semibold">Attendance history</h2><p className="mt-1 text-xs text-slate-500">Recorded days in the selected month</p></div><label className="sr-only" htmlFor="history-sort">Sort history</label><select id="history-sort" className={control} value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div><AttendanceTable rows={list}/></section></>}
- </div>;
+import { duration, formatTime } from './formatAttendance';
+import { monthLabel, workMode, yes } from './attendanceUI';
+
+const orNull = (value) => (value === '—' ? null : value);
+
+export default function EmployeeAttendance({ data, month, onMonth, manage, directory, employeeId, onEmployee }) {
+  const [selected, setSelected] = useState('');
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('newest');
+  const employee = data?.employee;
+  const summary = data?.summary;
+  const today = data?.today;
+  const records = data?.records;
+
+  const list = useMemo(
+    () => (records || []).slice().sort((a, b) => (sort === 'newest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date))),
+    [records, sort],
+  );
+  const matches = directory.filter((person) => `${person.name} ${person.email}`.toLowerCase().includes(search.toLowerCase()));
+  const details = [employee?.department, employee?.designation, employee?.email].filter(Boolean).join(' · ');
+
+  return (
+    <div className="space-y-5">
+      {(manage || employee) && (
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {employee && (
+              <>
+                <EmployeeAvatar name={employee.name} src={employee.picture} size="h-11 w-11" />
+                <div className="min-w-0">
+                  <h2 className="truncate text-lg font-semibold tracking-tight">{employee.name}</h2>
+                  <p className="truncate text-xs text-slate-500">{details}{manage && employee.status !== 'active' ? ' · Inactive account' : ''}</p>
+                </div>
+              </>
+            )}
+          </div>
+          {manage && (
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+              <input type="search" aria-label="Find employee" className="ui-field w-full sm:w-48" placeholder="Find by name or email" value={search} onChange={(event) => setSearch(event.target.value)} />
+              <select aria-label="Employee" className="ui-field w-full sm:w-56" value={employeeId} onChange={(event) => { onEmployee(event.target.value); setSelected(''); }}>
+                <option value="me">My attendance</option>
+                {matches.map((person) => <option key={person.id} value={person.id}>{person.name}{person.status === 'active' ? '' : ` (${person.status})`}</option>)}
+                {employeeId !== 'me' && !matches.some((person) => person.id === employeeId) && <option value={employeeId}>{employee?.name || 'Selected employee'}</option>}
+              </select>
+            </div>
+          )}
+        </div>
+      )}
+
+      {data && (
+        <>
+          <section>
+            <div className="lead-strip">
+              <div className="ui-ink">
+                <h2 className="metric-label">Today</h2>
+                <p className="lead-value !text-[26px]">{today?.checkInTime ? orNull(formatTime(today.checkInTime)) : 'Not checked in'}</p>
+                <div className="mt-1.5"><AttendanceStatusBadge value={today?.attendanceStatus || (today ? 'Status unavailable' : 'No Record')} /></div>
+              </div>
+              <div className="metric-strip">
+                <Metric label="Check-out" value={orNull(formatTime(today?.checkOutTime))} note={yes(today?.offTime) ? 'Early checkout' : null} />
+                <Metric label="Working time" value={today?.checkOutTime ? orNull(duration(today.totalWorkingMinutes)) : null} note={today && !today.checkOutTime ? 'Shown after check-out' : null} />
+                <Metric label="Arrival" value={today?.checkInTime ? (yes(today?.isLate) ? 'Late' : 'On time') : null} note="As marked in Attendance" />
+                <Metric label="Work mode" value={workMode(today)} />
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">{today ? '' : 'No record yet. A missing record does not mean absence. '}Mark attendance in the 9Xero Attendance Chrome extension.</p>
+          </section>
+
+          <section>
+            <h2 className="ui-section-title mb-2">{monthLabel(month)}</h2>
+            <div className="metric-strip">
+              <Metric label="Working hours" value={summary?.totalWorkingHours} note="Completed days" />
+              <Metric label="Recorded days" value={summary?.presentDays} note={summary ? `${summary.onSiteDays ?? '—'} on-site, ${summary.workFromHomeDays ?? '—'} from home` : null} />
+              <Metric label="Incomplete" value={summary?.incompleteDays} note={summary?.completedDays == null ? 'Missing a check-out' : `${summary.completedDays} completed`} />
+              <Metric label="Late arrivals" value={summary?.lateDays} />
+              <Metric label="Early checkout" value={summary?.earlyCheckoutDays} />
+            </div>
+          </section>
+
+          <div className="grid items-start gap-5 xl:grid-cols-[336px_minmax(0,1fr)]">
+            <AttendanceCalendar month={month} onMonth={(value) => { onMonth(value); setSelected(''); }} records={records} selected={selected} onSelect={setSelected} />
+            <section className="ui-panel min-w-0">
+              <div className="ui-panel-header">
+                <h2 className="ui-section-title">Attendance history</h2>
+                <select aria-label="Sort history" className="ui-field" value={sort} onChange={(event) => setSort(event.target.value)}>
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+              </div>
+              <AttendanceTable rows={list} empty={<EmptyState title={`No records in ${monthLabel(month)}`}>Days appear here after a check-in. A missing record does not mean absence.</EmptyState>} />
+            </section>
+          </div>
+        </>
+      )}
+    </div>
+  );
 }

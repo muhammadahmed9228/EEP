@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { Target } from "lucide-react";
+import { Plus } from "lucide-react";
 import useGoalPlans from "../hooks/useGoalPlans";
 import GoalPlanCard from "../components/GoalPlanCard";
 import GoalProgressForm from "../components/GoalProgressForm";
-import Loader from "../../../shared/components/Loader";
+import { Button, EmptyState, ErrorState, PageHeader, Segmented, TableSkeleton } from "../../../shared/components/DesignSystem";
 import { updateGoalProgressThunk } from "../goalSlice";
 
 const MyGoalsPage = () => {
@@ -52,115 +52,75 @@ const MyGoalsPage = () => {
     });
   };
 
+  const count = (status) => plans.filter((plan) => plan.status === status).length;
+  const statusOptions = [
+    { value: "", label: "All", count: plans.length },
+    { value: "approved", label: "Approved", count: count("approved") },
+    { value: "pending", label: "Awaiting review", count: count("pending") },
+    { value: "rejected", label: "Changes requested", count: count("rejected") },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            My Goals & Progress
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Choose goals, wait for approval, then keep your progress up to date.
-          </p>
+    <div className="space-y-5">
+      <PageHeader
+        title="My Goals"
+        description="Your plans, their approval status, and the progress you have reported."
+        actions={<Link to="/goals/select" className="ui-button ui-button-primary"><Plus className="h-4 w-4" />Create a plan</Link>}
+      />
+
+      {plans.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented label="Plan status" value={statusFilter} onChange={setStatusFilter} options={statusOptions} />
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Filter plans by type" className="ui-field">
+            <option value="">All plan types</option>
+            <option value="monthly">Monthly</option>
+            <option value="quarterly">Quarterly</option>
+          </select>
         </div>
-
-        <button
-          type="button"
-          onClick={() => navigate("/goals/select")}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer self-start sm:self-auto"
-        >
-          <Target className="h-4 w-4" />
-          Create a plan
-        </button>
-      </div>
-
-      {/* Filters */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center gap-3">
-        <select
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
-          aria-label="Filter plans by type"
-          className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900"
-        >
-          <option value="">All Plan Types</option>
-          <option value="monthly">Monthly</option>
-          <option value="quarterly">Quarterly</option>
-        </select>
-
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          aria-label="Filter plans by status"
-          className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900"
-        >
-          <option value="">All Statuses</option>
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-        </select>
-      </div>
+      )}
 
       {loading && !plans.length ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-8">
-          <Loader label="Loading your goal plans..." />
-        </div>
+        <div className="ui-panel"><TableSkeleton label="Loading your goal plans" rows={4} /></div>
       ) : error && !plans.length ? (
-        <div className="bg-white border border-red-200 rounded-xl p-6 text-center space-y-3">
-          <p className="text-sm text-red-600 font-medium">{error}</p>
-          <button
-            type="button"
-            onClick={() => loadMyPlans()}
-            className="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 cursor-pointer"
-          >
-            Try Again
-          </button>
+        <div className="ui-panel"><ErrorState title="Your plans could not load" message={error} onRetry={loadMyPlans} /></div>
+      ) : !plans.length ? (
+        <div className="ui-panel">
+          <EmptyState title="You have no goal plans yet" action={<Link to="/goals/select" className="ui-button">Create a plan</Link>}>
+            Choose 3 monthly goals and send them for approval. WES cannot be calculated without an approved monthly plan.
+          </EmptyState>
         </div>
       ) : !filteredPlans.length ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-2">
-          <p className="text-sm font-semibold text-slate-900">
-            No goal plans found
-          </p>
-          <p className="text-xs text-slate-500">
-            Select active templates from the Goal Library to create your first
-            monthly or quarterly plan.
-          </p>
+        <div className="ui-panel">
+          <EmptyState title="No plans match these filters" action={<Button onClick={() => { setStatusFilter(""); setTypeFilter(""); }}>Clear filters</Button>} />
         </div>
       ) : (
-        <div className="space-y-5">
-          {filteredPlans.map((plan) => {
-            const planId = plan.id || plan._id;
-            const isApproved = plan.status === "approved";
-
-            return (
-              <GoalPlanCard
-                key={planId}
-                plan={plan}
-                onResubmit={handleResubmit}
-              >
-                <div className="space-y-3 pt-2">
-                  <p className="text-sm text-slate-600">
-                    {isApproved ? "Next: update progress as you complete work." : plan.status === "rejected" ? "Next: read the feedback and revise your plan." : "Waiting for HR/CEO approval. You can update progress after approval."}
-                  </p>
-                  {isApproved && <details className="rounded-lg border border-slate-200 p-3">
-                    <summary className="cursor-pointer text-sm font-semibold text-slate-900">Update progress</summary>
-                  {(plan.goals || []).map((g, idx) => {
-                    const key = `${planId}-${g.templateId}`;
-                    return (
+        filteredPlans.map((plan) => {
+          const planId = plan.id || plan._id;
+          return (
+            <GoalPlanCard key={planId} plan={plan} onResubmit={handleResubmit}>
+              {plan.status === "approved" ? (
+                <details>
+                  <summary>Update progress</summary>
+                  <div className="divide-y divide-slate-100">
+                    {(plan.goals || []).map((g, idx) => (
                       <GoalProgressForm
                         key={g.templateId || idx}
                         goal={g}
-                        isApprovedPlan={isApproved}
-                        loading={actionLoading && savingKey === key}
+                        isApprovedPlan
+                        loading={actionLoading && savingKey === `${planId}-${g.templateId}`}
                         onSave={(payload) => handleSaveProgress(plan, payload)}
                       />
-                    );
-                  })}
-                  </details>}
-                </div>
-              </GoalPlanCard>
-            );
-          })}
-        </div>
+                    ))}
+                  </div>
+                </details>
+              ) : (
+                <p className="text-sm text-slate-500">
+                  {plan.status === "rejected" ? "Read the feedback, then revise the plan and send it again." : "Waiting for HR or the CEO. You can report progress once it is approved."}
+                </p>
+              )}
+            </GoalPlanCard>
+          );
+        })
       )}
     </div>
   );
