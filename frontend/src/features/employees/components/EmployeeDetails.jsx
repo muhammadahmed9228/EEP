@@ -1,21 +1,25 @@
 import EmployeeAvatar from "../../../shared/components/EmployeeAvatar";
 import ActionMenu from "../../../shared/components/ActionMenu";
-import {
-  BadgeCheck,
-  Briefcase,
-  Building2,
-  Clock,
-  Hash,
-  KeyRound,
-  Link2,
-  Mail,
-  Pencil,
-  RefreshCw,
-  Shield,
-  UserCheck,
-  UserCog,
-  UserX,
-} from "lucide-react";
+import { Button, StatusBadge, Tag } from "../../../shared/components/DesignSystem";
+import { ROLES } from "../../../shared/constants/roles";
+
+const roleNames = { [ROLES.SUPERADMIN]: "CEO", [ROLES.ADMIN]: "HR" };
+
+function Facts({ title, items }) {
+  return (
+    <div className="min-w-0 px-[18px] py-5 sm:px-6">
+      <h3 className="ui-section-title">{title}</h3>
+      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-[repeat(auto-fit,minmax(140px,1fr))]">
+        {items.map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-xs text-slate-500">{label}</dt>
+            <dd className="mt-0.5 font-medium break-words">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 const EmployeeDetails = ({
   employee,
@@ -33,7 +37,7 @@ const EmployeeDetails = ({
   const isAsanaLinked = Boolean(employee.asanaUserGid);
 
   const formatDateTime = (value) => {
-    if (!value) return "—";
+    if (!value) return "Not recorded";
     const parsed = new Date(value);
     if (Number.isNaN(parsed.getTime())) return String(value);
     return parsed.toLocaleDateString(undefined, {
@@ -45,176 +49,64 @@ const EmployeeDetails = ({
 
   const asanaRoleLabel =
     employee.asanaAccountType === "admin"
-      ? "Workspace Admin"
+      ? "Workspace admin"
       : employee.asanaAccountType === "guest"
         ? "Guest"
         : employee.asanaAccountType === "member"
           ? "Member"
           : isAsanaLinked
             ? "Member"
-            : "—";
+            : "Not linked";
 
-  const fields = [
-    {
-      label: "Portal Role",
-      value: employee.role,
-      icon: Shield,
-    },
-    {
-      label: "Asana Status",
-      value: isAsanaLinked ? "Linked" : "Not Linked",
-      icon: Link2,
-      highlight: isAsanaLinked,
-    },
-    {
-      label: "Asana User GID",
-      value: employee.asanaUserGid || "—",
-      icon: Hash,
-    },
-    {
-      label: "Asana Role",
-      value: asanaRoleLabel,
-      icon: UserCog,
-    },
-    {
-      label: "Last Asana Sync",
-      value: formatDateTime(employee.asanaLastSyncedAt),
-      icon: RefreshCw,
-    },
-    {
-      label: "Work Schedule",
-      value: employee.workSchedule || "—",
-      icon: Clock,
-    },
-    ...(employee.department
-      ? [
-          {
-            label: "Department",
-            value: employee.department,
-            icon: Building2,
-          },
-        ]
-      : []),
-    ...(employee.designation
-      ? [
-          {
-            label: "Designation",
-            value: employee.designation,
-            icon: Briefcase,
-          },
-        ]
-      : []),
+  const work = [
+    ["Department", employee.department || "Not set"],
+    ["Job title", employee.designation || "Not set"],
+    ["Employee ID", employee.employeeId || "Not set"],
+    ["Work schedule", employee.workSchedule || "Not set"],
+    ["Joined", formatDateTime(employee.joiningDate)],
+  ];
+  const asana = [
+    ["Connection", <StatusBadge key="asana" label={isAsanaLinked ? "Linked" : "Not linked"} tone={isAsanaLinked ? "success" : "neutral"} />],
+    ["Workspace role", asanaRoleLabel],
+    ["Last sync", formatDateTime(employee.asanaLastSyncedAt)],
+    ["User ID", employee.asanaUserGid || "Not linked"],
   ];
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-      <div className="p-3 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-          <EmployeeAvatar name={employee.name} src={employee.picture} size="h-16 w-16"/>
-
+    <section className="ui-panel">
+      <div className="ui-ink !rounded-b-none flex flex-wrap items-center justify-between gap-4 px-[18px] py-5 sm:px-6">
+        <div className="flex min-w-0 items-center gap-4">
+          <EmployeeAvatar name={employee.name} src={employee.picture} size="h-14 w-14" />
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="text-xl font-bold text-slate-900">
-                {employee.name}
-              </h2>
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                  isActive
-                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                    : "bg-red-50 text-red-700 border border-red-200"
-                }`}
-              >
-                <BadgeCheck className="h-3.5 w-3.5" />
-                {employee.status}
-              </span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h2 className="text-xl font-semibold tracking-tight">{employee.name}</h2>
+              <Tag tone={roleNames[employee.role] ? "brand" : undefined}>{roleNames[employee.role] || "Employee"}</Tag>
+              <StatusBadge label={isActive ? "Active" : "Inactive"} tone={isActive ? "success" : "neutral"} />
             </div>
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
-              <Mail className="h-3.5 w-3.5 shrink-0" />
-              <span className="min-w-0 break-all">{employee.email}</span>
-            </p>
+            <p className="ink-muted mt-0.5 text-sm break-all">{employee.email}</p>
           </div>
         </div>
-
         {(canEdit || canToggleStatus || canInvite) && (
-          <div className="flex flex-wrap items-center gap-2.5">
-            {canInvite && isActive && (
-              <button
-                type="button"
-                onClick={onGenerateInvite}
-                disabled={inviteLoading}
-                className="hidden items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer md:inline-flex"
-              >
-                <KeyRound className="h-4 w-4" />
-                {inviteLoading ? "Generating..." : "Invite / Reset Password"}
-              </button>
+          <div className="flex items-center gap-2">
+            {canEdit && <Button className="text-slate-900" onClick={onEdit}>Edit profile</Button>}
+            {((canInvite && isActive) || canToggleStatus) && (
+              <ActionMenu
+                label="Employee access actions"
+                className="!border-white/25 !text-white hover:!bg-white/10"
+                items={[
+                  canInvite && isActive && { label: inviteLoading ? "Creating link" : "Invite or reset password", disabled: inviteLoading, onClick: onGenerateInvite },
+                  canToggleStatus && { label: isActive ? "Deactivate" : "Activate", danger: isActive, onClick: onToggleStatus },
+                ]}
+              />
             )}
-
-            {canEdit && (
-              <button
-                type="button"
-                onClick={onEdit}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-              >
-                <Pencil className="h-4 w-4" />
-                Edit Profile
-              </button>
-            )}
-
-            {canToggleStatus && (
-              <button
-                type="button"
-                onClick={onToggleStatus}
-                className={`hidden items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer md:inline-flex ${
-                  isActive
-                    ? "text-red-600 bg-red-50 hover:bg-red-100 border border-red-200"
-                    : "text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200"
-                }`}
-              >
-                {isActive ? (
-                  <>
-                    <UserX className="h-4 w-4" />
-                    Deactivate
-                  </>
-                ) : (
-                  <>
-                    <UserCheck className="h-4 w-4" />
-                    Activate
-                  </>
-                )}
-              </button>
-            )}
-            {((canInvite && isActive) || canToggleStatus) && <div className="md:hidden">
-              <ActionMenu label="Employee access actions" items={[
-                canInvite && isActive && {label:'Invite / Reset Password',disabled:inviteLoading,onClick:onGenerateInvite},
-                canToggleStatus && {label:isActive?'Deactivate':'Activate',danger:isActive,onClick:onToggleStatus},
-              ]}/>
-            </div>}
           </div>
         )}
       </div>
-
-      <details className="border-b border-slate-200 px-3 sm:px-6 py-3 text-xs text-slate-500"><summary>Advanced integration details</summary><p className="mt-2 break-all">Asana user ID: {employee.asanaUserGid||"Not linked"}</p></details>
-      <dl className="p-3 sm:p-6 grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
-        {fields.filter(field=>field.label!=="Asana User GID").map(({ label, value, icon: Icon, highlight }) => (
-          <div
-            key={label}
-            className="min-w-0 rounded-lg bg-slate-50 p-2.5 sm:p-4 border border-slate-100"
-          >
-            <dt className="flex items-center gap-2 text-xs font-medium text-slate-500">
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-            </dt>
-            <dd
-              className={`mt-1.5 text-sm font-semibold ${
-                highlight ? "text-emerald-700" : "text-slate-900"
-              }`}
-            >
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+      <div className="grid divide-y divide-slate-200 lg:grid-cols-[3fr_2fr] lg:divide-x lg:divide-y-0">
+        <Facts title="Work" items={work} />
+        <Facts title="Asana" items={asana} />
+      </div>
+    </section>
   );
 };
 

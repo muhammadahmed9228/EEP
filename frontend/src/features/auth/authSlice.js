@@ -11,14 +11,24 @@ import {
 const initialState = {
   user: null,
   initialized: false,
-  loading: false,
-  error: null,
+  loading: false, // A sign-in request is in flight. Session checks and logout never set this.
+  signInRequestId: null,
+  signingOut: false,
+  error: null, // Last sign-in failure
+  sessionError: null, // Startup session check failure, other than "not signed in"
 };
+
+export const signedOutState = { ...initialState, initialized: true };
+
+// A sign-in sent while logout is still in flight would have its new cookie cleared
+// by the logout response, so sign-in requests wait for logout to settle.
+let pendingLogout = null;
 
 export const googleLoginThunk = createAsyncThunk(
   "auth/googleLogin",
   async (credential, { rejectWithValue }) => {
     try {
+      await pendingLogout;
       const response = await loginWithGoogle(credential);
       return response.data.user;
     } catch (err) {
@@ -31,6 +41,7 @@ export const passwordLoginThunk = createAsyncThunk(
   "auth/passwordLogin",
   async ({ email, password }, { rejectWithValue }) => {
     try {
+      await pendingLogout;
       const response = await loginWithPassword(email, password);
       return response.data.user;
     } catch (err) {
@@ -43,6 +54,7 @@ export const setPasswordThunk = createAsyncThunk(
   "auth/setPassword",
   async ({ token, password }, { rejectWithValue }) => {
     try {
+      await pendingLogout;
       const response = await setPasswordWithToken(token, password);
       return response.data.user;
     } catch (err) {
@@ -57,6 +69,7 @@ export const devEmailLoginThunk = createAsyncThunk(
   "auth/devEmailLogin",
   async ({ email, secret }, { rejectWithValue }) => {
     try {
+      await pendingLogout;
       const response = await loginWithDevEmail(email, secret);
       return response.data.user;
     } catch (err) {
@@ -83,8 +96,10 @@ export const fetchCurrentUserThunk = createAsyncThunk(
 export const logoutThunk = createAsyncThunk(
   "auth/logout",
   async (_, { rejectWithValue }) => {
+    const request = logoutUser();
+    pendingLogout = request.catch(() => {});
     try {
-      await logoutUser();
+      await request;
       return true;
     } catch (err) {
       return rejectWithValue(err.message || "Logout failed.");
@@ -92,111 +107,80 @@ export const logoutThunk = createAsyncThunk(
   }
 );
 
+const signInThunks = [
+  googleLoginThunk,
+  passwordLoginThunk,
+  setPasswordThunk,
+  devEmailLoginThunk,
+];
+
 const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
+    // Called when a sign-in page mounts, so nothing from an earlier visit is shown.
+    resetSignIn: (state) => {
+      state.loading = false;
+      state.signInRequestId = null;
+      state.error = null;
+    },
     clearAuthError: (state) => {
       state.error = null;
     },
   },
   extraReducers: (builder) => {
+    for (const thunk of signInThunks) {
+      builder
+        .addCase(thunk.pending, (state, action) => {
+          state.loading = true;
+          state.signInRequestId = action.meta.requestId;
+          state.error = null;
+          state.sessionError = null;
+        })
+        .addCase(thunk.fulfilled, (state, action) => {
+          state.loading = false;
+          state.signInRequestId = null;
+          state.user = action.payload;
+          state.error = null;
+        })
+        .addCase(thunk.rejected, (state, action) => {
+          // An older attempt must not overwrite the state of the current one.
+          if (state.signInRequestId !== action.meta.requestId) return;
+          state.loading = false;
+          state.signInRequestId = null;
+          state.error = action.payload;
+        });
+    }
+
     builder
-      // Google Login
-      .addCase(googleLoginThunk.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(googleLoginThunk.fulfilled, (state, action) => {
-        state.loading = false;
-        state.user = action.payload;
-        state.error = null;
-      })
-      .addCase(googleLoginThunk.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
-      // Email + Password Login
-      .addCase(passwordLoginThunk.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(passwordLoginThunk.fulfilled, (state, action) => {
-        state.loading = false;
-        state.user = action.payload;
-        state.error = null;
-      })
-      .addCase(passwordLoginThunk.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
-      // Set Password via Invite Token
-      .addCase(setPasswordThunk.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(setPasswordThunk.fulfilled, (state, action) => {
-        state.loading = false;
-        state.user = action.payload;
-        state.error = null;
-      })
-      .addCase(setPasswordThunk.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
-      .addCase(devEmailLoginThunk.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(devEmailLoginThunk.fulfilled, (state, action) => {
-        state.loading = false;
-        state.user = action.payload;
-        state.error = null;
-      })
-      .addCase(devEmailLoginThunk.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
       // Fetch Current User (Startup / Refresh)
-      .addCase(fetchCurrentUserThunk.pending, (state) => {
-        state.loading = true;
-      })
       .addCase(fetchCurrentUserThunk.fulfilled, (state, action) => {
-        state.loading = false;
         state.user = action.payload;
         state.initialized = true;
-        state.error = null;
+        state.sessionError = null;
       })
       .addCase(fetchCurrentUserThunk.rejected, (state, action) => {
-        state.loading = false;
         if (action.payload?.status === 401) state.user = null;
         state.initialized = true;
-        state.error =
+        state.sessionError =
           action.payload?.status === 401
             ? null
             : action.payload?.message || null;
       })
 
-      // Logout
+      // Logout. The store clears the session as soon as logout starts.
       .addCase(logoutThunk.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+        state.signingOut = true;
       })
       .addCase(logoutThunk.fulfilled, (state) => {
-        state.loading = false;
+        state.signingOut = false;
         state.user = null;
-        state.error = null;
       })
-      .addCase(logoutThunk.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
+      .addCase(logoutThunk.rejected, (state) => {
+        state.signingOut = false;
       });
   },
 });
 
-export const { clearAuthError } = authSlice.actions;
+export const { clearAuthError, resetSignIn } = authSlice.actions;
 export default authSlice.reducer;

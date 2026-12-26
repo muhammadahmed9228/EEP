@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
 import { ROLES } from "../../../shared/constants/roles";
-import Loader from "../../../shared/components/Loader";
+import { Button, ErrorState, PageHeader, TableSkeleton } from "../../../shared/components/DesignSystem";
 import GoalPlanCard from "../components/GoalPlanCard";
 import GoalProgressForm from "../components/GoalProgressForm";
 import GoalApprovalDialog from "../components/GoalApprovalDialog";
@@ -62,7 +61,7 @@ const GoalPlanDetailsPage = () => {
       toast.success(
         payload.decision === "approved"
           ? "Goal plan approved."
-          : "Goal plan rejected."
+          : "Goal plan sent back with your feedback."
       );
       setApprovalDialogOpen(false);
       dispatch(getGoalPlanByIdThunk(id));
@@ -95,123 +94,52 @@ const GoalPlanDetailsPage = () => {
     });
   };
 
-  if (planDetailsLoading && !selectedPlan) {
-    return <Loader label="Loading goal plan details..." />;
-  }
+  const back = isReviewer ? { to: "/goals/approvals", label: "Goal approvals" } : { to: "/goals/my", label: "My goals" };
 
-  if (error && !selectedPlan) {
+  if (!selectedPlan) {
     return (
-      <div className="space-y-4">
-        <Link
-          to={isReviewer ? "/goals/approvals" : "/goals/my"}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Plans
-        </Link>
-        <div className="bg-white border border-red-200 rounded-xl p-6 text-center space-y-3">
-          <p className="text-sm text-red-600 font-medium">{error}</p>
-          <button
-            type="button"
-            onClick={() => dispatch(getGoalPlanByIdThunk(id))}
-            className="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 cursor-pointer"
-          >
-            Retry
-          </button>
+      <div className="space-y-5">
+        <PageHeader title="Goal plan" back={back} />
+        <div className="ui-panel">
+          {error && !planDetailsLoading
+            ? <ErrorState title="This plan could not load" message={error} onRetry={() => dispatch(getGoalPlanByIdThunk(id))} />
+            : <TableSkeleton label="Loading goal plan" rows={4} />}
         </div>
       </div>
     );
   }
 
-  if (!selectedPlan) return null;
-
   const isPending = selectedPlan.status === "pending";
   const isApproved = selectedPlan.status === "approved";
+  const reviewed = selectedPlan.reviewedAt ? `Reviewed ${new Date(selectedPlan.reviewedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}` : "Not reviewed yet";
 
   return (
-    <div className="space-y-6"><h1>Goal plan</h1>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <Link
-          to={isReviewer ? "/goals/approvals" : "/goals/my"}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {isReviewer ? "Back to Approvals Queue" : "Back to My Goals"}
-        </Link>
-
-        {isReviewer && isPending && (
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => handleOpenDecision("rejected")}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors cursor-pointer"
-            >
-              <XCircle className="h-4 w-4" />
-              Reject
-            </button>
-            <button
-              type="button"
-              onClick={() => handleOpenDecision("approved")}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer"
-            >
-              <CheckCircle2 className="h-4 w-4" />
-              Approve
-            </button>
-          </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Goal plan"
+        description={`${reviewed}. Revision ${selectedPlan.revision || 1}.`}
+        back={back}
+        actions={isReviewer && isPending && (
+          <>
+            <Button onClick={() => handleOpenDecision("rejected")}>Request changes</Button>
+            <Button variant="primary" onClick={() => handleOpenDecision("approved")}>Approve plan</Button>
+          </>
         )}
-      </div>
+      />
 
-      {/* Metadata Summary */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-        <div>
-          <span className="text-slate-500 block">Plan Type</span>
-          <span className="font-semibold text-slate-900 capitalize mt-0.5 block">
-            {selectedPlan.type}
-          </span>
-        </div>
-        <div>
-          <span className="text-slate-500 block">Reporting Period</span>
-          <span className="font-semibold text-slate-900 mt-0.5 block">
-            {selectedPlan.period}
-          </span>
-        </div>
-        <div>
-          <span className="text-slate-500 block">Revision</span>
-          <span className="font-semibold text-slate-900 mt-0.5 block">
-            #{selectedPlan.revision || 1}
-          </span>
-        </div>
-        <div>
-          <span className="text-slate-500 block">Reviewed At</span>
-          <span className="font-semibold text-slate-900 mt-0.5 block">
-            {selectedPlan.reviewedAt
-              ? new Date(selectedPlan.reviewedAt).toLocaleString()
-              : "—"}
-          </span>
-        </div>
-      </div>
-
-      <GoalPlanCard
-        plan={selectedPlan}
-        showEmployee={isReviewer}
-        onResubmit={isEmployee ? handleResubmit : undefined}
-      >
-        {isEmployee && (
-          <div className="space-y-3 pt-2">
-            <p className="text-xs font-semibold text-slate-700">
-              Goal Progress & Notes
-            </p>
-            {(selectedPlan.goals || []).map((g, idx) => (
-              <GoalProgressForm
-                key={g.templateId || idx}
-                goal={g}
-                isApprovedPlan={isApproved}
-                loading={actionLoading && savingGoalId === g.templateId}
-                onSave={handleSaveProgress}
-              />
-            ))}
-          </div>
-        )}
+      <GoalPlanCard plan={selectedPlan} showEmployee={isReviewer} linkToDetails={false} onResubmit={isEmployee ? handleResubmit : undefined}>
+        {isEmployee && (isApproved ? (
+          <>
+            <h3 className="ui-section-title">Update progress</h3>
+            <div className="divide-y divide-slate-100">
+              {(selectedPlan.goals || []).map((g, idx) => (
+                <GoalProgressForm key={g.templateId || idx} goal={g} isApprovedPlan loading={actionLoading && savingGoalId === g.templateId} onSave={handleSaveProgress} />
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="text-sm text-slate-500">You can report progress once HR or the CEO approves this plan.</p>
+        ))}
       </GoalPlanCard>
 
       {isReviewer && (

@@ -1,6 +1,6 @@
 import { onSessionInvalidated, resetSession } from '../shared/services/api';
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
-import authReducer from "../features/auth/authSlice";
+import authReducer, { signedOutState } from "../features/auth/authSlice";
 import employeeReducer from "../features/employees/employeeSlice";
 import goalReducer from "../features/goals/goalSlice";
 import asanaStatsReducer from "../features/asanaStats/asanaStatsSlice";
@@ -28,7 +28,10 @@ export const store = configureStore({
     }
     if (action.type === 'auth/sessionInvalidated' || action.type === 'auth/logout/pending') {
       epoch++; resetSession(action.type === 'auth/logout/pending');
-      return appReducer({auth:{user:null,initialized:true,loading:false,error:null}}, action);
+      // The logout request belongs to the new epoch. Stamped with the old one, its own
+      // result would be dropped as stale and its pending state would never settle.
+      if (action.meta?.requestId) pendingEpochs.set(action.meta.requestId, epoch);
+      return appReducer({auth:signedOutState}, action);
     }
     const nextUser = action.payload;
     const authSuccess = /^auth\/(googleLogin|passwordLogin|devEmailLogin|setPassword|fetchCurrentUser)\/fulfilled$/.test(action.type);

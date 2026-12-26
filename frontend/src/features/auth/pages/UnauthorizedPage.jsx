@@ -1,28 +1,10 @@
 import { Link } from "react-router-dom";
-import { ShieldAlert } from "lucide-react";
+import AuthShell from "../components/AuthShell";
 
-const UnauthorizedPage = () => {
-  return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-8 text-center shadow-sm space-y-4">
-        <div className="mx-auto h-12 w-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
-          <ShieldAlert className="h-6 w-6" />
-        </div>
-        <h1 className="text-xl font-bold text-slate-900">Access Denied</h1>
-        <p className="text-sm text-slate-600">
-          You do not have permission to view this page.
-        </p>
-        <div className="pt-2">
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center justify-center ui-button ui-button-primary px-4 py-2.5 text-sm font-medium hover:bg-slate-800 transition-colors"
-          >
-            Back to Dashboard
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-};
+const UnauthorizedPage = () => (
+  <AuthShell title="You don't have access to this page" description="Your role does not include it. If you need it for your work, ask HR or the CEO to update your access.">
+    <Link to="/dashboard" className="ui-button mt-6">Back to dashboard</Link>
+  </AuthShell>
+);
 
 export default UnauthorizedPage;

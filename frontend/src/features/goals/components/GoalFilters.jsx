@@ -1,13 +1,13 @@
-import Disclosure from '../../../shared/components/Disclosure';
-import { useState, useEffect } from "react";
-import { Search, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Button, SearchField, Segmented } from "../../../shared/components/DesignSystem";
 
-const GoalFilters = ({
-  filters,
-  onFilterChange,
-  onReset,
-  showStatusFilter = true,
-}) => {
+const types = [
+  { value: "", label: "All" },
+  { value: "monthly", label: "Monthly" },
+  { value: "quarterly", label: "Quarterly" },
+];
+
+const GoalFilters = ({ filters, onFilterChange, onReset, showStatusFilter = true }) => {
   const [searchInput, setSearchInput] = useState(filters.search || "");
 
   useEffect(() => {
@@ -24,69 +24,20 @@ const GoalFilters = ({
     return () => clearTimeout(timer);
   }, [searchInput, filters.search, onFilterChange]);
 
-  const hasActiveFilters = Boolean(
-    filters.search || filters.type || (showStatusFilter && filters.status)
-  );
+  const hasActiveFilters = Boolean(filters.search || filters.type || (showStatusFilter && filters.status));
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-      <div className="relative min-w-0 flex-1 max-w-md">
-        <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input
-          type="text"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search goals"
-          aria-label="Search goal templates"
-          className="w-full pl-9 pr-8 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
-        />
-        {searchInput && (
-          <button
-            type="button"
-            onClick={() => setSearchInput("")}
-            aria-label="Clear search"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        )}
-      </div>
-
-      <Disclosure desktopOpen title="Filters" className="min-w-0"><div className="flex flex-wrap items-center gap-3">
-        <select
-          value={filters.type}
-          onChange={(e) => onFilterChange({ type: e.target.value })}
-          aria-label="Filter by goal type"
-          className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900"
-        >
-          <option value="">All Types</option>
-          <option value="monthly">Monthly</option>
-          <option value="quarterly">Quarterly</option>
+    <div className="ui-toolbar">
+      <Segmented label="Goal type" value={filters.type} onChange={(type) => onFilterChange({ type })} options={types} />
+      <SearchField label="Search goal templates" className="w-full sm:w-64" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Search goals" />
+      {showStatusFilter && (
+        <select value={filters.status} onChange={(e) => onFilterChange({ status: e.target.value })} aria-label="Filter by template status" className="ui-field">
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="archived">Archived</option>
         </select>
-
-        {showStatusFilter && (
-          <select
-            value={filters.status}
-            onChange={(e) => onFilterChange({ status: e.target.value })}
-            aria-label="Filter by template status"
-            className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900"
-          >
-            <option value="">All Statuses</option>
-            <option value="active">Active</option>
-            <option value="archived">Archived</option>
-          </select>
-        )}
-
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={onReset}
-            className="px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-          >
-            Reset
-          </button>
-        )}
-      </div></Disclosure>
+      )}
+      {hasActiveFilters && <Button variant="ghost" onClick={onReset}>Clear filters</Button>}
     </div>
   );
 };

@@ -1,18 +1,15 @@
 import DataFreshness from "../../../shared/components/DataFreshness";
-import { Link } from "react-router-dom";
 import { fetchMyAsanaStats, fetchEmployeeAsanaStats } from "../../asanaStats/services/asanaStatsService";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { Calendar, RefreshCw, AlertCircle } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { ROLES } from "../../../shared/constants/roles";
 import { fetchEmployees } from "../../employees/services/employeeService";
 import useWes from "../hooks/useWes";
-import WesScoreCard from "../components/WesScoreCard";
-import WesBreakdownCards from "../components/WesBreakdownCards";
-import WesContributionBar from "../components/WesContributionBar";
+import WesScore from "../components/WesScore";
 import WesAsanaSummary from "../components/WesAsanaSummary";
 import WesGoalsBreakdown from "../components/WesGoalsBreakdown";
-import { Skeleton } from "../../../shared/components/DesignSystem";
+import { Button, EmptyState, ErrorState, Field, PageControls, PageHeader, Skeleton, TableSkeleton } from "../../../shared/components/DesignSystem";
 
 const WesPage = () => {
   const { user } = useSelector((state) => state.auth);
@@ -82,160 +79,51 @@ const WesPage = () => {
     return()=>{active=false;};
   },[wesData,loading,month,selectedEmployeeId,canSelectEmployee]);
   const employeeInfo = wesData?.employee || null;
+  const asanaSummary = wesData?.asanaSummary || independentAsana?.summary;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Work Efficiency Score (WES)
-          </h1>
-          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
-            {canSelectEmployee
-              ? "Review provisional monthly efficiency scores across employees based on Asana timeliness and approved monthly goals."
-              : "View your provisional monthly efficiency score and performance breakdown."}
-          </p>
-        </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Work Efficiency Score (WES)"
+        description="Half on-time Asana tasks, half approved monthly goals. Calculated from live data, so every score is provisional."
+        actions={<Button onClick={handleRefresh} disabled={loading}><RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />Refresh</Button>}
+      >
+        <PageControls status={wesData && <DataFreshness data={wesData} loading={loading} error={error} />}>
+          <Field label="Month">
+            <input id="wes-reporting-month" type="month" value={month} onChange={(e) => changeMonth(e.target.value)} className="ui-field" />
+          </Field>
+          {canSelectEmployee && (
+            <Field label="Employee" className="w-full sm:w-72">
+              <select id="wes-employee-select" value={selectedEmployeeId} onChange={(e) => changeEmployee(e.target.value)} disabled={employeesLoading} className="ui-field w-full">
+                <option value="me">My WES ({user?.name || "Me"})</option>
+                {employeesList.map((emp) => {
+                  const empId = emp.id || emp._id;
+                  return <option key={empId} value={empId}>{emp.name}{emp.department ? ` · ${emp.department}` : ""}</option>;
+                })}
+              </select>
+            </Field>
+          )}
+        </PageControls>
+      </PageHeader>
 
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={loading}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer self-start sm:self-auto"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          <span>{loading ? "Refreshing..." : "Refresh"}</span>
-        </button>
-      </div>
-
-      {/* Month & HR/CEO Employee Selector */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-end gap-4">
-        <div>
-          <label
-            htmlFor="wes-reporting-month"
-            className="block text-xs font-medium text-slate-700 mb-1"
-          >
-            Reporting Month
-          </label>
-          <div className="relative">
-            <Calendar className="h-4 w-4 text-slate-400 left-3 top-1/2 -translate-y-1/2 absolute pointer-events-none" />
-            <input
-              id="wes-reporting-month"
-              type="month"
-              value={month}
-              onChange={(e) => changeMonth(e.target.value)}
-              className="pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-            />
-          </div>
-        </div>
-
-        {canSelectEmployee && (
-          <div className="min-w-0 sm:min-w-[240px] flex-1 max-w-sm">
-            <label
-              htmlFor="wes-employee-select"
-              className="block text-xs font-medium text-slate-700 mb-1"
-            >
-              Employee
-            </label>
-            <select
-              id="wes-employee-select"
-              value={selectedEmployeeId}
-              onChange={(e) => changeEmployee(e.target.value)}
-              disabled={employeesLoading}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
-            >
-              <option value="me">My WES ({user?.name || "Me"})</option>
-              {employeesList.map((emp) => {
-                const empId = emp.id || emp._id;
-                return (
-                  <option key={empId} value={empId}>
-                    {emp.name}
-                    {emp.employeeId ? ` (${emp.employeeId})` : ""}
-                    {emp.department ? ` — ${emp.department}` : ""}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-        )}
-      </div>
-
-      {/* Employee Context Banner */}
-      {employeeInfo && (
-        <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span className="font-semibold text-slate-900">
-              {employeeInfo.name}
-            </span>
-            {employeeInfo.email ? ` · ${employeeInfo.email}` : ""}
-          </div>
-          <span className="text-slate-500">
-            Read-only view · No manual score overrides
-          </span>
-        </div>
-      )}
-
-      {/* Main States */}
       {loading && !wesData ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10">
-          <div className="space-y-3" role="status" aria-label="Loading WES"><Skeleton className="h-8 w-40"/><Skeleton className="h-40 w-full"/></div>
+        <div className="ui-panel" role="status" aria-label="Loading WES">
+          <div className="space-y-4 p-5"><Skeleton className="h-10 w-32" /><Skeleton className="h-2.5 w-full" /></div>
+          <TableSkeleton label="Loading score details" rows={3} />
         </div>
       ) : error && !wesData ? (
-        <div
-          role="alert"
-          className="bg-white border border-red-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-            <div>
-              <p className="text-sm font-semibold text-red-800">
-                Unable to load WES data
-              </p>
-              <p className="text-sm text-red-700 mt-0.5">{error}</p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleRefresh}
-            className="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 cursor-pointer shrink-0"
-          >
-            Retry
-          </button>
-        </div>
+        <div className="ui-panel"><ErrorState title="WES could not load" message={error} onRetry={handleRefresh} /></div>
       ) : !wesData ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-1">
-          <p className="text-sm font-semibold text-slate-900">
-            No WES record found for {month}
-          </p>
-          <p className="text-xs text-slate-500">
-            Select another reporting month or refresh to check again.
-          </p>
-        </div>
+        <div className="ui-panel"><EmptyState title={`No WES record for ${month}`} action={<Button onClick={handleRefresh}>Refresh</Button>}>Choose another month, or refresh to check again.</EmptyState></div>
       ) : (
-        <div className="space-y-6">
-          <DataFreshness data={wesData} loading={loading} error={error} />
-          <WesScoreCard wesData={wesData} isUnavailable={isUnavailable} />
-          {isUnavailable&&<div className="flex flex-wrap items-center gap-4 text-sm"><Link className="ui-button ui-button-primary" to={canSelectEmployee?"/goals/approvals":"/goals/my"}>Review monthly goals</Link><Link className="text-slate-600 underline" to="/asana-stats">View Task Performance</Link></div>}
-
-          <WesBreakdownCards wesData={wesData} />
-
-          <WesContributionBar wesData={wesData} isUnavailable={isUnavailable} />
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5">
-              <WesAsanaSummary asanaSummary={wesData.asanaSummary||independentAsana?.summary} />
-              {!wesData.asanaSummary&&independentAsana&&<p className="mt-2 text-xs text-slate-500">Independent Asana report for {month}; this is not a calculated WES contribution.</p>}
-              {independentError&&<p role="alert" className="mt-2 text-xs text-red-700">{independentError}</p>}
-            </div>
-            <div className="lg:col-span-7">
-              <WesGoalsBreakdown
-                goalSummary={wesData.goalSummary}
-                goalScore={wesData.goalScore}
-              />
-            </div>
+        <>
+          {employeeInfo && <p className="text-sm text-slate-600"><span className="mr-1.5 text-lg font-semibold tracking-tight text-slate-900">{employeeInfo.name}</span>{" "}{employeeInfo.email && <span className="inline-block max-w-full break-words">{employeeInfo.email}</span>}</p>}
+          <WesScore wesData={wesData} isUnavailable={isUnavailable} manage={canSelectEmployee} />
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <WesGoalsBreakdown goalSummary={wesData.goalSummary} goalScore={wesData.goalScore} />
+            <WesAsanaSummary asanaSummary={asanaSummary} independent={!wesData.asanaSummary && Boolean(independentAsana)} error={independentError} />
           </div>
-        </div>
+        </>
       )}
     </div>
   );

@@ -1,7 +1,34 @@
-﻿import { Users, UserCheck, CircleDashed, Clock3, LogOut } from 'lucide-react';
+import { Metric, ProgressBar, Skeleton } from '../../../shared/components/DesignSystem';
 
-export default function AttendanceSummaryCards({summary}) {
- if(!summary)return null;
- const cards=[['Total employees',summary.totalEmployees,'Selected roster',Users,'text-slate-600 bg-slate-100'],['With a record',summary.recorded,'Recorded on this date',UserCheck,'text-emerald-700 bg-emerald-50'],['No record',summary.noRecord,'Not an absence',CircleDashed,'text-slate-500 bg-slate-100'],['Late arrivals',summary.late,'As marked in attendance',Clock3,'text-amber-700 bg-amber-50'],['Checked out',summary.checkedOut,'Completed checkouts',LogOut,'text-blue-700 bg-blue-50']];
- return <div className="metric-strip">{cards.map(([title,value,caption,Icon,tone])=><div key={title} className=""><div className="flex items-start justify-between gap-2"><span className="text-xs font-medium text-slate-500">{title}</span><span className={`rounded-lg p-2 ${tone}`}><Icon className="h-4 w-4"/></span></div><p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{value ?? '—'}</p><p className="mt-1 hidden text-[11px] text-slate-500 sm:block">{caption}</p></div>)}</div>;
+export default function AttendanceSummaryCards({ summary, unmatched = 0, loading = false }) {
+  const breakdown = summary && [
+    `${summary.onSite} on-site`,
+    `${summary.workFromHome} work from home`,
+    `${summary.earlyCheckout} early checkout`,
+  ].join(', ');
+  const coverage = summary?.totalEmployees ? Math.round((summary.recorded / summary.totalEmployees) * 100) : 0;
+  return (
+    <div className="space-y-2.5">
+      <div className="lead-strip">
+        <div className="ui-ink">
+          <p className="metric-label">Recorded</p>
+          {loading ? <Skeleton className="my-2 h-8 w-24" /> : <p className="lead-value">{summary?.recorded ?? '—'} <small>of {summary?.totalEmployees ?? '—'} in this view</small></p>}
+          <div className="mt-3"><ProgressBar label="Share of this view with a record" value={coverage} /></div>
+        </div>
+        <div className="metric-strip">
+          <Metric loading={loading} label="Checked in" value={summary?.checkedIn} note="No check-out yet" />
+          <Metric loading={loading} label="Checked out" value={summary?.checkedOut} note="Day completed" />
+          <Metric loading={loading} label="Late arrivals" value={summary?.late} note="As marked in Attendance" />
+          <Metric loading={loading} label="No record" value={summary?.noRecord} note="Not counted as absent" />
+        </div>
+      </div>
+      {summary && (
+        <p className="text-[12.5px] text-slate-600 tabular-nums">
+          {breakdown}.
+          {summary.invalidIdentity > 0 && <span className="font-medium text-amber-800"> {summary.invalidIdentity} {summary.invalidIdentity === 1 ? 'person needs' : 'people need'} an Attendance identity review.</span>}
+          {unmatched > 0 && <span className="font-medium text-amber-800"> {unmatched} external {unmatched === 1 ? 'record is' : 'records are'} not matched to an EEP account.</span>}
+        </p>
+      )}
+    </div>
+  );
 }

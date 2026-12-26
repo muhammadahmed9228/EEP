@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { AlertCircle } from "lucide-react";
+import { Button, Field, FormActions, Notice } from "../../../shared/components/DesignSystem";
 
 const INITIAL_TEMPLATE = {
   title: "",
@@ -105,150 +105,38 @@ const GoalTemplateForm = ({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {apiError && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-        >
-          <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
-          <span>{apiError}</span>
-        </div>
-      )}
+      {apiError && <Notice tone="danger">{apiError}</Notice>}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="sm:col-span-2">
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Goal Title <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            name="title"
-            maxLength={150}
-            value={formData.title}
-            onChange={handleChange}
-            placeholder="Complete Assigned Tasks"
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
-          />
-          {errors.title && (
-            <p className="mt-1 text-xs text-red-600">{errors.title}</p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Goal Type <span className="text-red-500">*</span>
-          </label>
-          <select
-            name="type"
-            value={formData.type}
-            onChange={handleChange}
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
-          >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Goal title" required error={errors.title} className="sm:col-span-2">
+          <input type="text" name="title" maxLength={150} value={formData.title} onChange={handleChange} placeholder="Complete assigned tasks" className="ui-field w-full" />
+        </Field>
+        <Field label="Plan type" required error={errors.type} hint={formData.type === "quarterly" ? "Used alone, at 100% weight." : "One of 3 goals in a monthly plan."}>
+          <select name="type" value={formData.type} onChange={handleChange} className="ui-field w-full">
             <option value="monthly">Monthly</option>
             <option value="quarterly">Quarterly</option>
           </select>
-          {errors.type && (
-            <p className="mt-1 text-xs text-red-600">{errors.type}</p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Category
-          </label>
-          <input
-            type="text"
-            name="category"
-            maxLength={100}
-            value={formData.category}
-            onChange={handleChange}
-            placeholder="Productivity"
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
-          />
-          {errors.category && (
-            <p className="mt-1 text-xs text-red-600">{errors.category}</p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Measure of success (KPI) <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            name="kpi"
-            maxLength={150}
-            value={formData.kpi}
-            onChange={handleChange}
-            placeholder="Task completion"
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
-          />
-          {errors.kpi && (
-            <p className="mt-1 text-xs text-red-600">{errors.kpi}</p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Expected result <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            name="target"
-            maxLength={200}
-            value={formData.target}
-            onChange={handleChange}
-            placeholder="90%"
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
-          />
-          {errors.target && (
-            <p className="mt-1 text-xs text-red-600">{errors.target}</p>
-          )}
-        </div>
-
-        <details className="sm:col-span-2" open={errors.description ? true : undefined}>
-          <summary className="cursor-pointer text-sm font-medium text-slate-600">Add instructions (optional)</summary>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Description
-          </label>
-          <textarea
-            name="description"
-            rows={3}
-            maxLength={2000}
-            value={formData.description}
-            onChange={handleChange}
-            placeholder="Describe measurable expectations for this goal..."
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
-          />
-          {errors.description && (
-            <p className="mt-1 text-xs text-red-600">{errors.description}</p>
-          )}
-        </details>
+        </Field>
+        <Field label="Category" error={errors.category}>
+          <input type="text" name="category" maxLength={100} value={formData.category} onChange={handleChange} placeholder="Productivity" className="ui-field w-full" />
+        </Field>
+        <Field label="Measure of success (KPI)" required error={errors.kpi}>
+          <input type="text" name="kpi" maxLength={150} value={formData.kpi} onChange={handleChange} placeholder="Task completion" className="ui-field w-full" />
+        </Field>
+        <Field label="Target" required error={errors.target}>
+          <input type="text" name="target" maxLength={200} value={formData.target} onChange={handleChange} placeholder="90%" className="ui-field w-full" />
+        </Field>
+        <Field label="Instructions (optional)" error={errors.description} className="sm:col-span-2">
+          <textarea name="description" rows={3} maxLength={2000} value={formData.description} onChange={handleChange} placeholder="What counts as done, and how it will be checked" className="ui-field w-full" />
+        </Field>
       </div>
 
-      <div className="workspace-form-actions flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={loading}
-          className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={loading}
-          className="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
-        >
-          {loading
-            ? isEditMode
-              ? "Saving..."
-              : "Creating..."
-            : isEditMode
-              ? "Save Template"
-              : "Create Template"}
-        </button>
-      </div>
+      <FormActions>
+        <Button onClick={onCancel} disabled={loading}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={loading}>
+          {isEditMode ? (loading ? "Saving" : "Save template") : loading ? "Creating" : "Create template"}
+        </Button>
+      </FormActions>
     </form>
   );
 };

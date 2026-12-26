@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { ArrowLeft } from "lucide-react";
 import { ROLES } from "../../../shared/constants/roles";
-import Loader from "../../../shared/components/Loader";
+import { ErrorState, PageHeader, TableSkeleton } from "../../../shared/components/DesignSystem";
 import Modal from "../../../shared/components/Modal";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import EmployeeDetails from "../components/EmployeeDetails";
@@ -120,29 +119,16 @@ const EmployeeProfilePage = () => {
     }
   };
 
-  if (loading && !selectedEmployee) {
-    return <Loader label="Loading employee profile..." />;
-  }
+  const back = { to: "/employees", label: "People" };
 
-  if (error && !selectedEmployee) {
+  if (!selectedEmployee) {
     return (
-      <div className="space-y-4">
-        <Link
-          to="/employees"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Directory
-        </Link>
-        <div className="bg-white border border-red-200 rounded-xl p-6 text-center space-y-3">
-          <p className="text-sm text-red-600 font-medium">{error}</p>
-          <button
-            type="button"
-            onClick={() => dispatch(getEmployeeByIdThunk(id))}
-            className="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 cursor-pointer"
-          >
-            Retry
-          </button>
+      <div className="space-y-5">
+        <PageHeader title="Employee details" back={back} />
+        <div className="ui-panel">
+          {error && !loading
+            ? <ErrorState title="This employee could not load" message={error} onRetry={() => dispatch(getEmployeeByIdThunk(id))} />
+            : <TableSkeleton label="Loading employee" rows={3} />}
         </div>
       </div>
     );
@@ -153,16 +139,8 @@ const EmployeeProfilePage = () => {
   const isActive = selectedEmployee?.status === "active";
 
   return (
-    <div className="space-y-6"><h1>Employee details</h1>
-      <div className="flex items-center justify-between">
-        <Link
-          to="/employees"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Directory
-        </Link>
-      </div>
+    <div className="space-y-5">
+      <PageHeader title="Employee details" back={back} />
 
       <EmployeeDetails
         employee={selectedEmployee}
@@ -188,7 +166,7 @@ const EmployeeProfilePage = () => {
       <Modal
         isOpen={editOpen}
         onClose={() => !actionLoading && setEditOpen(false)}
-        title="Edit Employee Profile"
+        title="Edit employee"
         size="lg"
       >
         <EmployeeForm
@@ -204,10 +182,8 @@ const EmployeeProfilePage = () => {
         isOpen={statusConfirmOpen}
         onClose={() => !actionLoading && setStatusConfirmOpen(false)}
         onConfirm={handleStatusConfirm}
-        title={`${isActive ? "Deactivate" : "Activate"} Employee`}
-        message={`Are you sure you want to ${
-          isActive ? "deactivate" : "activate"
-        } ${selectedEmployee?.name || "this employee"}?`}
+        title={`${isActive ? "Deactivate" : "Activate"} ${selectedEmployee?.name || "employee"}?`}
+        message={isActive ? "They are signed out and can no longer sign in. Their history is kept." : "They can sign in again with their existing login method."}
         confirmLabel={isActive ? "Deactivate" : "Activate"}
         variant={isActive ? "danger" : "primary"}
         loading={actionLoading}

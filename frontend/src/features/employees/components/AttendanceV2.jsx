@@ -1,8 +1,9 @@
 import Modal from '../../../shared/components/Modal';
 import Disclosure from '../../../shared/components/Disclosure';
+import EmployeeAvatar from '../../../shared/components/EmployeeAvatar';
 import { useEffect, useState } from 'react';
 import api from '../../../shared/services/api';
-import { Button } from '../../../shared/components/DesignSystem';
+import { Button, EmptyState, Notice, SearchField, TableSkeleton } from '../../../shared/components/DesignSystem';
 import AttendanceStatusBadge from '../../attendance/components/AttendanceStatusBadge';
 
 const base = '/attendance-access';
@@ -124,86 +125,85 @@ export default function AttendanceV2() {
   }
   return <section className="space-y-4">
     <div className="flex flex-wrap items-center gap-2">
-      <h2 className="mr-auto text-lg font-semibold">Attendance identities and access</h2>
+      <div className="mr-auto"><h2 className="ui-section-title">Attendance identities and access</h2>
+      {data?.capabilities&&<p className="text-xs text-slate-500">
+        {data.capabilities.personalEmail ? 'Use a company email or personal Gmail.' : 'Personal Gmail is currently disabled. Use a company email.'}
+      </p>}</div>
       <Button disabled={busy} onClick={load}>Refresh</Button>
     </div>
-    {error&&<p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
-    <div className="flex flex-wrap items-center gap-3">
-      <input aria-label="Search Attendance identities" type="search" className="ui-field w-full sm:w-auto" placeholder="Search name or email" value={search} onChange={e=>{setSearch(e.target.value);setChecked([]);setBulk([]);}}/>
-      {data?.capabilities&&<p className="text-xs text-slate-600">
-        {data.capabilities.personalEmail ? 'Use a company email or personal Gmail.' : 'Personal Gmail is currently disabled. Use a company email.'}
-      </p>}
-    </div>
-    <div className="flex flex-wrap items-center gap-3 text-sm"><label><input type="checkbox" disabled={busy} checked={checked.length>0&&eligible.filter(item=>item.attendance&&(item.employee.name+' '+item.employee.email).toLowerCase().includes(search.toLowerCase())).every(item=>checked.includes(item.employee.id))} onChange={event=>{setChecked(event.target.checked?eligible.filter(item=>item.attendance&&(item.employee.name+' '+item.employee.email).toLowerCase().includes(search.toLowerCase())).map(item=>item.employee.id):[]);setBulk([]);}}/> Select eligible filtered employees</label><span>{checked.length} selected ? selection clears on search or refresh</span></div>
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-      <table role="table" className="responsive-records w-full text-left text-sm">
-        <thead role="rowgroup" className="bg-slate-50 text-xs text-slate-600"><tr role="row">{['Select','Employee','Permanent association','Attendance email','Access','Review'].map(label=><th role="columnheader" scope="col" key={label} className="px-3 py-2.5">{label}</th>)}</tr></thead>
-        <tbody role="rowgroup" className="divide-y divide-slate-100">
+    {error&&<Notice tone="warning">{error}</Notice>}
+    <div className="ui-panel">
+    <div className="ui-toolbar">
+      <SearchField label="Search Attendance identities" className="w-full sm:w-64" placeholder="Name or email" value={search} onChange={e=>{setSearch(e.target.value);setChecked([]);setBulk([]);}}/>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={busy} checked={checked.length>0&&eligible.filter(item=>item.attendance&&(item.employee.name+' '+item.employee.email).toLowerCase().includes(search.toLowerCase())).every(item=>checked.includes(item.employee.id))} onChange={event=>{setChecked(event.target.checked?eligible.filter(item=>item.attendance&&(item.employee.name+' '+item.employee.email).toLowerCase().includes(search.toLowerCase())).map(item=>item.employee.id):[]);setBulk([]);}}/>Select eligible filtered employees</label><span className="text-xs text-slate-500 sm:ml-auto" title="Searching or refreshing clears the selection">{checked.length} selected</span></div>
+    {!data&&busy?<TableSkeleton label="Loading Attendance identities"/>:data&&!data.rows.some(item=>(item.employee.name+' '+item.employee.email).toLowerCase().includes(search.toLowerCase()))?<EmptyState title="No employees match">Clear the search to see everyone.</EmptyState>:
+      <table role="table" className="ui-table responsive-records md:table-fixed">
+        <thead role="rowgroup"><tr role="row">{[['Select','w-16'],['Employee',''],['Identity link','w-[16%]'],['Attendance email',''],['Access','w-[20%]'],['Review','w-24']].map(([label,width])=><th role="columnheader" scope="col" key={label} className={width}>{label==='Select'||label==='Review'?<span className="sr-only">{label}</span>:label}</th>)}</tr></thead>
+        <tbody role="rowgroup">
           {data?.rows.filter(item=>(item.employee.name+' '+item.employee.email).toLowerCase().includes(search.toLowerCase())).map(item=><tr role="row" key={item.employee.id}>
-            <td role="cell" data-label="Select" className="p-3"><input type="checkbox" aria-label={'Select '+item.employee.name} disabled={busy||!item.eligible||!item.attendance||!!item.pending.length} checked={checked.includes(item.employee.id)} onChange={e=>{const value=e.target.checked;setChecked(previous=>value?[...new Set([...previous,item.employee.id])]:previous.filter(id=>id!==item.employee.id));setBulk([]);}}/></td>
-            <td role="cell" className="record-main p-3"><span className="font-medium">{item.employee.name}</span><span className="block text-xs text-slate-500">{item.employee.id}</span></td>
-            <td role="cell" data-label="Association" className="p-3"><AttendanceStatusBadge kind="access" value={item.reconciled?'Reviewed':item.attendance?'Review required':'Not linked'} tone={item.reconciled?'success':item.attendance?'warning':'neutral'}/></td>
-            <td role="cell" data-label="Attendance email" className="p-3">
+            <td role="cell" data-label="Select"><input type="checkbox" aria-label={'Select '+item.employee.name} disabled={busy||!item.eligible||!item.attendance||!!item.pending.length} checked={checked.includes(item.employee.id)} onChange={e=>{const value=e.target.checked;setChecked(previous=>value?[...new Set([...previous,item.employee.id])]:previous.filter(id=>id!==item.employee.id));setBulk([]);}}/></td>
+            <td role="cell" className="record-main"><div className="flex min-w-0 items-center gap-3"><EmployeeAvatar name={item.employee.name} src={item.employee.picture}/><div className="min-w-0"><span className="cell-title block truncate">{item.employee.name}</span><span className="block truncate text-xs text-slate-500" title={'Employee record '+item.employee.id}>{item.employee.email}</span></div></div></td>
+            <td role="cell" data-label="Identity link"><AttendanceStatusBadge kind="access" value={item.reconciled?'Reviewed':item.attendance?'Review required':'Not linked'} tone={item.reconciled?'success':item.attendance?'warning':'neutral'}/></td>
+            <td role="cell" data-label="Attendance email">
               <span className="break-all">{item.attendance?.email||'Not set'}</span>
               {item.attendance?.email&&<span className="block text-xs text-slate-500">{item.attendance.email.endsWith('@gmail.com')?'Personal Gmail':'Company email'}</span>}
               {item.attendance?.pendingEmail&&<p className="mt-1 break-all text-xs text-slate-500">Reserved: {item.attendance.pendingEmail}</p>}
             </td>
-            <td role="cell" data-label="Access" className="space-y-1 p-3">
+            <td role="cell" data-label="Access" className="space-y-1">
               <AccessBadge status={item.status}/>
               {item.exclusionReason&&<p className="text-xs text-amber-800">{item.exclusionReason}</p>}
               {item.pending.map(op=><Button key={op.id} disabled={busy} onClick={()=>retry(op.id)}>Retry: {actionLabels[op.action]||'Attendance operation'}</Button>)}
             </td>
-            <td role="cell" className="record-full p-3"><Button onClick={()=>{setSelected(item.employee.id);refreshProof();setOutcome(null);setEmail(item.attendance?.email||'');setRemoteId(item.attendance?.employeeId||'');}}>Review</Button></td>
+            <td role="cell" className="record-full text-right"><Button onClick={()=>{setSelected(item.employee.id);refreshProof();setOutcome(null);setEmail(item.attendance?.email||'');setRemoteId(item.attendance?.employeeId||'');}}>Review</Button></td>
           </tr>)}
         </tbody>
-      </table>
+      </table>}
     </div>
     <Modal isOpen={!!row} onClose={()=>{if(!busy){setSelected('');setIntent(null);}}} title={row?'Review '+row.employee.name:'Attendance review'} size="lg">{row&&<section className="space-y-4">
       <header className="space-y-1">
-        <h3 className="text-base font-semibold">Review {row.employee.name}</h3>
         <p className="text-sm text-slate-600">Confirm who owns the Attendance history. Pending and retired addresses stay reserved to their owner.</p>
       </header>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="min-w-0 space-y-1 text-sm font-medium text-slate-700">
-          <span>Attendance action</span>
+        <label className="min-w-0 text-sm">
+          <span className="ui-label">Attendance action</span>
           <select aria-label="Attendance action" className="ui-field block w-full font-normal" value={action} disabled={busy} onChange={e=>{setAction(e.target.value);refreshProof();}}>
             {Object.entries(actionLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        {action==='map'&&<label className="min-w-0 space-y-1 text-sm font-medium text-slate-700">
-          <span>Attendance account to link</span>
+        {action==='map'&&<label className="min-w-0 text-sm">
+          <span className="ui-label">Attendance account to link</span>
           <select aria-label="Attendance identity to associate" className="ui-field block w-full font-normal" value={remoteId} onChange={e=>{setRemoteId(e.target.value);setIntent(null);}}>
             <option value="">Choose the reviewed account</option>
             {data.identities.map(item=><option key={item.employeeId} value={item.employeeId}>{item.email} / {item.employeeId} {item.employeeRef?'(associated)':''}</option>)}
           </select>
         </label>}
-        {['authorize','replace-start'].includes(action)&&<label className="min-w-0 space-y-1 text-sm font-medium text-slate-700">
-          <span>{action==='replace-start'?'New Attendance email':'Attendance email'}</span>
+        {['authorize','replace-start'].includes(action)&&<label className="min-w-0 text-sm">
+          <span className="ui-label">{action==='replace-start'?'New Attendance email':'Attendance email'}</span>
           <input type="email" className="ui-field block w-full font-normal" value={email} onChange={e=>{setEmail(e.target.value);setIntent(null);}}/>
           {email.trim()&&<span className="block break-all text-xs font-normal text-slate-500">Address to save: {canonical(email)}</span>}
         </label>}
       </div>
       {showVerification&&<VerificationPanel available={verifyAvailable} mailbox={mailbox} error={proofError} busy={busy} onRefresh={()=>{refreshProof();load();}}/>}
-      <label className="block space-y-1 text-sm font-medium text-slate-700">
-        <span>Reason (required)</span>
+      <label className="block text-sm">
+        <span className="ui-label">Reason (required)</span>
         <textarea className="ui-field block min-h-20 w-full resize-y font-normal" maxLength={500} value={reason} onChange={e=>{setReason(e.target.value);setIntent(null);}}/>
       </label>
       {intent&&<div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
         <p className="font-medium">{actionLabels[intent.action]}</p>
-        <p className="mt-1 break-all text-slate-600">{intent.email||remote?.email} · Reviewed version {intent.expectedVersion}</p>
+        <p className="mt-1 break-all text-slate-600">{intent.email||remote?.email} , reviewed version {intent.expectedVersion}</p>
       </div>}
-      <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+      <div className="workspace-form-actions flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-3">
         {intent&&<Button disabled={busy} onClick={()=>setIntent(null)}>Back to edit</Button>}
         <Button variant="primary" disabled={busy||!reason.trim()||(action==='map'&&!remoteId)||(action==='replace-confirm'&&!canConfirm)||(['authorize','replace-start'].includes(action)&&!email.trim())} onClick={()=>intent?send(intent):review()}>
           {intent?'Confirm reviewed action':'Review action'}
         </Button>
       </div>
     </section>}</Modal>
-    {outcome&&<pre role="status" className="whitespace-pre-wrap break-all text-xs">{outcome.state} {outcome.message||''}</pre>}
-    <Disclosure desktopOpen title="Bulk approvals" className="min-w-0"><label className="block text-sm">Bulk approval reason<input className="ui-field ml-2" value={reason} maxLength={500} onChange={e=>{setReason(e.target.value);setBulk([]);}}/></label>
-    <div className="flex flex-wrap gap-2"><button className="ui-button" disabled={busy||!checked.length||!reason.trim()} onClick={()=>setBulk(eligible.filter(item=>checked.includes(item.employee.id)&&item.attendance).map(item=>({employeeId:item.employee.id,action:'authorize',email:item.attendance.email,expectedVersion:item.attendance.accessVersion,reason:reason.trim(),requestId:'eep-v2-bulk-'+crypto.randomUUID()})))}>Review eligible approvals</button>{bulk.length>0&&<><p className="text-xs">{bulk.map(item=>data.rows.find(row=>row.employee.id===item.employeeId)?.employee.name+' / '+item.employeeId+' / '+item.email).join('; ')}</p><button className="ui-button ui-button-primary" disabled={busy} onClick={bulkSend}>Confirm {bulk.length} approvals</button></>}</div></Disclosure>
-    <Disclosure title="Operation history"><History refresh={outcome}/></Disclosure>
+    {outcome&&<div className="ui-notice" role="status"><p className="min-w-0 whitespace-pre-wrap break-words"><span className="font-medium">Result: {outcome.state.replaceAll('_',' ')}</span>{outcome.message?'\n'+outcome.message:''}</p></div>}
+    <Disclosure title="Approve several people" className="ui-panel px-[18px]"><div className="space-y-3 pb-4"><p className="text-sm text-slate-500">Select people in the table, add one reason for all of them, then review before confirming.</p><label className="block"><span className="ui-label">Reason for all selected people</span><input className="ui-field w-full sm:w-96" value={reason} maxLength={500} onChange={e=>{setReason(e.target.value);setBulk([]);}}/></label>
+    <div className="flex flex-wrap items-center gap-2"><button type="button" className="ui-button" disabled={busy||!checked.length||!reason.trim()} onClick={()=>setBulk(eligible.filter(item=>checked.includes(item.employee.id)&&item.attendance).map(item=>({employeeId:item.employee.id,action:'authorize',email:item.attendance.email,expectedVersion:item.attendance.accessVersion,reason:reason.trim(),requestId:'eep-v2-bulk-'+crypto.randomUUID()})))}>Review eligible approvals</button>{bulk.length>0&&<><p className="text-xs">{bulk.map(item=>data.rows.find(row=>row.employee.id===item.employeeId)?.employee.name+' / '+item.employeeId+' / '+item.email).join('; ')}</p><button type="button" className="ui-button ui-button-primary" disabled={busy} onClick={bulkSend}>Confirm {bulk.length} approvals</button></>}</div></div></Disclosure>
+    <Disclosure title="Operation history" className="ui-panel px-[18px]"><History refresh={outcome}/></Disclosure>
   </section>;
 }
 function canonical(value) {const [local='',domain='']=value.trim().toLowerCase().split('@');return domain==='gmail.com'?local.split('+')[0].replaceAll('.','')+'@gmail.com':value.trim().toLowerCase();}
-function History({refresh}) {const [rows,setRows]=useState([]);useEffect(()=>{let active=true;api.get(base+'/history',{params:{page:1,limit:20}}).then(result=>{if(active)setRows(result.data.data.operations);}).catch(()=>{});return()=>{active=false;};},[refresh]);return <ul className="text-xs">{rows.map(row=><li key={row.id}>{actionLabels[row.action]||'Attendance operation'} / {row.email} / {row.state} / {new Date(row.createdAt).toLocaleString()}</li>)}</ul>;}
+function History({refresh}) {const [rows,setRows]=useState([]);useEffect(()=>{let active=true;api.get(base+'/history',{params:{page:1,limit:20}}).then(result=>{if(active)setRows(result.data.data.operations);}).catch(()=>{});return()=>{active=false;};},[refresh]);return rows.length?<ul className="divide-y divide-slate-100 pb-3 text-sm">{rows.map(row=><li key={row.id} className="flex flex-wrap justify-between gap-x-4 py-2"><span><span className="font-medium">{actionLabels[row.action]||'Attendance operation'}</span>, {row.email}</span><span className="text-xs text-slate-500">{row.state}, {new Date(row.createdAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</span></li>)}</ul>:<p className="pb-4 text-sm text-slate-500">No access changes recorded yet.</p>;}

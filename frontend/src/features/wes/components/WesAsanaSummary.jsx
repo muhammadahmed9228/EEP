@@ -1,70 +1,33 @@
-const WesAsanaSummary = ({ asanaSummary }) => {
-  if (!asanaSummary) {
-    return (
-      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-2">
-        <h3 className="text-sm font-semibold text-slate-900">
-          Asana Task Summary
-        </h3>
-        <p className="text-xs text-slate-500">
-          Asana was not evaluated for this WES report. A missing summary does not mean you have no tasks. View Task Performance for independent Asana results.
-        </p>
-      </div>
-    );
-  }
+import { Link } from "react-router-dom";
+import { EmptyState } from "../../../shared/components/DesignSystem";
 
-  const {
-    total = 0,
-    completed = 0,
-    onTime = 0,
-    delayed = 0,
-    pending = 0,
-    onTimePct = 0,
-  } = asanaSummary;
-
-  const metrics = [
-    { label: "Total Due", value: total, tone: "text-slate-900 bg-slate-50" },
-    {
-      label: "Completed",
-      value: completed,
-      tone: "text-emerald-700 bg-emerald-50/60",
-    },
-    { label: "On Time", value: onTime, tone: "text-sky-700 bg-sky-50/60" },
-    { label: "Delayed", value: delayed, tone: "text-red-700 bg-red-50/60" },
-    { label: "Pending", value: pending, tone: "text-amber-800 bg-amber-50/60" },
-    {
-      label: "On-Time %",
-      value: `${onTimePct}%`,
-      tone: "text-indigo-700 bg-indigo-50/60",
-    },
+const WesAsanaSummary = ({ asanaSummary, independent = false, error }) => {
+  const rows = asanaSummary && [
+    ["Due this month", asanaSummary.total ?? 0],
+    ["Completed", asanaSummary.completed ?? 0],
+    ["On time", asanaSummary.onTime ?? 0],
+    ["Delayed", asanaSummary.delayed ?? 0],
+    ["Pending", asanaSummary.pending ?? 0],
   ];
-
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold text-slate-900">
-            Asana Task Summary
-          </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Tasks due in the selected reporting month
-          </p>
-        </div>
+    <section className="ui-panel">
+      <div className="ui-panel-header">
+        <h2 className="ui-section-title">Asana tasks</h2>
+        <Link className="ui-link" to="/asana-stats">Open tasks</Link>
       </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {metrics.map(({ label, value, tone }) => (
-          <div
-            key={label}
-            className={`rounded-lg border border-slate-200/80 p-3 ${tone}`}
-          >
-            <span className="block text-[11px] font-medium opacity-80">
-              {label}
-            </span>
-            <span className="block text-lg font-bold mt-0.5">{value}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+      {rows ? (
+        <>
+          <dl className="divide-y divide-slate-100 text-sm">
+            {rows.map(([label, value]) => <div key={label} className="flex justify-between px-[18px] py-2"><dt className="text-slate-600">{label}</dt><dd className="font-medium tabular-nums">{value}</dd></div>)}
+          </dl>
+          {independent && <p className="border-t border-slate-200 px-[18px] py-2.5 text-xs text-slate-500">Shown for reference. These tasks have not been counted in a score yet.</p>}
+        </>
+      ) : error ? (
+        <p role="alert" className="px-[18px] py-3 text-sm text-red-700">{error}</p>
+      ) : (
+        <EmptyState title="Not evaluated yet">A missing summary does not mean there are no tasks.</EmptyState>
+      )}
+    </section>
   );
 };
 

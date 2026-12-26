@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { Send, AlertCircle } from "lucide-react";
+import { Button, Field, Notice, PageHeader } from "../../../shared/components/DesignSystem";
 import { fetchGoalLibrary } from "../services/goalService";
 import GoalSelection from "../components/GoalSelection";
 import GoalWeightEditor from "../components/GoalWeightEditor";
@@ -34,6 +34,7 @@ const SelectGoalsPage = () => {
   const [templates, setTemplates] = useState([]);
   const [templatesLoading, setTemplatesLoading] = useState(false);
   const [templatesError, setTemplatesError] = useState("");
+  const [templatesAttempt, setTemplatesAttempt] = useState(0);
   const [selectedGoals, setSelectedGoals] = useState([]);
   const [validationError, setValidationError] = useState("");
   const requiredCount = planType === "quarterly" ? 1 : 3;
@@ -72,7 +73,7 @@ const SelectGoalsPage = () => {
     return () => {
       active = false;
     };
-  }, [planType]);
+  }, [planType, templatesAttempt]);
 
   useEffect(() => {
     if (resubmitPlan?.goals?.length) {
@@ -225,116 +226,62 @@ const SelectGoalsPage = () => {
     }
   };
 
-  return (
-    <form onSubmit={handleSubmitPlan} className="space-y-6"><ol aria-label="Goal plan steps" className="flex flex-wrap gap-4 border-b border-slate-200 pb-4 text-xs text-slate-500">{["1. Set period","2. Choose goals","3. Assign weights","4. Review & submit"].map((step,i)=><li key={step} className={i===0||selectedGoals.length>0&&i<3||isSelectionValid&&i===3?"font-semibold text-slate-900":""}>{step}</li>)}</ol>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {resubmitPlan ? "Resubmit Goal Plan" : "Select Goals"}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Choose your period and goals, then send your plan to HR/CEO for approval.
-          </p>
-        </div>
+  const nextStep = templatesError
+    ? "Load the goal templates first."
+    : !templatesLoading && templates.length < requiredCount
+    ? `Ask HR or the CEO to add ${requiredCount - templates.length} more active ${planType} ${requiredCount - templates.length === 1 ? "goal" : "goals"} before you submit.`
+    : selectedGoals.length < requiredCount
+      ? `Choose ${requiredCount - selectedGoals.length} more ${requiredCount - selectedGoals.length === 1 ? "goal" : "goals"}.`
+      : !isPeriodValid
+        ? "Check the period."
+        : !isSelectionValid
+          ? "Use active library goals, and give each one a positive weight adding up to 100%."
+          : "Ready to send. You can report progress once it is approved.";
 
-        <button
-          type="submit"
-          disabled={!isSelectionValid || actionLoading}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:opacity-50 disabled:pointer-events-none transition-colors cursor-pointer self-start sm:self-auto"
-        >
-          <Send className="h-4 w-4" />
-          {actionLoading
-            ? "Submitting..."
-            : resubmitPlan
-              ? "Resubmit for Approval"
-              : "Submit for Approval"}
-        </button>
-      </div>
+  return (
+    <form onSubmit={handleSubmitPlan} className="space-y-5">
+      <PageHeader
+        title={resubmitPlan ? "Revise goal plan" : "Select Goals"}
+        description="Set the period, choose your goals and weights, then send the plan to HR or the CEO for approval."
+        back={{ to: "/goals/my", label: "My goals" }}
+      />
 
       {resubmitPlan?.reviewComment && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-800">
-          <span className="font-semibold">Previous Rejection Reason: </span>
-          <span>{resubmitPlan.reviewComment}</span>
-        </div>
+        <Notice tone="warning"><span className="font-medium">Changes requested: </span><span className="whitespace-pre-wrap">{resubmitPlan.reviewComment}</span></Notice>
       )}
 
-      {/* Period & Plan Type Controls */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Plan Type
-          </label>
-          <select
-            value={planType}
-            onChange={(e) => handleTypeChange(e.target.value)}
-            disabled={Boolean(resubmitPlan)}
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 disabled:bg-slate-100"
-          >
-            <option value="monthly">Monthly (3 goals · 100% total)</option>
-            <option value="quarterly">Quarterly (1 goal · 100% weight)</option>
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Plan type">
+          <select value={planType} onChange={(e) => handleTypeChange(e.target.value)} disabled={Boolean(resubmitPlan)} className="ui-field w-56">
+            <option value="monthly">Monthly, 3 goals</option>
+            <option value="quarterly">Quarterly, 1 goal</option>
           </select>
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            {planType === "quarterly" ? "Quarter (for example, 2026-Q4)" : "Month"}
-          </label>
+        </Field>
+        <Field label={planType === "quarterly" ? "Quarter, for example 2026-Q4" : "Month"}>
           <input
             type={planType === "monthly" ? "month" : "text"}
             disabled={Boolean(resubmitPlan)}
             value={period}
-            onChange={(e) => {
-              setPeriod(e.target.value);
-              if (validationError) setValidationError("");
-            }}
+            onChange={(e) => { setPeriod(e.target.value); if (validationError) setValidationError(""); }}
             placeholder={planType === "quarterly" ? "2026-Q4" : "2026-11"}
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+            className="ui-field w-56"
           />
-        </div>
+        </Field>
       </div>
 
-      <div role="status" aria-live="polite" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
-        {!templatesLoading && !templatesError && templates.length < requiredCount
-          ? `Ask HR/CEO to add ${requiredCount - templates.length} more active ${planType} goal(s) before submitting.`
-          : selectedGoals.length < requiredCount
-            ? `Next: choose ${requiredCount - selectedGoals.length} more goal(s).`
-            : !isSelectionValid
-              ? "Next: use active library goals, check the period, and set positive weights totaling 100%."
-              : "Ready to submit. After approval, update progress from My Goals."}
-      </div>
+      {(validationError || actionError) && <Notice tone="danger">{validationError || actionError}</Notice>}
 
-      {(validationError || actionError || templatesError) && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
-        >
-          <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
-          <span>{validationError || actionError || templatesError}</span>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7">
-          <GoalSelection
-            templates={templates}
-            selectedGoals={selectedGoals}
-            planType={planType}
-            loading={templatesLoading}
-            onToggleGoal={handleToggleGoal}
-          />
-        </div>
-
-        <div className="lg:col-span-5">
-          <GoalWeightEditor
-            selectedGoals={selectedGoals}
-            planType={planType}
-            onWeightChange={handleWeightChange}
-            onRemoveGoal={handleRemoveGoal}
-          />
-          <button type="submit" disabled={!isSelectionValid || actionLoading || templatesLoading} className="mt-4 w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-50">
-            {actionLoading ? "Submitting..." : "Send for approval"}
-          </button>
-        </div>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <GoalSelection templates={templates} selectedGoals={selectedGoals} planType={planType} loading={templatesLoading} error={templatesError} onRetry={() => setTemplatesAttempt((n) => n + 1)} onToggleGoal={handleToggleGoal} />
+        <section className="ui-panel lg:sticky lg:top-[calc(var(--header-h)+16px)]">
+          <GoalWeightEditor selectedGoals={selectedGoals} planType={planType} onWeightChange={handleWeightChange} onRemoveGoal={handleRemoveGoal} />
+          <div className="ui-panel-footer space-y-3 p-[18px]">
+            <p role="status" className="text-sm text-slate-600">{nextStep}</p>
+            <Button type="submit" variant="primary" className="w-full" disabled={!isSelectionValid || actionLoading}>
+              {actionLoading ? "Submitting" : resubmitPlan ? "Resubmit for approval" : "Submit for approval"}
+            </Button>
+          </div>
+        </section>
       </div>
     </form>
   );

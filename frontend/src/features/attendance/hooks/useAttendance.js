@@ -5,5 +5,7 @@ export default function useAttendance() {
   const dispatch=useDispatch(); const state=useSelector(s=>s.attendance);
   const loadIndividual=useCallback((employeeId,month)=>dispatch(getAttendanceThunk({employeeId,month})),[dispatch]);
   const loadDaily=useCallback(params=>dispatch(getDailyThunk(params)),[dispatch]);
-  return {...state,loadIndividual,loadDaily,changeMonth:value=>dispatch(setAttendanceMonth(value)),changeEmployee:value=>dispatch(setAttendanceEmployeeId(value))};
+  const changeMonth=useCallback(value=>dispatch(setAttendanceMonth(value)),[dispatch]);
+  const changeEmployee=useCallback(value=>dispatch(setAttendanceEmployeeId(value)),[dispatch]);
+  return {...state,loadIndividual,loadDaily,changeMonth,changeEmployee};
 }

@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { AlertCircle, CheckCircle2, XCircle } from "lucide-react";
+import { Button, Field, FormActions, Notice } from "../../../shared/components/DesignSystem";
 import Modal from "../../../shared/components/Modal";
 import { Link } from "react-router-dom";
 import { weightedReportedProgress } from "../../../shared/utils/performance";
+import GoalList from "./GoalList";
 
 const GoalApprovalDialog = ({
   isOpen,
@@ -28,7 +29,7 @@ const GoalApprovalDialog = ({
     const trimmedComment = comment.trim();
 
     if (decision === "rejected" && !trimmedComment) {
-      setError("A rejection comment is required when rejecting a plan.");
+      setError("Add a comment so the employee knows what to change.");
       return;
     }
 
@@ -46,155 +47,61 @@ const GoalApprovalDialog = ({
       ? plan.employee.name
       : "Employee";
 
+  const facts = [
+    plan.type === "quarterly" ? "Quarterly" : "Monthly",
+    `revision ${plan.revision || 1}`,
+    `${weightedReportedProgress(plan.goals || [])}% weighted progress reported`,
+  ].join(", ");
+
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={loading ? () => {} : onClose}
-      title={`Review Goal Plan — ${plan.period}`}
-      size="lg"
-    >
+    <Modal isOpen={isOpen} onClose={loading ? () => {} : onClose} title={`Review goal plan, ${plan.period}`} size="lg">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 space-y-1">
-          <p>
-            <span className="font-semibold">Employee:</span> {employeeName}
-          </p>
-          <p>
-            <span className="font-semibold">Plan Type:</span>{" "}
-            <span className="capitalize">{plan.type}</span> ·{" "}
-            <span className="font-semibold">Revision:</span> #{plan.revision || 1}
-          </p>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <div>
+            <p className="text-base font-semibold">{employeeName}</p>
+            <p className="text-sm text-slate-500">{facts}</p>
+          </div>
+          <Link className="ui-link" to={`/goals/plans/${plan.id || plan._id}`}>Open full plan</Link>
         </div>
 
-        {/* Goals Breakdown */}
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-slate-700">
-            Selected Goals ({plan.goals?.length || 0})
-          </p>
-          <p className="text-xs text-slate-500">
-            Total weight: {(plan.goals || []).reduce((sum, goal) => sum + Number(goal.weight || 0), 0)}% · Weighted reported progress: {weightedReportedProgress(plan.goals || [])}%
-          </p>
-          <div className="border border-slate-200 rounded-lg divide-y divide-slate-100 max-h-48 overflow-y-auto">
-            {(plan.goals || []).map((g, idx) => (
-              <div
-                key={g.templateId || idx}
-                className="p-3 flex items-center justify-between gap-3 text-xs"
-              >
-                <div>
-                  <p className="font-semibold text-slate-900">{g.title}</p>
-                  <p className="text-slate-500">
-                    KPI: {g.kpi} · Target: {g.target}
-                  </p>
-                  <p className="mt-1 text-slate-600">Reported progress: {g.progressPct ?? 0}%</p>
-                  {g.comment && <p className="mt-1 whitespace-pre-wrap text-slate-600">Employee note: {g.comment}</p>}
-                </div>
-                <span className="font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
-                  {g.weight}%
-                </span>
-              </div>
+        <div className="overflow-hidden rounded-lg border border-slate-200"><GoalList goals={plan.goals} /></div>
+
+        {plan.reviewComment && (
+          <Notice>
+            <span className="font-medium">Previous feedback{plan.reviewedAt ? `, ${new Date(plan.reviewedAt).toLocaleDateString()}` : ""}: </span>
+            <span className="whitespace-pre-wrap">{plan.reviewComment}</span>
+          </Notice>
+        )}
+
+        <fieldset>
+          <legend className="ui-label">Decision</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[["approved", "Approve plan", "The employee can start reporting progress."], ["rejected", "Request changes", "The employee gets your comment and can resubmit."]].map(([value, label, help]) => (
+              <label key={value} className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition-colors ${decision === value ? "border-slate-900 bg-slate-50" : "border-slate-300 hover:bg-slate-50"}`}>
+                <input type="radio" name="decision" value={value} checked={decision === value} onChange={() => { setDecision(value); setError(""); }} className="mt-0.5 h-4 w-4 accent-slate-900" />
+                <span><span className="block font-medium">{label}</span><span className="block text-xs text-slate-500">{help}</span></span>
+              </label>
             ))}
           </div>
-        </div>
+        </fieldset>
 
-        {plan.reviewComment && <div className="border-l-2 border-slate-300 pl-3 text-xs text-slate-600"><p className="font-medium">Latest review feedback{plan.reviewedAt ? ` / ${new Date(plan.reviewedAt).toLocaleDateString()}` : ""}</p><p className="mt-1 whitespace-pre-wrap">{plan.reviewComment}</p></div>}
-        <Link className="inline-block text-xs underline underline-offset-4" to={`/goals/plans/${plan.id || plan._id}`}>Open full plan details</Link>
-
-        {/* Decision Selector */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => {
-              setDecision("approved");
-              setError("");
-            }}
-            className={`p-3 rounded-lg border text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
-              decision === "approved"
-                ? "border-emerald-600 bg-emerald-50 text-emerald-900"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
-          >
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-            <span className="text-xs font-semibold">Approve Plan</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setDecision("rejected");
-              setError("");
-            }}
-            className={`p-3 rounded-lg border text-left flex items-center gap-2.5 transition-colors cursor-pointer ${
-              decision === "rejected"
-                ? "border-red-600 bg-red-50 text-red-900"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
-          >
-            <XCircle className="h-4 w-4 text-red-600 shrink-0" />
-            <span className="text-xs font-semibold">Request changes</span>
-          </button>
-        </div>
-
-        {/* Review Comment */}
-        <div>
-          <label htmlFor="goal-review-comment" className="block text-xs font-medium text-slate-700 mb-1">
-            Review Comment{" "}
-            {decision === "rejected" && (
-              <span className="text-red-500">* Tell the employee what to change</span>
-            )}
-          </label>
+        <Field label={decision === "rejected" ? "What should change?" : "Comment (optional)"} required={decision === "rejected"} error={error}>
           <textarea
-            id="goal-review-comment"
             aria-required={decision === "rejected"}
             rows={3}
             value={comment}
-            onChange={(e) => {
-              setComment(e.target.value);
-              if (error) setError("");
-            }}
-            placeholder={
-              decision === "rejected"
-                ? "Explain why this goal plan needs changes..."
-                : "Optional approval note..."
-            }
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+            onChange={(e) => { setComment(e.target.value); if (error) setError(""); }}
+            placeholder={decision === "rejected" ? "Tell the employee what to change before resubmitting" : ""}
+            className="ui-field w-full"
           />
-          {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
-        </div>
+        </Field>
 
-        {apiError && (
-          <div
-            role="alert"
-            className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700"
-          >
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>{apiError}</span>
-          </div>
-        )}
+        {apiError && <Notice tone="danger">{apiError}</Notice>}
 
-        <div className="workspace-form-actions flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={loading}
-            className={`px-4 py-2 text-sm font-medium text-white rounded-lg disabled:opacity-50 cursor-pointer ${
-              decision === "rejected"
-                ? "bg-red-600 hover:bg-red-700"
-                : "bg-emerald-700 hover:bg-emerald-800"
-            }`}
-          >
-            {loading
-              ? "Submitting..."
-              : decision === "rejected"
-                ? "Send feedback"
-                : "Confirm Approval"}
-          </button>
-        </div>
+        <FormActions>
+          <Button onClick={onClose} disabled={loading}>Cancel</Button>
+          <Button type="submit" variant="primary" disabled={loading}>{loading ? "Submitting" : decision === "rejected" ? "Send feedback" : "Approve plan"}</Button>
+        </FormActions>
       </form>
     </Modal>
   );

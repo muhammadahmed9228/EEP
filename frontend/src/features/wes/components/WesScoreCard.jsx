@@ -1,6 +1,0 @@
-﻿import {Gauge} from 'lucide-react';
-export default function WesScoreCard({wesData,isUnavailable}){
- if(!wesData)return null;
- const available=!isUnavailable&&typeof wesData.score==='number';
- return <section className="flex flex-wrap items-center justify-between gap-6 border-y border-slate-200 bg-white px-6 py-6"><div><p className="ui-eyebrow flex items-center gap-2"><Gauge className="h-4 w-4"/>Work efficiency · {wesData.month}</p><div className="mt-3 flex flex-wrap items-baseline gap-4"><h2 className="text-4xl font-medium tracking-tight">{available?`${wesData.score}%`:'Not ready yet'}</h2><span className="text-xs text-slate-500">{available?'Provisional score':'Score unavailable'}</span></div><p className="mt-3 max-w-xl text-sm text-slate-600">{available?'An equal balance of Asana on-time performance and weighted monthly goals.':wesData.reason||'An approved monthly plan and available task timing are required.'}</p></div><div className="border-l border-slate-200 pl-6 text-xs text-slate-500"><p className="font-medium text-slate-800">50% Asana + 50% goals</p><p className="mt-2">Live, provisional assessment</p>{wesData.calculatedAt&&<p className="mt-2">Retrieved {new Date(wesData.calculatedAt).toLocaleString()}</p>}</div></section>;
-}
